@@ -9,17 +9,39 @@
 docs/
 ├── README.md                  ← 이 문서 (색인)
 ├── conventions/               ← 오래 유지되는 "규칙". 바뀌면 갱신일을 남긴다
-│   ├── unreal_naming_convention.md     에셋 이름 규칙
-│   └── unreal_folder_structure.md      Content 경로 구조 규칙
+│   ├── B000010_unreal_naming_convention.md   에셋 이름 규칙
+│   └── B000020_unreal_folder_structure.md    Content 경로 구조 규칙
 └── plan/                      ← 한 번 실행하고 끝나는 "작업 계획서". 번호 = 실행 순서
-    └── 0010_template_anim_blueprint_plan.md   템플릿 애님 블푸 + Vivian 자식 애님 블푸
+    └── A000010_template_anim_blueprint_plan.md   템플릿 애님 블푸 + Vivian 자식 애님 블푸
 ```
 
 **왜 둘로 나누나** — 규칙은 모든 계획서가 참조하는 *기준*이고, 계획서는 *일회성 작업 기록*이다.
 한 파일에 섞으면 계획서가 끝난 뒤에도 규칙을 찾으러 지난 계획서를 뒤져야 한다.
 
-- 계획서 번호는 `0010` 부터 10 단위로 붙인다 (사이에 끼울 자리를 남긴다 — `0010_Vivian` 폴더 번호와 같은 방식).
-- 계획서가 끝나면 문서 맨 위 상태를 `완료` 로 바꾸고 지우지 않는다 (무엇을 왜 그렇게 정했는지의 근거).
+- **문서 ID = 종류 글자 1개 + 6자리 번호** (예 `A000010`). 파일 이름은 `<ID>_<snake_case_제목>.md`.
+
+  | 글자 | 종류 | 폴더 |
+  |------|------|------|
+  | `A` | 작업 계획서 (plan) | `plan/` |
+  | `B` | 규칙 (convention) | `conventions/` |
+
+  새 종류의 문서가 생기면 `C` · `D` … 로 넓힌다. 글자가 종류를, 숫자가 그 종류 안의 순서를 맡는다.
+- 번호는 `000010` 부터 10 단위로 붙인다 (사이에 끼울 자리를 남긴다). 6자리라 RAG 등으로 문서가 많아져도 자릿수가 모자라지 않는다.
+  Content 폴더 번호(`0010_Vivian`, 4자리 · 글자 없음)와 형식이 달라서 서로 헷갈리지 않는다.
+- 모든 문서 맨 위에 frontmatter 를 둔다 — `id` 는 파일 이름 앞의 ID 와 같아야 한다 (파일 이름이 바뀌어도 RAG 인덱스는 `id` 로 같은 문서를 찾는다).
+
+  ```yaml
+  ---
+  id: A000010
+  title: 문서 제목
+  type: plan            # plan | convention | …
+  status: 계획          # plan 만 — 계획 | 진행 | 완료
+  created: 2026-12-10
+  updated: 2026-12-11
+  tags: [unreal, ...]
+  ---
+  ```
+- 계획서가 끝나면 frontmatter `status` 와 문서 맨 위 상태를 `완료` 로 바꾸고 지우지 않는다 (무엇을 왜 그렇게 정했는지의 근거).
 
 ## 용어
 

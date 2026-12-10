@@ -1,7 +1,18 @@
-# 0010 — 템플릿 애님 블푸 + Vivian 자식 애님 블푸 작업 계획서
+---
+id: A000010
+title: 템플릿 애님 블푸 + Vivian 자식 애님 블푸 작업 계획서
+type: plan
+status: 계획
+created: 2026-12-10
+updated: 2026-12-11
+engine: UE 5.8.4
+tags: [unreal, animation-blueprint, template, vivian]
+---
+
+# A000010 — 템플릿 애님 블푸 + Vivian 자식 애님 블푸 작업 계획서
 
 > **상태** 계획 · **생성** 2026-12-10 · **엔진** UE 5.8.4
-> **규칙** [이름](../conventions/unreal_naming_convention.md) · [경로](../conventions/unreal_folder_structure.md)
+> **규칙** [이름 B000010](../conventions/B000010_unreal_naming_convention.md) · [경로 B000020](../conventions/B000020_unreal_folder_structure.md)
 > **근거 문서** `JUN_Study/Graphics/` — 005200(커리큘럼 M1 · M2 · M4) · 005212 · 005215 · 005225 · 005250 · 005275
 
 ---
