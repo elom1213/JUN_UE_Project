@@ -1,0 +1,19 @@
+# ── Unreal: 엔진이 다시 만드는 것 (캐시 · 빌드 결과 · 로그) ──
+Project_JUN/DerivedDataCache/
+Project_JUN/Intermediate/
+Project_JUN/Saved/
+Project_JUN/Binaries/
+Project_JUN/.tmp/
+Project_JUN/.vs/
+Project_JUN/*.sln
+
+# ── Content: JUN 만 공유 ──
+# 템플릿 팩(Characters · ThirdPerson · LevelPrototyping · Input …)은 각 PC 에서
+# Add Feature or Content Pack → Third Person 으로 설치한다. 템플릿은 고치지 않는다.
+Project_JUN/Content/*
+!Project_JUN/Content/JUN/
+
+# ── 개인 환경 ──
+.obsidian/
+.mcp.json
+_Claude_Session.bat
