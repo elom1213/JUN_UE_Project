@@ -1,5 +1,5 @@
 ---
-id: B000010
+id: A000010-convention
 title: 언리얼 에셋 이름 규칙 — Project_JUN
 type: convention
 created: 2026-12-10
@@ -7,10 +7,10 @@ updated: 2026-12-11
 tags: [unreal, naming, convention]
 ---
 
-# B000010 — 언리얼 에셋 이름 규칙 — Project_JUN
+# A000010 — 언리얼 에셋 이름 규칙 — Project_JUN
 
 > **생성** 2026-12-10 · **최종 갱신** 2026-12-11 (문서 ID · frontmatter, `AS_` 접두사)
-> 경로 규칙은 [B000020](B000020_unreal_folder_structure.md). 이 문서는 **파일 이름**만 다룬다.
+> 경로 규칙은 [A000020-convention](A000020_unreal_folder_structure.md). 이 문서는 **파일 이름**만 다룬다.
 
 ---
 
