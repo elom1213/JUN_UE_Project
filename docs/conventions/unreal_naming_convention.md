@@ -36,7 +36,7 @@
 | Skeletal Mesh | `SK_` | `SK_Vivian_v001` | 기존 |
 | Skeleton | `SKEL_` | `SKEL_Vivian_v001` | 기존 |
 | Physics Asset | `PHY_` | `PHY_Vivian_v001` | 기존 |
-| Animation Sequence | `A_` | `A_Vivian_Loco_Walk_Fwd` | 템플릿 내용물의 `MM_`/`MF_` 는 Epic 마네킹 전용 표기 — 따라 하지 않는다 |
+| Animation Sequence | `AS_` | `AS_Vivian_Loco_Walk_Fwd` | 외부 스타일 가이드(Allar 등)는 `A_` 지만, 다른 애니메이션 접두사(`BS_`·`AM_`·`AO_`)와 맞춰 `AS_` 로 쓴다. 템플릿 내용물의 `MM_`/`MF_` 는 Epic 마네킹 전용 표기 — 따라 하지 않는다 |
 | Blend Space (1D/2D) | `BS_` | `BS_Vivian_Loco_WalkRun` | |
 | Aim Offset | `AO_` | `AO_Vivian_Look` | |
 | Animation Montage | `AM_` | `AM_Vivian_Atk_Combo` | |
@@ -63,7 +63,7 @@
 ### 2.1 틀
 
 ```
-A_<Avatar>_<Group>_<Action>[_<Dir>][_<Phase>][_<Index>]
+AS_<Avatar>_<Group>_<Action>[_<Dir>][_<Phase>][_<Index>]
 ```
 
 | Group | 범위 | Action 예 |
@@ -83,12 +83,12 @@ A_<Avatar>_<Group>_<Action>[_<Dir>][_<Phase>][_<Index>]
 
 | 에셋 | 뜻 |
 |------|----|
-| `A_Vivian_Loco_Idle` | 대기 |
-| `A_Vivian_Loco_Walk_Fwd` | 걷기 앞 |
-| `A_Vivian_Loco_Run_Fwd` | 뛰기 앞 |
+| `AS_Vivian_Loco_Idle` | 대기 |
+| `AS_Vivian_Loco_Walk_Fwd` | 걷기 앞 |
+| `AS_Vivian_Loco_Run_Fwd` | 뛰기 앞 |
 | `BS_Vivian_Loco_WalkRun` | 속도 1D 블렌드스페이스 (Idle–Walk–Run) |
-| `A_Vivian_Jump_Start` · `A_Vivian_Jump_FallLoop` · `A_Vivian_Jump_Land` | 점프 3단 |
-| `A_Vivian_Atk_Combo_01` ~ `_03` | 콤보 각 타 (시퀀스) |
+| `AS_Vivian_Jump_Start` · `AS_Vivian_Jump_FallLoop` · `AS_Vivian_Jump_Land` | 점프 3단 |
+| `AS_Vivian_Atk_Combo_01` ~ `_03` | 콤보 각 타 (시퀀스) |
 | `AM_Vivian_Atk_Combo` | 위 셋을 섹션으로 묶은 몽타주 |
 
 ### 2.3 템플릿 · 공용 에셋

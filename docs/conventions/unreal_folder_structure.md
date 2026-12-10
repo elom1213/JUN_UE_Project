@@ -37,9 +37,9 @@
 │   │   ├── Material/     (기존)
 │   │   ├── Texture/      (기존)
 │   │   ├── Animation/
-│   │   │   ├── Locomotion/   A_Vivian_Loco_* · BS_Vivian_Loco_*
-│   │   │   ├── Jump/         A_Vivian_Jump_*
-│   │   │   └── Combat/       A_Vivian_Atk_* · AM_Vivian_Atk_* · (Hit · Death)
+│   │   │   ├── Locomotion/   AS_Vivian_Loco_* · BS_Vivian_Loco_*
+│   │   │   ├── Jump/         AS_Vivian_Jump_*
+│   │   │   └── Combat/       AS_Vivian_Atk_* · AM_Vivian_Atk_* · (Hit · Death)
 │   │   └── Blueprint/
 │   │       ├── ABP_Vivian                  자식 애님 블푸 (부모 = ABP_Template_Humanoid)
 │   │       └── BP_Vivian                   플레이어블 (부모 = BP_JUN_CharacterBase)
@@ -72,7 +72,7 @@ BP_Vivian ──▶ BP_JUN_CharacterBase              (0010 → 0000)
     │
     └──▶ ABP_Vivian ──▶ ABP_Template_Humanoid    (0010 → 0000)
              │
-             └──▶ A_Vivian_* · BS_Vivian_* · SKEL_Vivian_v001   (0010 내부)
+             └──▶ AS_Vivian_* · BS_Vivian_* · SKEL_Vivian_v001   (0010 내부)
 
 0000_Common 에서 0010 으로 가는 화살표 = 0 개   ← 이 숫자가 깨지면 구조가 무너진 것
 ```
@@ -93,5 +93,5 @@ BP_Vivian ──▶ BP_JUN_CharacterBase              (0010 → 0000)
 언리얼 밖의 원본(마야 씬 · FBX)은 이 저장소에 두지 않는다면 최소한 **같은 번호 · 같은 이름**을 쓴다.
 
 ```
-<원본 루트>/0010_Vivian/Animation/Locomotion/A_Vivian_Loco_Walk_Fwd.ma   → 같은 이름 .fbx → 같은 이름 에셋
+<원본 루트>/0010_Vivian/Animation/Locomotion/AS_Vivian_Loco_Walk_Fwd.ma   → 같은 이름 .fbx → 같은 이름 에셋
 ```

@@ -99,14 +99,14 @@ ABP_Vivian (Target Skeleton = SKEL_Vivian_v001)           0010_Vivian/Blueprint
 
 | 템플릿 칸 (변수) | 에셋 | 루프 | 루트 (P0 결과로 확정) | 메모 |
 |------------------|------|------|------------------------|------|
-| `Anim_Idle` | `A_Vivian_Loco_Idle` | ✅ | 고정 | 첫/끝 포즈 동일 |
-| `BS_Locomotion` 샘플 | `A_Vivian_Loco_Walk_Fwd` | ✅ | **직선 등속 이동** + 언리얼에서 Force Root Lock | 출렁임은 `Hips` 가 루트 기준으로. **한 사이클 이동거리 ÷ 시간 = 걷기 속도**를 기록 |
-| `BS_Locomotion` 샘플 | `A_Vivian_Loco_Run_Fwd` | ✅ | 위와 같음 | 뛰기 속도 기록 |
+| `Anim_Idle` | `AS_Vivian_Loco_Idle` | ✅ | 고정 | 첫/끝 포즈 동일 |
+| `BS_Locomotion` 샘플 | `AS_Vivian_Loco_Walk_Fwd` | ✅ | **직선 등속 이동** + 언리얼에서 Force Root Lock | 출렁임은 `Hips` 가 루트 기준으로. **한 사이클 이동거리 ÷ 시간 = 걷기 속도**를 기록 |
+| `BS_Locomotion` 샘플 | `AS_Vivian_Loco_Run_Fwd` | ✅ | 위와 같음 | 뛰기 속도 기록 |
 | `BS_Locomotion` | `BS_Vivian_Loco_WalkRun` (1D) | — | — | 언리얼에서 조립. 가로축 `Speed` 0 ~ 뛰기 속도. 샘플 좌표 = **위에서 기록한 실제 속도** |
-| `Anim_JumpStart` | `A_Vivian_Jump_Start` | ✗ | 고정 (수직 이동은 캡슐이) | 짧게 (0.2~0.4 초) |
-| `Anim_FallLoop` | `A_Vivian_Jump_FallLoop` | ✅ | 고정 | |
-| `Anim_Land` | `A_Vivian_Jump_Land` | ✗ | 고정 | 짧게. 길면 착지 후 조작이 묶인다 |
-| (캐릭터 BP) `AttackMontage` | `A_Vivian_Atk_Combo_01` (~`_03`) → `AM_Vivian_Atk_Combo` | ✗ | **루트모션 허용** (앞으로 내딛는 공격) | 시퀀스 `EnableRootMotion` ✅, 몽타주로 재생. 1단계는 1타만 있어도 된다 |
+| `Anim_JumpStart` | `AS_Vivian_Jump_Start` | ✗ | 고정 (수직 이동은 캡슐이) | 짧게 (0.2~0.4 초) |
+| `Anim_FallLoop` | `AS_Vivian_Jump_FallLoop` | ✅ | 고정 | |
+| `Anim_Land` | `AS_Vivian_Jump_Land` | ✗ | 고정 | 짧게. 길면 착지 후 조작이 묶인다 |
+| (캐릭터 BP) `AttackMontage` | `AS_Vivian_Atk_Combo_01` (~`_03`) → `AM_Vivian_Atk_Combo` | ✗ | **루트모션 허용** (앞으로 내딛는 공격) | 시퀀스 `EnableRootMotion` ✅, 몽타주로 재생. 1단계는 1타만 있어도 된다 |
 
 **공통 규칙**
 
@@ -254,7 +254,7 @@ LocomotionSM
 새 아바타 `0020_X` 를 넣을 때 **템플릿 · Common 은 한 글자도 고치지 않는다.** 고쳐야 한다면 템플릿 설계가 잘못된 것 — 이 계획서에 기록한다.
 
 1. `JUN/0020_X/` 를 `0010_Vivian` 과 같은 하위 구조로 생성, `SK_X_v001` 임포트(자기 스켈레톤).
-2. P2 사양대로 `A_X_*` · `BS_X_Loco_WalkRun` · `AM_X_Atk_*` 제작.
+2. P2 사양대로 `AS_X_*` · `BS_X_Loco_WalkRun` · `AM_X_Atk_*` 제작.
 3. `ABP_X` = 템플릿의 자식, 스켈레톤 `SKEL_X_v001`, `AnimSet` 5칸 채움.
 4. `BP_X` = `BP_JUN_CharacterBase` 의 자식, 메시 · AnimClass · 속도 · 몽타주 지정.
 5. P6 검증표 재실행.
