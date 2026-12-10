@@ -1,0 +1,134 @@
+# 언리얼 에셋 이름 규칙 — Project_JUN
+
+> **생성** 2026-12-10 · **최종 갱신** — 없음
+> 경로 규칙은 [unreal_folder_structure.md](unreal_folder_structure.md). 이 문서는 **파일 이름**만 다룬다.
+
+---
+
+## 0. 기본 틀
+
+```
+<Prefix>_<Owner>_<Descriptor>[_<Variant>][_<Index>][_v###]
+```
+
+| 토큰 | 뜻 | 예 |
+|------|----|----|
+| `Prefix` | 에셋 종류 (아래 1장 표) | `ABP` · `A` · `BS` |
+| `Owner` | **누구 것인가** — 아바타 이름(`Vivian`), 또는 공용이면 범주 이름(`Template` · `JUN`) | `Vivian` |
+| `Descriptor` | 무엇인가. 애니메이션은 `<Group>_<Action>` (2장) | `Loco_Walk` |
+| `Variant` | 방향 · 단계 · 변형 | `Fwd` · `Start` · `Loop` |
+| `Index` | 같은 것의 번호, **두 자리** | `01` |
+| `_v###` | 버전. **DCC 에서 오는 메시 계열만** (3장) | `_v001` |
+
+**공통 규칙**
+
+- **ASCII 영문 · 숫자 · `_` 만.** 공백 · 한글 · `-` 금지 (쿠킹 · 패키징 · 스크립트에서 깨진다).
+- 토큰 안은 **PascalCase** (`FallLoop`, `WalkRun`). 토큰 사이만 `_`.
+- 같은 아바타의 에셋은 `Owner` 가 같으므로 콘텐츠 브라우저 검색 `Vivian` 한 번에 모인다.
+- **마야에서 내보내는 FBX 파일 이름 = 언리얼 에셋 이름** 으로 맞춘다. 임포트 후 이름을 고치지 않아도 되게.
+
+---
+
+## 1. 접두사 (Prefix)
+
+| 종류 | 접두사 | 예 | 비고 |
+|------|--------|----|------|
+| Skeletal Mesh | `SK_` | `SK_Vivian_v001` | 기존 |
+| Skeleton | `SKEL_` | `SKEL_Vivian_v001` | 기존 |
+| Physics Asset | `PHY_` | `PHY_Vivian_v001` | 기존 |
+| Animation Sequence | `A_` | `A_Vivian_Loco_Walk_Fwd` | 템플릿 내용물의 `MM_`/`MF_` 는 Epic 마네킹 전용 표기 — 따라 하지 않는다 |
+| Blend Space (1D/2D) | `BS_` | `BS_Vivian_Loco_WalkRun` | |
+| Aim Offset | `AO_` | `AO_Vivian_Look` | |
+| Animation Montage | `AM_` | `AM_Vivian_Atk_Combo` | |
+| Animation Composite | `AC_` | | |
+| Pose Asset | `PA_` | | |
+| **Animation Blueprint** | `ABP_` | `ABP_Vivian` | 자식 애님 블푸 = `ABP_<Avatar>` |
+| **템플릿 애님 블푸** | `ABP_Template_` | `ABP_Template_Humanoid` | 2.3 참고 |
+| Anim Layer Interface | `ALI_` | `ALI_Humanoid_Layers` | 2단계 확장용 |
+| Control Rig | `CR_` | `CR_Vivian_FootIK` | |
+| IK Rig / Retargeter | `IKR_` / `RTG_` | `IKR_Vivian` · `RTG_Mannequin_To_Vivian` | |
+| Blueprint (Actor) | `BP_` | `BP_Vivian` · `BP_JUN_CharacterBase` | |
+| Blueprint Interface | `BPI_` | `BPI_JUN_Combat` | |
+| Enum / Struct | `E_` / `F_` | `E_JUN_Gait` · `F_JUN_AnimSet` | |
+| Input Action / Mapping Context | `IA_` / `IMC_` | `IA_Attack` · `IMC_JUN_Default` | Input Action 은 Owner 생략 (게임 전체 공용) |
+| Material / Instance / Function | `M_` / `MI_` / `MF_` | `M_Vivian_Toon` · `MI_Vivian_Body` | ⚠ `MF_` 는 마테리얼 함수 — 애니메이션에 쓰지 않는다 |
+| Texture | `T_` | `T_Vivian_Body_D` | 접미사 `_D` 컬러 · `_N` 노멀 · `_ORM` · `_M` 마스크 |
+| Level | `Lvl_` | `Lvl_JUN_AnimTest` | 템플릿(`Lvl_ThirdPerson`)과 같은 표기 |
+| Anim Notify (BP) / Notify State | `AN_` / `ANS_` | `AN_JUN_Footstep` · `ANS_JUN_AttackWindow` | |
+
+---
+
+## 2. 애니메이션 이름 — 가장 많이 만들게 될 것
+
+### 2.1 틀
+
+```
+A_<Avatar>_<Group>_<Action>[_<Dir>][_<Phase>][_<Index>]
+```
+
+| Group | 범위 | Action 예 |
+|-------|------|-----------|
+| `Loco` | 서기 · 걷기 · 뛰기 · 스타트/스톱/피벗 | `Idle` · `Walk` · `Run` · `Sprint` |
+| `Jump` | 점프 · 낙하 · 착지 | `Start` · `FallLoop` · `Land` |
+| `Atk` | 공격 · 콤보 · 스킬 | `Combo` · `Heavy` · `Skill` |
+| `Hit` | 피격 | `Front` · `Back` |
+| `Death` | 사망 | `Front` |
+| `Emote` | 감정 · 연출 | `Wave` |
+
+- **방향(`Dir`)** — `Fwd` · `Bwd` · `Left` · `Right` · `FwdLeft` · `FwdRight` · `BwdLeft` · `BwdRight`.
+- **단계(`Phase`)** — `Start` · `Loop` · `Stop` · `Pivot` · `Land`.
+- **번호(`Index`)** — 콤보 1·2·3타, 같은 동작의 바리에이션. 항상 두 자리.
+
+### 2.2 예 — Vivian 1단계 세트
+
+| 에셋 | 뜻 |
+|------|----|
+| `A_Vivian_Loco_Idle` | 대기 |
+| `A_Vivian_Loco_Walk_Fwd` | 걷기 앞 |
+| `A_Vivian_Loco_Run_Fwd` | 뛰기 앞 |
+| `BS_Vivian_Loco_WalkRun` | 속도 1D 블렌드스페이스 (Idle–Walk–Run) |
+| `A_Vivian_Jump_Start` · `A_Vivian_Jump_FallLoop` · `A_Vivian_Jump_Land` | 점프 3단 |
+| `A_Vivian_Atk_Combo_01` ~ `_03` | 콤보 각 타 (시퀀스) |
+| `AM_Vivian_Atk_Combo` | 위 셋을 섹션으로 묶은 몽타주 |
+
+### 2.3 템플릿 · 공용 에셋
+
+- 템플릿 애님 블푸는 `ABP_Template_<Body>` — `<Body>` 는 **같은 상태기계를 공유할 수 있는 몸 형태**(`Humanoid`, 나중에 `Quadruped` 등).
+  아바타 이름을 넣지 않는다 — 템플릿은 어느 아바타도 몰라야 한다(의존 방향 — `JUN_Study/Graphics/005215` 10장 2번 *"의존 화살표는 위로만"*).
+- 공용 게임플레이 에셋은 `Owner = JUN` — `BP_JUN_CharacterBase` · `BP_JUN_GameMode` · `IMC_JUN_Default`.
+
+### 2.4 애님 블푸 안의 변수 이름
+
+템플릿 안에서 자식이 채울 "애니메이션 칸" 과 런타임에 계산하는 값을 이름만 보고 구분한다.
+
+| 범주 (Category) | 이름 규칙 | 예 | 누가 값을 넣나 |
+|-----------------|-----------|----|----------------|
+| `AnimSet` | `Anim_<Slot>` · `BS_<Slot>` | `Anim_Idle` · `BS_Locomotion` · `Anim_JumpStart` | **자식 애님 블푸** (Class Defaults) |
+| `State` | 명사 · `b` 접두 불리언 | `GroundSpeed` · `Velocity` · `bIsFalling` · `bShouldMove` | 템플릿이 매 프레임 계산 |
+| `Refs` | 참조 | `Character` · `MovementComponent` | 템플릿 초기화 |
+
+---
+
+## 3. 버전 접미사 `_v###`
+
+- **붙이는 것**: 마야에서 익스포트되는 **메시 · 스켈레톤 · 피직스**(`SK_` `SKEL_` `PHY_`). 기존 `SK_Vivian_v001` 규칙을 잇는다.
+- **붙이지 않는 것**: 애니메이션 · 블렌드스페이스 · 몽타주 · 애님 블푸 · BP. 이들은 **다른 에셋이 이름으로 참조**하므로
+  버전마다 이름이 바뀌면 참조를 매번 고쳐야 한다. 애니메이션의 버전은 마야 원본 파일 쪽에서 관리하고, 언리얼에서는 **재임포트로 덮어쓴다.**
+- ⚠ 메시 버전을 올릴 때(`v002`)는 **스켈레톤을 새로 만들지 말고 기존 `SKEL_Vivian_v001` 에 임포트**하는 것이 원칙이다.
+  스켈레톤이 바뀌면 그 아바타의 모든 애니메이션 · 자식 애님 블푸가 따라 바뀌어야 한다. 스켈레톤 이름의 `_v001` 은 "본 구조 버전" 으로 읽는다.
+
+---
+
+## 4. 현재 에셋과의 차이 (2026-12-10 관찰)
+
+`/Game/JUN/0010_Vivian/` 의 기존 에셋 중 위 규칙과 다른 것. **지금 고치지 않는다** — 이름 변경은 리다이렉터를 만들고,
+머티리얼은 메시 슬롯과 엮여 있어 에디터에서 한 번에 정리하는 게 안전하다. 정리할 때는 에디터에서 Rename → 폴더 우클릭 **Fix Up Redirectors**.
+
+| 현재 | 규칙상 | 메모 |
+|------|--------|------|
+| `mtl_cloth` · `mtl_face_*` · `mtl_hair*` (17개) | `M_Vivian_*` 또는 `MI_Vivian_*` | 마야 셰이더 이름이 그대로 들어온 것. 공용 부모 `M_` + 인스턴스 `MI_` 로 정리 권장 |
+| `lambert1` | 삭제 또는 `MI_Vivian_Default` | 마야 기본 셰이더가 따라 들어온 것 — 쓰이는 슬롯이 있는지 먼저 확인 |
+| `TX_Body` · `TX_Cloth` · `TX_Face` · `TX_Hair` | `T_Vivian_Body_D` … | 접두사 `TX_` → `T_`, Owner · 용도 접미사 추가 |
+| `SK_` · `SKEL_` · `PHY_Vivian_v001` | 그대로 | 규칙과 일치 |
+
+> 새로 만드는 에셋은 **처음부터** 이 규칙을 따른다. 기존 에셋 정리는 별도 계획서로 뺀다.

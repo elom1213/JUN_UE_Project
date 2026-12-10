@@ -1,0 +1,97 @@
+# 언리얼 Content 경로 구조 규칙 — Project_JUN
+
+> **생성** 2026-12-10 · **최종 갱신** — 없음
+> 이름 규칙은 [unreal_naming_convention.md](unreal_naming_convention.md).
+
+---
+
+## 0. 세 줄 요약
+
+1. **내가 만든 것은 전부 `/Game/JUN/` 아래.** 템플릿(ThirdPerson · Mannequins · LevelPrototyping · Input …)은 **읽기 전용 참고서**로 두고 고치지 않는다.
+2. `/Game/JUN/` 바로 아래는 **번호 폴더** — `0000_Common`(공용) + 아바타마다 `0010_Vivian` · `0020_…`.
+3. **의존 화살표는 아바타 → Common 한 방향.** Common 안의 에셋은 어느 아바타 폴더도 참조하지 않는다. 아바타 폴더끼리도 서로 참조하지 않는다.
+
+---
+
+## 1. 트리
+
+```
+/Game/
+├── JUN/                              ← 이 프로젝트의 모든 자작 에셋
+│   ├── 0000_Common/                  ← 아바타에 묶이지 않는 공용. 어느 아바타도 참조하지 않는다
+│   │   ├── Animation/
+│   │   │   ├── ABP_Template_Humanoid       템플릿 애님 블푸 (스켈레톤 없음)
+│   │   │   └── (2단계) ALI_Humanoid_Layers · Enum / Struct
+│   │   ├── Blueprint/
+│   │   │   ├── BP_JUN_CharacterBase        모든 플레이어블의 부모 Character
+│   │   │   ├── BP_JUN_GameMode
+│   │   │   └── BP_JUN_PlayerController
+│   │   ├── Input/
+│   │   │   ├── IMC_JUN_Default
+│   │   │   └── Action/  IA_Move · IA_Look · IA_Jump · IA_Sprint · IA_Attack
+│   │   └── Map/
+│   │       └── Lvl_JUN_AnimTest            애니메이션 검증용 레벨
+│   │
+│   ├── 0010_Vivian/                  ← 아바타 하나 = 폴더 하나
+│   │   ├── Rig/          SK_Vivian_v001 · SKEL_Vivian_v001 · PHY_Vivian_v001   (기존)
+│   │   ├── Material/     (기존)
+│   │   ├── Texture/      (기존)
+│   │   ├── Animation/
+│   │   │   ├── Locomotion/   A_Vivian_Loco_* · BS_Vivian_Loco_*
+│   │   │   ├── Jump/         A_Vivian_Jump_*
+│   │   │   └── Combat/       A_Vivian_Atk_* · AM_Vivian_Atk_* · (Hit · Death)
+│   │   └── Blueprint/
+│   │       ├── ABP_Vivian                  자식 애님 블푸 (부모 = ABP_Template_Humanoid)
+│   │       └── BP_Vivian                   플레이어블 (부모 = BP_JUN_CharacterBase)
+│   │
+│   └── 0020_<NextAvatar>/            ← 다음 아바타. 0010_Vivian 과 같은 하위 구조를 복제
+│
+├── Characters/ · ThirdPerson/ · Input/ · LevelPrototyping/ …   ← UE 템플릿. 참고만, 수정 · 참조 금지
+└── Developers/                        ← 개인 실험장. 여기 것을 JUN/ 에서 참조하지 않는다
+```
+
+---
+
+## 2. 규칙과 이유
+
+| 규칙 | 이유 |
+|------|------|
+| **루트 폴더 하나(`JUN/`)** | 템플릿 · 마켓 · Fab 에셋과 섞이지 않는다. 다른 프로젝트로 옮길 때 **Migrate 한 번**에 끝난다 |
+| **번호 폴더 4자리, 10 단위** | 기존 `0010_Vivian` 을 잇는다. 정렬 순서 고정, 사이 끼우기 가능. `0000` 은 Common 예약 |
+| **하위 폴더 이름은 단수 · PascalCase** (`Rig` · `Material` · `Texture` · `Animation` · `Blueprint`) | 기존 폴더(`Rig` · `Material` · `Texture`)가 단수 — **기존 에셋을 옮기지 않고** 규칙을 맞추기 위해 단수로 통일 |
+| **아바타 폴더 구조는 전부 같다** | 새 아바타 추가 = 폴더 복제 + 이름 바꾸기. 스크립트(UE Python)로 일괄 처리할 때 경로를 추측할 수 있다 |
+| **템플릿 애님 블푸는 Common 에** | 템플릿은 어떤 스켈레톤에도 속하지 않는다. 아바타 폴더에 두면 "Vivian 것" 처럼 보이고, Vivian 폴더를 지우거나 옮길 때 같이 딸려 간다 |
+| **자식 애님 블푸는 아바타 폴더에** | 자식은 그 아바타의 스켈레톤 · 애니메이션을 하드 참조한다 — 데이터와 같은 곳에 둔다 |
+| **템플릿 콘텐츠를 참조하지 않는다** | `IA_Move` 같은 것도 `JUN/0000_Common/Input` 으로 **복제해서** 쓴다. 나중에 템플릿 폴더를 지워도 JUN 이 깨지지 않는다 |
+| **`Developers/` 를 참조하지 않는다** | 패키징에서 빠질 수 있는 폴더다 |
+
+### 의존 방향 (화살표 = 하드 참조)
+
+```
+BP_Vivian ──▶ BP_JUN_CharacterBase              (0010 → 0000)
+    │
+    └──▶ ABP_Vivian ──▶ ABP_Template_Humanoid    (0010 → 0000)
+             │
+             └──▶ A_Vivian_* · BS_Vivian_* · SKEL_Vivian_v001   (0010 내부)
+
+0000_Common 에서 0010 으로 가는 화살표 = 0 개   ← 이 숫자가 깨지면 구조가 무너진 것
+```
+
+**검사법** — `ABP_Template_Humanoid` · `BP_JUN_CharacterBase` 에 우클릭 **Size Map** / **Reference Viewer** 를 띄워
+`Vivian` 이 보이면 누군가 아래쪽으로 참조를 걸었다(`JUN_Study/Graphics/005215` 3.4).
+
+---
+
+## 3. 기존 구조와의 관계 (2026-12-10 관찰)
+
+- 현재 `/Game/JUN/0010_Vivian/{Rig, Material, Texture}` 만 있다 → **위 트리는 이 셋을 그대로 둔 채 확장**한다. 옮길 에셋 없음.
+- `/Game/JUN/0000_Common/` · `0010_Vivian/Animation` · `0010_Vivian/Blueprint` 는 계획서 [0010](../plan/0010_template_anim_blueprint_plan.md) P1 에서 만든다.
+- 템플릿 레벨 `Lvl_ThirdPerson` 은 참고용으로 남기고, 검증은 `Lvl_JUN_AnimTest` 에서 한다.
+
+## 4. 디스크 쪽 (마야 원본)
+
+언리얼 밖의 원본(마야 씬 · FBX)은 이 저장소에 두지 않는다면 최소한 **같은 번호 · 같은 이름**을 쓴다.
+
+```
+<원본 루트>/0010_Vivian/Animation/Locomotion/A_Vivian_Loco_Walk_Fwd.ma   → 같은 이름 .fbx → 같은 이름 에셋
+```

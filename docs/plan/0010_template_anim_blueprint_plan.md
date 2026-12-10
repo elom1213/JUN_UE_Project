@@ -1,0 +1,298 @@
+# 0010 — 템플릿 애님 블푸 + Vivian 자식 애님 블푸 작업 계획서
+
+> **상태** 계획 · **생성** 2026-12-10 · **엔진** UE 5.8.4
+> **규칙** [이름](../conventions/unreal_naming_convention.md) · [경로](../conventions/unreal_folder_structure.md)
+> **근거 문서** `JUN_Study/Graphics/` — 005200(커리큘럼 M1 · M2 · M4) · 005212 · 005215 · 005225 · 005250 · 005275
+
+---
+
+## 0. 목표 · 결론 먼저
+
+**목표** — `SK_Vivian_v001` 이 걷기 · 뛰기 · 점프 · 공격을 하는 **조작 가능한 캐릭터**. 단, 애님 블푸는 Vivian 전용이 아니라
+**여러 아바타가 공유하는 템플릿 하나 + 아바타마다 자식 하나** 구조로 만든다.
+
+```
+ABP_Template_Humanoid   (0000_Common, 스켈레톤 없음)   ← 상태기계 · 전이 규칙 · 속도 계산 · 몽타주 슬롯. 애니메이션 0개
+        ▲ 상속
+ABP_Vivian              (0010_Vivian, SKEL_Vivian_v001) ← 그래프 0개. "어느 칸에 어느 애니메이션" 만 채움
+ABP_<Next>              (0020_…, 자기 스켈레톤)           ← 같은 방식
+```
+
+**결정 세 가지**
+
+| # | 결정 | 이유 |
+|---|------|------|
+| ① | **UE 의 "Template" 애님 블푸**(스켈레톤 없음)를 부모로 쓴다 | `SKEL_Vivian_v001` 은 마네킹 계열이 아니다(본 이름 `Hips` · `Left_knee` · `Shadow_*` · `dyn_*` — MMD 계열 구조로 보임). 다음 아바타도 스켈레톤이 다를 가능성이 높다. **일반 부모 애님 블푸는 스켈레톤 하나에 묶여** 다른 스켈레톤의 자식을 만들 수 없지만, 템플릿은 묶이지 않는다 |
+| ② | **애니메이션 칸은 변수(`AnimSet` 범주)로** 만들고 자식이 기본값을 채운다 | Lyra `ABP_ItemAnimLayersBase` → `ABP_RifleAnimLayers` 와 같은 *"로직은 Base, 데이터는 자식"* (005212 3.2 · 3.3). 칸 목록이 변수 패널에 보이고, UE Python 으로 일괄 세팅 · 검사할 수 있다. UE 의 Asset Override Editor 는 대안(P3-0 에서 확인) |
+| ③ | **공격은 상태가 아니라 몽타주**, 템플릿은 `Slot` 자리만 둔다 | 상태기계는 "지속되는 상태" 를, 몽타주는 "일회성 동작" 을 맡는다(005200 M4). 공격 종류가 아바타마다 달라도 템플릿은 바뀌지 않는다 |
+
+> **사용자 제안("상태기계와 상태에 대한 애니메이션 자리만 있는 마스터") 과의 관계** — 그대로 채택한다.
+> 다만 "자리만" 에 **속도 · 낙하 같은 공통 판단 로직**까지 넣는다. 그래야 모든 아바타가 같은 조작감을 갖고, 전이 버그를 한 곳에서 고친다(005215 5.2 #2).
+
+---
+
+## 1. 구조
+
+### 1.1 에셋 관계
+
+```
+BP_JUN_CharacterBase (Character)                         0000_Common/Blueprint
+  ├ 입력: IA_Move · IA_Look · IA_Jump · IA_Sprint · IA_Attack
+  ├ 변수: WalkSpeed · RunSpeed · AttackMontage           ← 자식 BP 가 채움
+  └ Mesh.AnimClass = (자식 BP 가 지정)
+        ▲ 상속
+BP_Vivian                                                 0010_Vivian/Blueprint
+  ├ Mesh = SK_Vivian_v001, AnimClass = ABP_Vivian
+  ├ WalkSpeed / RunSpeed = Vivian 애니의 실제 루트 속도   ← 005250 교훈 5
+  └ AttackMontage = AM_Vivian_Atk_Combo
+
+ABP_Template_Humanoid (Template, 부모 AnimInstance)      0000_Common/Animation
+        ▲ 상속
+ABP_Vivian (Target Skeleton = SKEL_Vivian_v001)           0010_Vivian/Blueprint
+```
+
+### 1.2 템플릿의 책임 분담 (005212 4.3 표를 이 프로젝트에 맞춘 것)
+
+| 질문 | 답하는 곳 |
+|------|-----------|
+| 지금 서 있나 · 움직이나 · 공중인가 | **템플릿** — `LocomotionSM` · 전이 규칙 |
+| 그 상태에서 **어떤 애니메이션**을 트나 | **자식** — `AnimSet` 변수 기본값 |
+| 속도 · 낙하 여부 계산 | **템플릿** — Thread Safe Update |
+| 이동 속도 숫자(MaxWalkSpeed) | **캐릭터 BP 자식** — 애니메이션의 실제 속도에 맞춰서 |
+| 공격을 언제 트나 · 무엇을 트나 | **캐릭터 BP** (입력 → Play Montage) |
+| 공격이 그래프 어디에 섞이나 | **템플릿** — `Slot` 노드 |
+
+---
+
+## 2. 단계 (Phase)
+
+각 단계는 **완료 조건**을 만족해야 다음으로 넘어간다. ☐ 는 진행표.
+
+### P0. 사전 확인 — 스켈레톤 · 임포트 (반나절)
+
+`SKEL_Vivian_v001` 을 에디터에서 열어 확인한다. 이 결과가 P2 애니메이션 제작 규칙을 정한다.
+
+| ☐ | 확인 | 왜 | 실패 시 |
+|---|------|----|---------|
+| ☐ | **루트 본이 무엇인가** — 에셋 문자열에 `Armature` · `Vivian` 이 보이고 `Hips` 가 있다. 계층 최상위가 원점 · 회전 0 · 스케일 1 인 단일 본인가 | 루트가 없거나 `Hips` 가 최상위면 루트모션 · Force Root Lock 이 동작할 자리가 없다(005200 M0 면접 질문) | 마야에서 `root` 본 추가 후 메시 재임포트 → `_v002` (스켈레톤 구조 변경이므로 **애니메이션 만들기 전에** 해야 한다) |
+| ☐ | **`Armature` 본의 스케일** | Blender 경유 FBX 는 `Armature` 에 0.01/100 스케일이 남는 경우가 흔하다 | 소스에서 스케일 적용 후 재익스포트 |
+| ☐ | 임포트 단위 · 키 · 축 — 캡슐(높이 약 180) 옆에 세워 키가 맞는가 | 캡슐 크기 · 이동 속도 숫자가 전부 cm 기준 | 마야 익스포트 단위 확인 |
+| ☐ | 애님 커브 `Vivian_ncl_1~44` 의 정체 (모프 타깃 커브로 보임) | 표정 · 블렌드셰이프용이면 로코모션과 무관, 나중에 페이셜 단계에서 사용 | — |
+| ☐ | `dyn_*` 본(머리 · 치마 · 리본 · 힐, 약 200개)은 애니메이션에서 **키를 넣지 않을지** 결정 | 2차 모션은 런타임 물리(AnimDynamics · Kawaii · Physics Asset)로 갈 계획이면 키가 있으면 충돌한다(`JUN_Study` 006000 · 006075) | 1단계는 키 없음 권장 |
+
+**완료 조건** — 루트 본 규칙이 확정되어 아래 P2 표의 "루트" 열을 채울 수 있다.
+
+### P1. 폴더 · 공용 에셋 준비 (반나절)
+
+| ☐ | 작업 |
+|---|------|
+| ☐ | 폴더 생성 — `JUN/0000_Common/{Animation, Blueprint, Input/Action, Map}` · `JUN/0010_Vivian/Animation/{Locomotion, Jump, Combat}` · `JUN/0010_Vivian/Blueprint` |
+| ☐ | 템플릿의 `IA_Move` · `IA_Look` · `IA_Jump` 를 `0000_Common/Input/Action` 으로 **복제**(이동 아님) + 새로 `IA_Sprint`(Bool) · `IA_Attack`(Bool) |
+| ☐ | `IMC_JUN_Default` — WASD · 마우스 · Space · **Left Shift = Sprint** · **마우스 왼쪽 = Attack** |
+| ☐ | `Lvl_JUN_AnimTest` — 평지 + 경사 + 계단 + 낮은 턱(낙하 테스트). `LevelPrototyping` 메시 사용은 레벨 안에서만 허용 |
+
+**완료 조건** — 경로 규칙 문서의 트리와 콘텐츠 브라우저가 일치.
+
+### P2. 애니메이션 제작 사양 — 사용자 작업 (마야)
+
+템플릿이 요구하는 **최소 세트**. 이것만 있으면 1단계가 돈다. 이름은 Vivian 기준, 다른 아바타는 `Vivian` 만 바꾼다.
+
+| 템플릿 칸 (변수) | 에셋 | 루프 | 루트 (P0 결과로 확정) | 메모 |
+|------------------|------|------|------------------------|------|
+| `Anim_Idle` | `A_Vivian_Loco_Idle` | ✅ | 고정 | 첫/끝 포즈 동일 |
+| `BS_Locomotion` 샘플 | `A_Vivian_Loco_Walk_Fwd` | ✅ | **직선 등속 이동** + 언리얼에서 Force Root Lock | 출렁임은 `Hips` 가 루트 기준으로. **한 사이클 이동거리 ÷ 시간 = 걷기 속도**를 기록 |
+| `BS_Locomotion` 샘플 | `A_Vivian_Loco_Run_Fwd` | ✅ | 위와 같음 | 뛰기 속도 기록 |
+| `BS_Locomotion` | `BS_Vivian_Loco_WalkRun` (1D) | — | — | 언리얼에서 조립. 가로축 `Speed` 0 ~ 뛰기 속도. 샘플 좌표 = **위에서 기록한 실제 속도** |
+| `Anim_JumpStart` | `A_Vivian_Jump_Start` | ✗ | 고정 (수직 이동은 캡슐이) | 짧게 (0.2~0.4 초) |
+| `Anim_FallLoop` | `A_Vivian_Jump_FallLoop` | ✅ | 고정 | |
+| `Anim_Land` | `A_Vivian_Jump_Land` | ✗ | 고정 | 짧게. 길면 착지 후 조작이 묶인다 |
+| (캐릭터 BP) `AttackMontage` | `A_Vivian_Atk_Combo_01` (~`_03`) → `AM_Vivian_Atk_Combo` | ✗ | **루트모션 허용** (앞으로 내딛는 공격) | 시퀀스 `EnableRootMotion` ✅, 몽타주로 재생. 1단계는 1타만 있어도 된다 |
+
+**공통 규칙**
+
+- **30 fps**, 시작 프레임 0. FBX 파일 이름 = 에셋 이름.
+- 사이클(루프)은 **끝 포즈 = 첫 포즈 + 루트 변위** (005250 5.3 규칙 3).
+- 루트가 움직이는 로코모션은 언리얼에서 `EnableRootMotion` ✅ + `Force Root Lock` ✅ 짝으로 둔다 (005275 교훈 3). 화면은 제자리, 캡슐은 캐릭터 무브먼트가 움직인다.
+- P0 에서 루트 본이 없다고 판명되고 메시를 다시 만들지 않기로 하면 → **인플레이스**로 만들고 사이클 속도 $v = 2L_{step}/T_{cycle}$ 를 표에 적는다 (005250 교훈 7).
+
+**완료 조건** — 위 8개(콤보 1타 기준 6개 시퀀스 + 블렌드스페이스 + 몽타주) 임포트, 각 에셋을 애니메이션 에디터에서 재생해 루프 이음매 · 루트 동작 확인.
+
+> P2 는 P3 와 **병행 가능**하다. 템플릿은 애니메이션 없이 먼저 만들 수 있다.
+> Vivian 애니메이션이 나오기 전에 템플릿을 검증하고 싶으면, `Developers/` 에 **임시 자식 `ABP_Test_Mannequin`**(스켈레톤 `SK_Mannequin`,
+> 칸에는 템플릿 콘텐츠의 `MM_Idle` · `BS_Idle_Walk_Run` · `MM_Jump` · `MM_Fall_Loop` · `MM_Land`)을 만들어 돌려 본다.
+> 이것 자체가 "스켈레톤이 다른 두 자식이 같은 템플릿을 쓴다" 는 3장 테스트의 예행연습이다. 검증 후 삭제.
+
+### P3. 템플릿 애님 블푸 `ABP_Template_Humanoid` 만들기 (1~2일)
+
+#### P3-0. 기능 확인 (먼저, 30분) ☐
+
+템플릿 애님 블푸의 동작을 5.8 에서 직접 확인한다. 이 계획의 ② 결정이 여기에 걸려 있다.
+
+| ☐ | 확인 | 기대 | 안 되면 |
+|---|------|------|---------|
+| ☐ | 생성 대화창에서 **Template** 선택(스켈레톤 없이) 가능 | 가능 (UE 5.1+ 기능) | — |
+| ☐ | 템플릿 안에서 `AnimSequenceBase` 변수를 `Sequence Player` 의 Sequence 핀에 **바인딩** 가능 | 가능 | 자식에서 **Asset Override Editor** 로 플레이어별 애셋 지정 — ② 를 이 방식으로 바꾼다 |
+| ☐ | `BlendSpace` 변수를 `Blend Space Player` 에 바인딩 가능 | 가능 | 위와 같음 |
+| ☐ | 템플릿을 부모로, **스켈레톤을 지정한 자식** 생성 가능 | 가능 | — |
+| ☐ | (참고) `Layered Blend per Bone` 처럼 **본 이름이 필요한 노드**를 템플릿에 둘 수 있나 | 스켈레톤이 없으므로 제한될 것으로 예상 | 상하체 분리는 2단계(6장)로 미룬다 — 1단계 공격은 전신 몽타주 |
+
+> **확인 수준** — 위 "기대" 열은 UE 5.1 의 템플릿 애님 블푸 소개 내용을 근거로 한 것이고, **5.8 에디터에서 직접 확인하지 않았다**
+> (`unreal-mcp` 연결 실패 상태에서 작성). P3-0 결과를 이 표에 적어 넣고 진행한다.
+
+#### P3-1. 생성 · 클래스 설정 ☐
+
+- 위치 `JUN/0000_Common/Animation/`, 이름 `ABP_Template_Humanoid`, **Template**, 부모 클래스 `AnimInstance`.
+- Class Settings — `Use Multi Threaded Animation Update` ✅ (기본값 확인).
+- Class Defaults — `Root Motion Mode` = **Root Motion from Montages Only** (기본값 그대로. 로코모션은 캡슐 구동, 공격 몽타주만 루트모션 — 005275 3.1 · 3.3).
+
+#### P3-2. 변수 ☐
+
+| 범주 | 이름 | 타입 | Instance Editable | 설명 |
+|------|------|------|:-:|------|
+| `AnimSet` | `Anim_Idle` | Anim Sequence Base | ✅ | |
+| `AnimSet` | `BS_Locomotion` | Blend Space | ✅ | 1D (Idle–Walk–Run). 1D 블렌드스페이스도 Blend Space 타입에 들어가는지 P3-0 에서 함께 확인 |
+| `AnimSet` | `Anim_JumpStart` | Anim Sequence Base | ✅ | |
+| `AnimSet` | `Anim_FallLoop` | Anim Sequence Base | ✅ | |
+| `AnimSet` | `Anim_Land` | Anim Sequence Base | ✅ | |
+| `State` | `Velocity` | Vector | | |
+| `State` | `GroundSpeed` | Float | | XY 속도 크기 |
+| `State` | `bShouldMove` | Bool | | `GroundSpeed > 3` **그리고** 가속 입력 있음 (템플릿 `ABP_Unarmed` 와 같은 판단) |
+| `State` | `bIsFalling` | Bool | | |
+| `Refs` | `Character` | Character (객체 참조) | | **위쪽으로의 Cast** — 항상 함께 있는 소유자이므로 허용 (005215 3.4) |
+| `Refs` | `MovementComponent` | Character Movement Component | | |
+
+> `BP_Vivian` 같은 **구체 클래스로 Cast 하지 않는다.** 템플릿이 아바타를 아는 순간 의존 방향이 뒤집힌다.
+
+#### P3-3. 업데이트 로직 ☐
+
+```
+Event Graph
+  Event Blueprint Initialize Animation
+    → Try Get Pawn Owner → Cast To Character → Character 저장
+    → Character.GetCharacterMovement → MovementComponent 저장
+
+Blueprint Thread Safe Update Animation   (워커 스레드 — 005225 교훈 1·2)
+    Property Access: MovementComponent.Velocity · IsFalling · CurrentAcceleration
+    → Velocity, GroundSpeed = VectorLengthXY(Velocity)
+    → bShouldMove = GroundSpeed > 3 AND Acceleration ≠ 0
+    → bIsFalling
+```
+
+- 계산은 **Thread Safe 함수 안에서만.** Event Graph 의 `Update Animation` 은 쓰지 않는다.
+- 컴파일 경고 *"… is not thread safe"* 가 뜨면 그 노드를 Property Access 로 바꾼다(005225 5.1).
+
+#### P3-4. AnimGraph · 상태기계 ☐
+
+```
+AnimGraph
+  [LocomotionSM] → [Slot: DefaultGroup.DefaultSlot] → [Inertialization] → Output Pose
+
+LocomotionSM
+                ┌──────────── bShouldMove ────────────┐
+    Entry → [Idle] ◀──────── NOT bShouldMove ──────── [Move]
+       │                                                  │
+       └──────── (Alias: Grounded = Idle + Move) ─────────┘
+                 │ bIsFalling AND Velocity.Z > 0     │ bIsFalling (턱에서 떨어짐)
+                 ▼                                    ▼
+            [JumpStart] ── 남은 시간 비율 < 0.1 ──▶ [FallLoop]
+                                                     │ NOT bIsFalling
+                                                     ▼
+                                                  [Land] ── bShouldMove 또는 남은 시간 < 0.1 ──▶ Idle / Move
+```
+
+| 상태 | 내용 | 바인딩 |
+|------|------|--------|
+| `Idle` | Sequence Player (Loop) | `Anim_Idle` |
+| `Move` | Blend Space Player, X = `GroundSpeed` | `BS_Locomotion` |
+| `JumpStart` | Sequence Player (Loop ✗) | `Anim_JumpStart` |
+| `FallLoop` | Sequence Player (Loop) | `Anim_FallLoop` |
+| `Land` | Sequence Player (Loop ✗) | `Anim_Land` |
+
+- **State Alias `Grounded`** 로 Idle · Move → 점프/낙하 전이 선을 하나로 줄인다(005200 M1, Lyra 는 Alias 5개).
+- 전이 블렌드는 기본 크로스페이드 0.2초로 시작. `Inertialization` 노드를 최종 단에 미리 두어, 나중에 전이를 **Inertialization 블렌드**로 바꿔 비교할 수 있게 한다(005200 M1 실습 3).
+- `Slot` 은 **`DefaultGroup.DefaultSlot` 하나**(전신). 몽타주가 이 슬롯을 쓴다.
+
+**완료 조건** — 컴파일 경고 0, 템플릿 Size Map / Reference Viewer 에 `Vivian` · `Mannequin` 등 **구체 에셋 0개**.
+
+### P4. 자식 애님 블푸 `ABP_Vivian` (반나절, P2 후)
+
+| ☐ | 작업 |
+|---|------|
+| ☐ | 생성 — 부모 `ABP_Template_Humanoid`, Target Skeleton `SKEL_Vivian_v001`, 위치 `JUN/0010_Vivian/Blueprint/` |
+| ☐ | Class Defaults → `AnimSet` 범주 5칸에 P2 의 에셋 지정 |
+| ☐ | 그래프는 **편집하지 않는다** (자식 애님 블푸는 그래프를 상속만 한다 — 고칠 게 생기면 템플릿을 고친다) |
+| ☐ | 애님 블푸 에디터 프리뷰에서 `GroundSpeed` 등을 수동으로 바꿔 각 상태 재생 확인 |
+
+### P5. 플레이어블 캐릭터 (1일)
+
+| ☐ | 작업 |
+|---|------|
+| ☐ | `BP_JUN_CharacterBase` (부모 `Character`, `0000_Common/Blueprint`) — 템플릿 `BP_ThirdPersonCharacter` 의 카메라 · 이동 · 점프 로직을 **참고해 새로 구성**(템플릿 BP 를 부모로 쓰지 않는다) |
+| ☐ | 변수 `WalkSpeed` · `RunSpeed`(Float), `AttackMontage`(Anim Montage) — 전부 Instance Editable, 기본값 없음 |
+| ☐ | `IA_Sprint` Started/Completed → `MaxWalkSpeed` = `RunSpeed` / `WalkSpeed` |
+| ☐ | `IA_Attack` → `AttackMontage` 가 재생 중이 아닐 때만 `Play Montage` (1단계는 1타. 콤보 섹션은 2단계) |
+| ☐ | `BP_Vivian` — 부모 `BP_JUN_CharacterBase`. Mesh = `SK_Vivian_v001`(캡슐 바닥에 발이 닿게 Z 오프셋 · 정면 −90° 회전), AnimClass = `ABP_Vivian`, 속도 · 몽타주 지정 |
+| ☐ | `BP_JUN_GameMode` (Default Pawn = `BP_Vivian`) · `BP_JUN_PlayerController`(IMC 등록) → `Lvl_JUN_AnimTest` 의 World Settings 에 지정 |
+
+### P6. 검증 (반나절)
+
+| ☐ | 항목 | 방법 | 기대 |
+|---|------|------|------|
+| ☐ | 상태 전이 | Rewind Debugger 로 녹화 | Idle ↔ Move ↔ JumpStart → FallLoop → Land 전이가 의도대로 |
+| ☐ | 턱에서 떨어짐 | 낮은 턱에서 걸어 내려감 | JumpStart 를 건너뛰고 FallLoop |
+| ☐ | **발 미끄러짐** | 걷기 · 뛰기 최고속에서 발 관찰 | `WalkSpeed` · `RunSpeed` = 블렌드스페이스 샘플 좌표 = 애니메이션 실제 속도 → 미끄러짐 없음 (005250 교훈 5) |
+| ☐ | 공격 | 이동 중 · 정지 중 공격 | 전신 몽타주 재생, 루트모션으로 전진, 끝나면 로코모션 복귀 |
+| ☐ | 의존 방향 | 템플릿 · `BP_JUN_CharacterBase` Reference Viewer | 아바타 에셋 0개 |
+| ☐ | 스레드 | `showdebug animation`, 컴파일 경고 | Thread Safe 경고 0 |
+
+**완료 조건** — 위 6개 통과 + 짧은 녹화 하나 (커리큘럼 M1 산출물 "상태 다이어그램 + 전이 영상" 의 첫 판).
+
+---
+
+## 3. 다음 아바타 추가 절차 (이 구조의 값어치를 확인하는 테스트)
+
+새 아바타 `0020_X` 를 넣을 때 **템플릿 · Common 은 한 글자도 고치지 않는다.** 고쳐야 한다면 템플릿 설계가 잘못된 것 — 이 계획서에 기록한다.
+
+1. `JUN/0020_X/` 를 `0010_Vivian` 과 같은 하위 구조로 생성, `SK_X_v001` 임포트(자기 스켈레톤).
+2. P2 사양대로 `A_X_*` · `BS_X_Loco_WalkRun` · `AM_X_Atk_*` 제작.
+3. `ABP_X` = 템플릿의 자식, 스켈레톤 `SKEL_X_v001`, `AnimSet` 5칸 채움.
+4. `BP_X` = `BP_JUN_CharacterBase` 의 자식, 메시 · AnimClass · 속도 · 몽타주 지정.
+5. P6 검증표 재실행.
+
+> 같은 스켈레톤을 쓰는 아바타(의상 교체 등)는 1~3 대신 **기존 자식 애님 블푸를 그대로** 쓰거나, 애니메이션만 다르면 자식을 하나 더 만든다.
+
+---
+
+## 4. 위험 · 미확인 사항
+
+| 위험 | 영향 | 대응 |
+|------|------|------|
+| 템플릿에서 변수 바인딩이 안 됨 (P3-0) | 결정 ② 변경 | Asset Override Editor 경로. 나머지 계획은 그대로 |
+| **본 이름이 필요한 노드는 템플릿에 못 둔다** (상하체 분리 · 풋 IK · 시선) | 1단계 공격이 전신 몽타주로 제한 — 달리며 공격하면 다리가 멈춘다 | 2단계에서 **ALI + Linked Anim Layer** 로 "본 의존 부분" 을 아바타 쪽 레이어로 뺀다 (6장) |
+| 루트 본 부재 (P0) | 루트모션 공격 · Force Root Lock 불가 | 마야에서 루트 추가 → `SK_Vivian_v002`. **애니메이션 제작 전에** 결정 |
+| 애니메이션 속도와 `MaxWalkSpeed` 불일치 | 발 미끄러짐 | P2 에서 속도 기록 → P5 에서 그 숫자를 그대로 입력 |
+| `dyn_*` 본에 키가 들어감 | 2차 모션 런타임 물리와 충돌 | P0 에서 규칙 확정 |
+| 이 계획서의 UE 동작 서술 중 에디터 직접 확인이 안 된 것 | — | `unreal-mcp`(127.0.0.1:8000) 가 연결되면 P0 · P3-0 을 MCP 로 점검 가능 |
+
+---
+
+## 5. 커리큘럼(005200)과의 연결
+
+| 이 계획 | 커리큘럼 모듈 | 산출물로 쓰이는 것 |
+|---------|---------------|--------------------|
+| P3 상태기계 · Thread Safe Update | **M1** | 상태 다이어그램, 크로스페이드 vs Inertialization 비교 |
+| P2 · P6 속도 맞춤 | **M2** (일부) | 발 미끄러짐 전/후 |
+| P2 루트 규칙 · 공격 루트모션 | **M3** | 인플레이스 vs 루트모션 |
+| P5 공격 몽타주 | **M4** (일부) | 공격 영상 |
+| 템플릿 + 자식 구조, 아바타 2명 | M1 *"무기 · 캐릭터 타입별 교체 구조"* 면접 질문 | **"아바타를 추가해도 템플릿은 무수정"** 의 증거 |
+
+---
+
+## 6. 2단계 확장 (이 계획서 범위 밖 — 별도 계획서 0020~)
+
+1. **상하체 분리 · 풋 IK** — `ALI_Humanoid_Layers` 를 만들고, 템플릿에 `Linked Anim Layer` 노드(`UpperBodyBlend` · `SkeletalControls` 등, 입력 포즈를 받는 "필터" 레이어 — 005212 3.1)를 둔다. 본 이름이 필요한 노드는 **아바타별 레이어 애님 블푸**에서 구현.
+   → 템플릿은 여전히 스켈레톤을 모르고, 본 의존 부분만 아바타 쪽으로 간다.
+2. **콤보** — `AM_*_Atk_Combo` 섹션 + 입력 창(Notify State `ANS_JUN_AttackWindow` 또는 Branching Point).
+3. **Distance Matching · Stride / Orientation Warping** — 스타트 · 스톱 애니메이션 추가 후 (M2).
+4. **C++ `UJUNAnimInstance`** — 템플릿의 부모를 `AnimInstance` 에서 바꾸고 속도 계산을 `NativeThreadSafeUpdateAnimation` 으로 (커리큘럼 5.3 과제 2).
+5. **계약 검증** — 자식 애님 블푸의 `AnimSet` 칸이 전부 찼는지 · 스켈레톤이 맞는지 · 루프 · 루트 규칙을 UE Python 으로 검사 (커리큘럼 M5). P2 표가 그 "계약 정의" 의 첫 판이다.
