@@ -141,7 +141,7 @@ ABP_Vivian (Target Skeleton = SKEL_Vivian_v001)           000010_Vivian/Blueprin
 
 | ☐ | 확인 | 기대 | 안 되면 |
 |---|------|------|---------|
-| ☐ | 생성 대화창에서 **Template** 선택(스켈레톤 없이) 가능 | 가능 (UE 5.1+ 기능) | — |
+| ✅ | 생성 대화창에서 **Template** 선택(스켈레톤 없이) 가능 | 가능 (UE 5.1+ 기능) | — · 2026-12-11 확인: 에셋에 `bIsTemplate` 저장, 부모 `AnimInstance` |
 | ☐ | 템플릿 안에서 `AnimSequenceBase` 변수를 `Sequence Player` 의 Sequence 핀에 **바인딩** 가능 | 가능 | 자식에서 **Asset Override Editor** 로 플레이어별 애셋 지정 — ② 를 이 방식으로 바꾼다 |
 | ☐ | `BlendSpace` 변수를 `Blend Space Player` 에 바인딩 가능 | 가능 | 위와 같음 |
 | ☐ | 템플릿을 부모로, **스켈레톤을 지정한 자식** 생성 가능 | 가능 | — |
@@ -150,13 +150,16 @@ ABP_Vivian (Target Skeleton = SKEL_Vivian_v001)           000010_Vivian/Blueprin
 > **확인 수준** — 위 "기대" 열은 UE 5.1 의 템플릿 애님 블푸 소개 내용을 근거로 한 것이고, **5.8 에디터에서 직접 확인하지 않았다**
 > (`unreal-mcp` 연결 실패 상태에서 작성). P3-0 결과를 이 표에 적어 넣고 진행한다.
 
-#### P3-1. 생성 · 클래스 설정 ☐
+#### P3-1. 생성 · 클래스 설정 ✅
 
 - 위치 `JUN/000000_Common/Animation/`, 이름 `ABP_Template_Humanoid`, **Template**, 부모 클래스 `AnimInstance`.
 - Class Settings — `Use Multi Threaded Animation Update` ✅ (기본값 확인).
 - Class Defaults — `Root Motion Mode` = **Root Motion from Montages Only** (기본값 그대로. 로코모션은 캡슐 구동, 공격 몽타주만 루트모션 — 005275 3.1 · 3.3).
 
-#### P3-2. 변수 ☐
+> **2026-12-11 (MCP 확인)** — 부모 `AnimInstance`, `RootMotionMode = RootMotionFromMontagesOnly` 확인.
+> `Use Multi Threaded Animation Update` 는 MCP 로 읽히지 않는 속성이라 에디터 Class Settings 에서 눈으로 확인할 것(기본값 ✅).
+
+#### P3-2. 변수 ✅
 
 | 범주 | 이름 | 타입 | Instance Editable | 설명 |
 |------|------|------|:-:|------|
@@ -174,7 +177,9 @@ ABP_Vivian (Target Skeleton = SKEL_Vivian_v001)           000010_Vivian/Blueprin
 
 > `BP_Vivian` 같은 **구체 클래스로 Cast 하지 않는다.** 템플릿이 아바타를 아는 순간 의존 방향이 뒤집힌다.
 
-#### P3-3. 업데이트 로직 ☐
+> **2026-12-11** — 11개 변수를 MCP 로 추가, 범주 지정, `AnimSet` 5개 Instance Editable ✅.
+
+#### P3-3. 업데이트 로직 ◐ (Property Access 3개 남음)
 
 ```
 Event Graph
@@ -191,6 +196,19 @@ Blueprint Thread Safe Update Animation   (워커 스레드 — 005225 교훈 1·
 
 - 계산은 **Thread Safe 함수 안에서만.** Event Graph 의 `Update Animation` 은 쓰지 않는다.
 - 컴파일 경고 *"… is not thread safe"* 가 뜨면 그 노드를 Property Access 로 바꾼다(005225 5.1).
+
+> **2026-12-11 (MCP 작업 결과)**
+> - ✅ `Event Blueprint Initialize Animation` → `Try Get Pawn Owner` → `Cast To Character` → `Set Character` → `Get Character Movement` → `Set MovementComponent`.
+> - ✅ `BlueprintThreadSafeUpdateAnimation` 함수 추가: `GroundSpeed = VectorLengthXY(Velocity)`,
+>   `bShouldMove = GroundSpeed > 3 AND VectorLengthSquared(Acceleration) > 0`, `Set Velocity`, `Set bIsFalling`. 컴파일 · 저장 OK.
+> - ◐ **Property Access 노드 3개는 에디터에서 직접 연결해야 한다.** MCP 로 노드는 만들 수 있지만 경로(`Path`)를 쓸 수 없다.
+>   지금은 해당 입력이 리터럴(`0,0,0` / `false`)이라 값이 항상 0 이다.
+>   1. 함수 그래프에서 우클릭 → **Property Access** → `MovementComponent.Velocity` → `Set Velocity` 의 입력에 연결
+>   2. **Property Access** → `MovementComponent.CurrentAcceleration` (Get Current Acceleration) → `VectorLengthSquared` 의 입력에 연결
+>   3. **Property Access** → `MovementComponent.IsFalling` → `Set bIsFalling` 의 입력에 연결
+>   4. 컴파일 → *not thread safe* 경고 0 확인 → 저장
+> - 첫 시도에서 `MovementComponent` 를 직접 Get 해 함수를 부르자 컴파일 오류 *"Accessing an object reference is not thread-safe"* 가 났다 — 계획대로 Property Access 가 필수임을 확인.
+> - Event Graph 의 기본 `Event Blueprint Update Animation` 노드는 비어 있는 채로 남아 있다(쓰지 않음).
 
 #### P3-4. AnimGraph · 상태기계 ☐
 
