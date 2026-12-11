@@ -9,7 +9,7 @@ tags: [unreal, folder, convention]
 
 # A000020 — 언리얼 Content 경로 구조 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-11 (문서 ID · frontmatter, `AS_` 접두사)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-11 (문서 ID · frontmatter, `AS_` 접두사, 레벨 폴더 `Map` → `Level`)
 > 이름 규칙은 [A000010-convention](A000010_unreal_naming_convention.md).
 
 ---
@@ -38,7 +38,7 @@ tags: [unreal, folder, convention]
 │   │   ├── Input/
 │   │   │   ├── IMC_JUN_Default
 │   │   │   └── Action/  IA_Move · IA_Look · IA_Jump · IA_Sprint · IA_Attack
-│   │   └── Map/
+│   │   └── Level/
 │   │       └── Lvl_JUN_AnimTest            애니메이션 검증용 레벨
 │   │
 │   ├── 0010_Vivian/                  ← 아바타 하나 = 폴더 하나
