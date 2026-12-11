@@ -1,0 +1,89 @@
+---
+title: 작업 일지 (WORKLOG) — Project_JUN
+aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
+tags: [worklog, unreal, project-jun]
+updated: 2026-12-11
+---
+
+# 작업 일지 (WORKLOG) — Project_JUN
+
+git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 위.
+마야 툴 일지는 `Maya_Python/JUN_All/docs/WORKLOG.md`, 언리얼 툴 일지는 `JUN_UE/Docs/WORKLOG.md` 에 따로 있다.
+
+**이 파일은 현재 월을 담는다.** 월이 바뀌면 지난 달을 `docs/worklog/YYYY-MM.md` 로 내린다 —
+파일 자체는 늘 이 경로에 있으므로 이 문서를 가리키는 링크는 깨지지 않는다.
+절차는 마야 저장소의 `JUN_All/docs/worklog/README.md` 와 같다 (본문은 그대로 옮기고, 상대 링크에만 `../` 를 붙인다).
+
+> [!info] 보기
+> Obsidian 에서 `docs` 를 vault(또는 폴더)로 열면 속성/태그/링크가 동작한다.
+> 굵게/링크가 별표째 보이면 소스 모드이므로 `Ctrl+E` 로 읽기/라이브 프리뷰 전환.
+
+> [!warning] 언리얼 에셋 푸시 규칙
+> `.uasset` · `.umap` (Git LFS 대상)은 **"언리얼 에셋 푸시해"** 처럼 에셋을 콕 집어 요청할 때만 푸시한다.
+> 단순한 "푸시해" 는 에셋을 뺀 나머지만 올린다 — 로컬 `main` 에 미푸시 에셋 커밋(`e4d7c16`)이 있어서,
+> 에셋 없는 변경은 `origin/main` 기반 임시 브랜치로 푸시한 뒤 로컬 `main` 에 병합한다.
+
+---
+
+## 2026-12-11 (오늘)
+
+> [!summary] **애님 시퀀스 접두사 `A_` → `AS_`** `#naming`
+- 요청: 이름 규칙 1장에서 Animation Sequence 접두사를 `A_` 대신 `AS_` 로.
+- 한 일: 다른 애니메이션 접두사(`BS_` · `AM_` · `AO_` · `AC_`)와 두 글자로 맞고, 검색 때 넓게 걸리지 않아 찬성. 이름 규칙 · 경로 규칙 · 계획서의 `A_` 20줄을 `AS_` 로, 접두사 표 비고에 외부 가이드(Allar)와 다른 이유. `0bb47c9`
+
+> [!summary] **문서 번호 체계 — `<글자><6자리>_제목.md` + frontmatter** `#docs` `#rag`
+- 요청: 계획서를 `A000010_` 으로 시작하게(앞으로 문서가 늘고 RAG 를 쓸 수 있어 숫자를 여유 있게). `A` 는 문서 성격에 따른 분류 글자로 `B` · `C` 로 확장. 규칙 문서에도 번호, frontmatter 추가.
+  이어서 "규칙 문서도 `A000010` 으로, 폴더마다 A · B 분류" → id 에 폴더 이름을 붙여 구분.
+- 한 일: 처음엔 docs 전체 고유(계획서 A · 규칙 B)로 `9266baa`. 폴더별 번호는 ID 가 겹치는 문제(RAG · 링크)를 짚고, 구분자 `-` + `type` 값을 붙이는 안을 제안 → 채택.
+  최종: `plan/A000010` · `conventions/A000010` · `A000020`, id = `A000010-plan` · `A000010-convention` · `A000020-convention`. 링크 · README 번호 규칙 갱신. `f923965`
+- 참고: README 의 폴더별 글자 뜻(plan A = 애니메이션 · 캐릭터 작업, conventions A = 언리얼 규칙)은 임시로 채운 값 — 사용자 확인 대기.
+
+> [!summary] **`ABPT_` 접두사 — 비추천, 보류** `#naming`
+- 요청: 템플릿 애님 블푸 접두사를 `ABPT_` 로 바꾸면 어떨지.
+- 판단: 에셋 종류가 같은 Animation Blueprint 라 접두사는 `ABP_` 하나, 템플릿 여부는 `ABP_Template_<Body>` 이름 틀로 구분하는 쪽을 추천. 바꾸지 않음.
+
+> [!summary] **언리얼 프로젝트 공유 범위 — `.gitignore` · `.gitattributes`** `#git` `#gitignore`
+- 요청: 프로젝트 전체를 GitHub 로 풀 · 푸시할 계획인데, DerivedDataCache · Saved · ThirdPerson 등 기본 제공 에셋까지 올리는 건 낭비 — 공유 대상을 판단. `.mcp.json` · `_Claude_Session.bat` 은 제외.
+- 판단: 직접 만든 것만 — `.uproject` · `Config/` · `Content/JUN/` (~27MB / 전체 ~320MB). 제외 — `DerivedDataCache` · `Intermediate` · `Saved` · `.tmp` 와 템플릿 팩(`Characters`(126MB) · `ThirdPerson` · `LevelPrototyping` · `Input` · `CubeColors` · `Materials` · `__External*`) · `Developers` · `Collections` · `.obsidian/`.
+  `Content/JUN` 에셋 25개 모두 `/Game/JUN` 밖을 참조하지 않음을 확인. 단 `DefaultEngine.ini` 의 기본 맵 · 게임모드가 템플릿을 가리키므로 다른 PC 는 Third Person 팩을 설치해야 함.
+- 한 일: `.gitignore` (Content 는 `JUN/` 만 허용하는 화이트리스트) + LFS 규칙을 주석으로 꺼 둔 `.gitattributes`. `6ab233e`
+
+> [!summary] **Git LFS 도입** `#git` `#lfs`
+- 요청: LFS 가 뭔지 → 사용한도 · 요금제 → "LFS 를 사용하자, 예산 일단 $0".
+- 한 일: LFS 설명(포인터 파일 · clean/smudge · 지난 버전은 clone 때 안 받음). 요금은 GitHub Docs 로 확인 — Free 저장 10 GiB · 다운로드 월 10 GiB, 초과는 사용량 과금($0.07/GiB·월, $0.0875/GiB), 다운로드는 저장소 주인에게 청구, 예산 $0 이면 초과 시 그 달 LFS 만 막힘.
+  `git lfs install --local`, `.gitattributes` 의 `*.uasset` · `*.umap` 활성화, `.uproject` · `Config` · 에셋 25개 로컬 커밋 — `SK_Vivian_v001`(16MB)이 130바이트 포인터로 들어간 것 확인. `e4d7c16`
+- 예산 $0 은 GitHub 웹(Settings → Billing and licensing → Budgets and alerts)에서 사용자가 직접 설정.
+- 공부 문서는 `JUN_Study/Graphics/008200_git_lfs_large_binary_assets.md` (JUN_Study `b1811be`, 푸시함).
+
+> [!summary] **언리얼 에셋은 따로 요청할 때까지 푸시 안 함** `#git` `#lfs` `#push`
+- 요청: 에셋 이름 · 위치를 당분간 자주 바꿀 수 있어 LFS 대상은 나중에. 에셋 외 파일만 푸시 가능한지 확인 → B 방식으로 푸시. "푸시해" 라고 해도 에셋은 빼고, "언리얼 에셋 푸시해" 일 때만 에셋 푸시.
+- 판단: Git 에서 이름만 바꾸면 내용이 같아 재업로드가 없지만, 언리얼에서 rename/move 하면 `.uasset` 안의 경로가 바뀌어 LFS 에 새로 쌓인다 → 나중에 올리는 판단이 맞음.
+- 한 일: 기존 커밋을 고치지 않고 — 임시 worktree 브랜치(첫 커밋 기반)에 `.gitattributes` · `.uproject` · `Config` 만 담아 푸시(LFS 대상 0개 확인) → 로컬 `main` 에 병합. `9f2e552`
+  규칙은 프로젝트 메모리 `feedback-no-unreal-asset-push` 에 기록.
+
+> [!summary] **텍스처 접두사 `T_` → `TX_`** `#naming`
+- 요청: 텍스처 접두사로 `TX_` 를 붙이면 어떨지 → 고쳐.
+- 한 일: `AS_` 와 같은 이유(`T_` 는 `Left_` · `Start_` 와 검색이 겹침) + 기존 Vivian 텍스처가 이미 `TX_` 라 찬성. 접두사 표 · 4장(기존 에셋은 접두사 그대로, Owner · 용도 접미사만 추가). `7b35db4` → 푸시 `d58ae0a`
+
+> [!summary] **레벨 폴더 `Map` → `Level`, 접두사 `Lvl_` → `LVL_`** `#folder` `#naming`
+- 요청: 검증용 레벨 경로를 `Map` 대신 `Level` 로(Map 은 매핑 에셋 같은 인상). 이어서 레벨 접두사도 다른 에셋처럼 모두 대문자 `LVL_` 로. Allar 가 뭔지 설명.
+- 한 일: `Level` 은 `Lvl_` 접두사 · 에디터 용어와 맞고 Normal Map · Input Mapping · Size Map 과 안 겹쳐 찬성 → 경로 규칙 · 계획서. `bb69897` → 푸시 `96b402b`
+  `LVL_` 은 대소문자 섞인 유일한 접두사였고, 템플릿과 맞추던 이유가 약해져 찬성 → 3문서 5곳, 템플릿 실제 이름 `Lvl_ThirdPerson` 은 예외로 유지. `f8e01a4` → 푸시 `591c5b7`
+  Allar = Michael Allar 의 커뮤니티 스타일 가이드(`Allar/ue5-style-guide`), 이 프로젝트가 출발점으로 삼고 `AS_` · `TX_` · `Level/` 에서 다르게 정한 것을 표로 설명.
+
+> [!summary] **Content 경로 구조 검토 — 검토 문서 `review/A000010`** `#review` `#folder` `#input`
+- 요청: 경로 규칙대로 프로젝트를 구성했는데 ① 폴더 번호를 6자리로(에셋 종류 확장 대비) ② `IA_Attack` 을 기본 · 강화 공격으로 종류와 번호를 나눔 — 목적대로 잘 만들었는지, 문서대로 경로 · 에셋을 잘 만들었는지 확인. 이어서 질문과 피드백을 문서로.
+- 판단: 6자리는 괜찮지만 앞자리 **대역표**를 정해야 목적이 산다. IA 는 "버튼" 이라 `Default` / `Empower` 분리는 좋고 `_0010` · `_0020` 번호 분리는 비추천(콤보는 몽타주 섹션, 키가 모자람) → `IA_Attack_Light` · `IA_Attack_Heavy` 제안.
+  점검: 에셋 파일의 참조 문자열로 Common → Vivian 참조 0개 · 템플릿 참조 없음 · 옛 경로 참조 없음 확인. 고칠 것 — `Bluprint` · `Animaion` 오타, `input` 소문자. 확인할 것 — `LVL_JUN_AnimTest` 가 `Lvl_ThirdPerson` 참조, `IMC_JUN_Default` 에 IA 없음, 머티리얼 Owner 누락 · 실제 MI 여부 · `lambert1`, 기본 맵 · 게임모드, 빈 `Plugins/JUN`.
+- 한 일: `docs/review/` 신설(`type: review`, id `A000010-review`), 질문 원문 · 판단 · 점검표 · 답변 대기 항목 기록, README 트리 · 글자 표 · frontmatter 양식에 review 추가. `260102b` → 푸시 `b56517b`
+- 답변 대기: `IA_Attack_Default_0010` · `_0020` 의 뜻, 폴더 대역표를 어떻게 나눌지.
+
+> [!summary] **푸시 기록** `#push`
+- `origin/main` (`elom1213/JUN_UE_Project`): `0bb47c9` · `9266baa` · `f923965` → `6ab233e` · `9f2e552` → `d58ae0a` · `96b402b` → `591c5b7` → `b56517b`. 모두 LFS 업로드 대상 0개 확인 후 푸시.
+- 미푸시: 에셋 커밋 `e4d7c16` (옛 경로 `0010_Vivian` 기준 25개). 작업 폴더의 새 에셋 폴더(`000000_Common` · `000010_Vivian`)와 `Plugins/` 는 사용자 작업이라 커밋하지 않음.
+
+## 2026-12-10
+
+> [!summary] **이름 · 경로 규칙과 템플릿 애님 블푸 계획서 첫 작성** `#docs` `#naming` `#folder` `#plan`
+- 언리얼 에셋 이름 규칙 · Content 경로 구조 규칙 · 템플릿 애님 블푸 + Vivian 자식 애님 블푸 작업 계획서, `docs/README.md` 색인. `f866efb`
+- 요청 원문은 이 일지에 남아 있지 않다 (커밋 기록 기준).
