@@ -100,7 +100,7 @@ ABP_Vivian (Target Skeleton = SKEL_Vivian_v001)           0010_Vivian/Blueprint
 | ☐ | 폴더 생성 — `JUN/0000_Common/{Animation, Blueprint, Input/Action, Level}` · `JUN/0010_Vivian/Animation/{Locomotion, Jump, Combat}` · `JUN/0010_Vivian/Blueprint` |
 | ☐ | 템플릿의 `IA_Move` · `IA_Look` · `IA_Jump` 를 `0000_Common/Input/Action` 으로 **복제**(이동 아님) + 새로 `IA_Sprint`(Bool) · `IA_Attack`(Bool) |
 | ☐ | `IMC_JUN_Default` — WASD · 마우스 · Space · **Left Shift = Sprint** · **마우스 왼쪽 = Attack** |
-| ☐ | `Lvl_JUN_AnimTest` — 평지 + 경사 + 계단 + 낮은 턱(낙하 테스트). `LevelPrototyping` 메시 사용은 레벨 안에서만 허용 |
+| ☐ | `LVL_JUN_AnimTest` — 평지 + 경사 + 계단 + 낮은 턱(낙하 테스트). `LevelPrototyping` 메시 사용은 레벨 안에서만 허용 |
 
 **완료 조건** — 경로 규칙 문서의 트리와 콘텐츠 브라우저가 일치.
 
@@ -243,7 +243,7 @@ LocomotionSM
 | ☐ | `IA_Sprint` Started/Completed → `MaxWalkSpeed` = `RunSpeed` / `WalkSpeed` |
 | ☐ | `IA_Attack` → `AttackMontage` 가 재생 중이 아닐 때만 `Play Montage` (1단계는 1타. 콤보 섹션은 2단계) |
 | ☐ | `BP_Vivian` — 부모 `BP_JUN_CharacterBase`. Mesh = `SK_Vivian_v001`(캡슐 바닥에 발이 닿게 Z 오프셋 · 정면 −90° 회전), AnimClass = `ABP_Vivian`, 속도 · 몽타주 지정 |
-| ☐ | `BP_JUN_GameMode` (Default Pawn = `BP_Vivian`) · `BP_JUN_PlayerController`(IMC 등록) → `Lvl_JUN_AnimTest` 의 World Settings 에 지정 |
+| ☐ | `BP_JUN_GameMode` (Default Pawn = `BP_Vivian`) · `BP_JUN_PlayerController`(IMC 등록) → `LVL_JUN_AnimTest` 의 World Settings 에 지정 |
 
 ### P6. 검증 (반나절)
 

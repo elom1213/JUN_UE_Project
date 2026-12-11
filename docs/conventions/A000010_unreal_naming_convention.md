@@ -9,7 +9,7 @@ tags: [unreal, naming, convention]
 
 # A000010 — 언리얼 에셋 이름 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-11 (문서 ID · frontmatter, `AS_` · `TX_` 접두사)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-11 (문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사)
 > 경로 규칙은 [A000020-convention](A000020_unreal_folder_structure.md). 이 문서는 **파일 이름**만 다룬다.
 
 ---
@@ -62,7 +62,7 @@ tags: [unreal, naming, convention]
 | Input Action / Mapping Context | `IA_` / `IMC_` | `IA_Attack` · `IMC_JUN_Default` | Input Action 은 Owner 생략 (게임 전체 공용) |
 | Material / Instance / Function | `M_` / `MI_` / `MF_` | `M_Vivian_Toon` · `MI_Vivian_Body` | ⚠ `MF_` 는 마테리얼 함수 — 애니메이션에 쓰지 않는다 |
 | Texture | `TX_` | `TX_Vivian_Body_D` | 접미사 `_D` 컬러 · `_N` 노멀 · `_ORM` · `_M` 마스크. 업계 표준(Epic 템플릿 · Allar)은 `T_` 지만, `T_` 는 검색 때 `Left_` · `Start_` 처럼 t 로 끝나는 단어와 겹치고 마야 원본도 `TX_` 라서 `TX_` 로 쓴다 (`AS_` 와 같은 이유) |
-| Level | `Lvl_` | `Lvl_JUN_AnimTest` | 템플릿(`Lvl_ThirdPerson`)과 같은 표기 |
+| Level | `LVL_` | `LVL_JUN_AnimTest` | 접두사는 모두 대문자. 템플릿 레벨 `Lvl_ThirdPerson` 은 고치지 않는 예외 |
 | Anim Notify (BP) / Notify State | `AN_` / `ANS_` | `AN_JUN_Footstep` · `ANS_JUN_AttackWindow` | |
 
 ---

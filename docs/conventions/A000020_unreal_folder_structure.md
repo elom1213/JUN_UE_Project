@@ -9,7 +9,7 @@ tags: [unreal, folder, convention]
 
 # A000020 — 언리얼 Content 경로 구조 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-11 (문서 ID · frontmatter, `AS_` 접두사, 레벨 폴더 `Map` → `Level`)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-11 (문서 ID · frontmatter, `AS_` 접두사, 레벨 폴더 `Map` → `Level`, 레벨 접두사 `LVL_`)
 > 이름 규칙은 [A000010-convention](A000010_unreal_naming_convention.md).
 
 ---
@@ -39,7 +39,7 @@ tags: [unreal, folder, convention]
 │   │   │   ├── IMC_JUN_Default
 │   │   │   └── Action/  IA_Move · IA_Look · IA_Jump · IA_Sprint · IA_Attack
 │   │   └── Level/
-│   │       └── Lvl_JUN_AnimTest            애니메이션 검증용 레벨
+│   │       └── LVL_JUN_AnimTest            애니메이션 검증용 레벨
 │   │
 │   ├── 0010_Vivian/                  ← 아바타 하나 = 폴더 하나
 │   │   ├── Rig/          SK_Vivian_v001 · SKEL_Vivian_v001 · PHY_Vivian_v001   (기존)
@@ -95,7 +95,7 @@ BP_Vivian ──▶ BP_JUN_CharacterBase              (0010 → 0000)
 
 - 현재 `/Game/JUN/0010_Vivian/{Rig, Material, Texture}` 만 있다 → **위 트리는 이 셋을 그대로 둔 채 확장**한다. 옮길 에셋 없음.
 - `/Game/JUN/0000_Common/` · `0010_Vivian/Animation` · `0010_Vivian/Blueprint` 는 계획서 [A000010-plan](../plan/A000010_template_anim_blueprint_plan.md) P1 에서 만든다.
-- 템플릿 레벨 `Lvl_ThirdPerson` 은 참고용으로 남기고, 검증은 `Lvl_JUN_AnimTest` 에서 한다.
+- 템플릿 레벨 `Lvl_ThirdPerson` 은 참고용으로 남기고, 검증은 `LVL_JUN_AnimTest` 에서 한다.
 
 ## 4. 디스크 쪽 (마야 원본)
 
