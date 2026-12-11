@@ -33,7 +33,8 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
   MCP 는 Property Access 노드는 만들 수 있지만 경로(`Path`)를 쓸 수 없음 → 그 3개만 에디터 수작업으로 남김.
 - 한 일: 변수 11개(AnimSet 5 · State 4 · Refs 2, 범주 · AnimSet Instance Editable). Event Graph `Initialize Animation` → `Try Get Pawn Owner` → `Cast To Character` → `Character` · `MovementComponent` 저장.
   `BlueprintThreadSafeUpdateAnimation` — `GroundSpeed = VectorLengthXY(Velocity)`, `bShouldMove = GroundSpeed > 3 AND |Accel|² > 0`, `bIsFalling`. 컴파일 · 저장 OK. 계획서 P3-0 ~ P3-3 에 결과 · 수작업 순서 기록.
-  에셋(`000000_Common` 폴더 전체가 아직 미추적인 사용자 작업)은 커밋하지 않음 — 문서만 커밋.
+  문서 `3818b20`. 이어서 요청대로 에셋 `ABP_Template_Humanoid.uasset` 만 따로 커밋(LFS) `162ee87` — 같은 폴더의 `ALI_Humanoid_Layers` 등 나머지는 미추적 그대로.
+  푸시는 `origin/main` 기반 임시 브랜치로 문서 · 이 에셋만 올림(미푸시 에셋 커밋 `e4d7c16` 은 제외).
 - 대기: Property Access 3개(`Velocity` · `CurrentAcceleration` · `IsFalling`) 에디터 연결, P3-4.
 
 > [!summary] **발 IK · Warping 비교 계획서 2편 + 구조 재점검** `#plan` `#control-rig` `#foot-ik` `#distance-matching` `#warping` `#review`
