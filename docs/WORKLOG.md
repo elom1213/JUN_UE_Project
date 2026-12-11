@@ -78,8 +78,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 - 한 일: `docs/review/` 신설(`type: review`, id `A000010-review`), 질문 원문 · 판단 · 점검표 · 답변 대기 항목 기록, README 트리 · 글자 표 · frontmatter 양식에 review 추가. `260102b` → 푸시 `b56517b`
 - 답변 대기: `IA_Attack_Default_0010` · `_0020` 의 뜻, 폴더 대역표를 어떻게 나눌지.
 
+> [!summary] **작업 일지 신설 · 갱신 규칙 기억** `#worklog` `#memory`
+- 요청: 작업 일지를 만들어 요청 · 작업 사항을 정리(규칙은 Maya_Python 을 따름). 이후 규칙상 갱신이 필요할 때 갱신하도록 메모리에 기억.
+- 한 일: `docs/WORKLOG.md` 신설(frontmatter · `## YYYY-MM-DD` · `> [!summary]` · 월 롤링), README 에 고정 경로 문서로 등록. 프로젝트 메모리 `feedback-worklog-update` — 작업을 커밋할 때 요청을 기다리지 않고 일지를 함께 갱신.
+
 > [!summary] **푸시 기록** `#push`
-- `origin/main` (`elom1213/JUN_UE_Project`): `0bb47c9` · `9266baa` · `f923965` → `6ab233e` · `9f2e552` → `d58ae0a` · `96b402b` → `591c5b7` → `b56517b`. 모두 LFS 업로드 대상 0개 확인 후 푸시.
+- `origin/main` (`elom1213/JUN_UE_Project`): `0bb47c9` · `9266baa` · `f923965` → `6ab233e` · `9f2e552` → `d58ae0a` · `96b402b` → `591c5b7` → `b56517b` → 작업 일지(이 문서 신설 · 푸시 기록). 모두 LFS 업로드 대상 0개 확인 후 푸시.
 - 미푸시: 에셋 커밋 `e4d7c16` (옛 경로 `0010_Vivian` 기준 25개). 작업 폴더의 새 에셋 폴더(`000000_Common` · `000010_Vivian`)와 `Plugins/` 는 사용자 작업이라 커밋하지 않음.
 
 ## 2026-12-10
