@@ -97,7 +97,7 @@ ABP_Vivian (Target Skeleton = SKEL_Vivian_v001)           0010_Vivian/Blueprint
 
 | ☐ | 작업 |
 |---|------|
-| ☐ | 폴더 생성 — `JUN/0000_Common/{Animation, Blueprint, Input/Action, Map}` · `JUN/0010_Vivian/Animation/{Locomotion, Jump, Combat}` · `JUN/0010_Vivian/Blueprint` |
+| ☐ | 폴더 생성 — `JUN/0000_Common/{Animation, Blueprint, Input/Action, Level}` · `JUN/0010_Vivian/Animation/{Locomotion, Jump, Combat}` · `JUN/0010_Vivian/Blueprint` |
 | ☐ | 템플릿의 `IA_Move` · `IA_Look` · `IA_Jump` 를 `0000_Common/Input/Action` 으로 **복제**(이동 아님) + 새로 `IA_Sprint`(Bool) · `IA_Attack`(Bool) |
 | ☐ | `IMC_JUN_Default` — WASD · 마우스 · Space · **Left Shift = Sprint** · **마우스 왼쪽 = Attack** |
 | ☐ | `Lvl_JUN_AnimTest` — 평지 + 경사 + 계단 + 낮은 턱(낙하 테스트). `LevelPrototyping` 메시 사용은 레벨 안에서만 허용 |
