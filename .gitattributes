@@ -1,5 +1,6 @@
-# ── Git LFS (아직 꺼 둠) ──
-# 언리얼 바이너리 에셋을 LFS 로 관리하기로 정하면 아래 두 줄의 주석을 풀고 `git lfs install` 을 실행한다.
-# 주석을 푼 뒤에 커밋하는 .uasset / .umap 부터 LFS 로 저장된다.
-# *.uasset filter=lfs diff=lfs merge=lfs -text
-# *.umap   filter=lfs diff=lfs merge=lfs -text
+# ── Git LFS ──
+# 언리얼 바이너리 에셋은 LFS 로 저장한다 (원본은 LFS 서버, Git 기록에는 포인터만).
+# 새 PC 에서는 clone 전에 `git lfs install` 을 한 번 실행한다.
+# 원리 · 요금: JUN_Study/Graphics/008200_git_lfs_large_binary_assets.md
+*.uasset filter=lfs diff=lfs merge=lfs -text
+*.umap   filter=lfs diff=lfs merge=lfs -text
