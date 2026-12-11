@@ -23,10 +23,10 @@ tags: [unreal, animation-blueprint, template, vivian]
 **여러 아바타가 공유하는 템플릿 하나 + 아바타마다 자식 하나** 구조로 만든다.
 
 ```
-ABP_Template_Humanoid   (0000_Common, 스켈레톤 없음)   ← 상태기계 · 전이 규칙 · 속도 계산 · 몽타주 슬롯. 애니메이션 0개
+ABP_Template_Humanoid   (000000_Common, 스켈레톤 없음)   ← 상태기계 · 전이 규칙 · 속도 계산 · 몽타주 슬롯. 애니메이션 0개
         ▲ 상속
-ABP_Vivian              (0010_Vivian, SKEL_Vivian_v001) ← 그래프 0개. "어느 칸에 어느 애니메이션" 만 채움
-ABP_<Next>              (0020_…, 자기 스켈레톤)           ← 같은 방식
+ABP_Vivian              (000010_Vivian, SKEL_Vivian_v001) ← 그래프 0개. "어느 칸에 어느 애니메이션" 만 채움
+ABP_<Next>              (000020_…, 자기 스켈레톤)           ← 같은 방식
 ```
 
 **결정 세 가지**
@@ -47,19 +47,19 @@ ABP_<Next>              (0020_…, 자기 스켈레톤)           ← 같은 방
 ### 1.1 에셋 관계
 
 ```
-BP_JUN_CharacterBase (Character)                         0000_Common/Blueprint
-  ├ 입력: IA_Move · IA_Look · IA_Jump · IA_Sprint · IA_Attack
+BP_JUN_CharacterBase (Character)                         000000_Common/Blueprint
+  ├ 입력: IA_Move · IA_Look · IA_Jump · IA_Sprint · IA_Attack_Combo · IA_Attack_Empower
   ├ 변수: WalkSpeed · RunSpeed · AttackMontage           ← 자식 BP 가 채움
   └ Mesh.AnimClass = (자식 BP 가 지정)
         ▲ 상속
-BP_Vivian                                                 0010_Vivian/Blueprint
+BP_Vivian                                                 000010_Vivian/Blueprint
   ├ Mesh = SK_Vivian_v001, AnimClass = ABP_Vivian
   ├ WalkSpeed / RunSpeed = Vivian 애니의 실제 루트 속도   ← 005250 교훈 5
   └ AttackMontage = AM_Vivian_Atk_Combo
 
-ABP_Template_Humanoid (Template, 부모 AnimInstance)      0000_Common/Animation
+ABP_Template_Humanoid (Template, 부모 AnimInstance)      000000_Common/Animation
         ▲ 상속
-ABP_Vivian (Target Skeleton = SKEL_Vivian_v001)           0010_Vivian/Blueprint
+ABP_Vivian (Target Skeleton = SKEL_Vivian_v001)           000010_Vivian/Blueprint
 ```
 
 ### 1.2 템플릿의 책임 분담 (005212 4.3 표를 이 프로젝트에 맞춘 것)
@@ -97,9 +97,9 @@ ABP_Vivian (Target Skeleton = SKEL_Vivian_v001)           0010_Vivian/Blueprint
 
 | ☐ | 작업 |
 |---|------|
-| ☐ | 폴더 생성 — `JUN/0000_Common/{Animation, Blueprint, Input/Action, Level}` · `JUN/0010_Vivian/Animation/{Locomotion, Jump, Combat}` · `JUN/0010_Vivian/Blueprint` |
-| ☐ | 템플릿의 `IA_Move` · `IA_Look` · `IA_Jump` 를 `0000_Common/Input/Action` 으로 **복제**(이동 아님) + 새로 `IA_Sprint`(Bool) · `IA_Attack`(Bool) |
-| ☐ | `IMC_JUN_Default` — WASD · 마우스 · Space · **Left Shift = Sprint** · **마우스 왼쪽 = Attack** |
+| ✅ | 폴더 생성 (2026-12-11 확인) — `JUN/000000_Common/{Animation, Blueprint, Input/Action, Level}` · `JUN/000010_Vivian/Animation/{Locomotion, Jump, Combat}` · `JUN/000010_Vivian/Blueprint` |
+| ☐ | 템플릿의 `IA_Move` · `IA_Look` · `IA_Jump` 를 `000000_Common/Input/Action` 으로 **복제**(이동 아님) + 새로 `IA_Sprint`(Bool) · `IA_Attack_Combo`(Bool) · `IA_Attack_Empower`(Bool) — 에셋 생성은 2026-12-11 확인 |
+| ☐ | `IMC_JUN_Default` — WASD · 마우스 · Space · **Left Shift = Sprint** · **마우스 왼쪽 = `IA_Attack_Combo`** · **마우스 오른쪽 = `IA_Attack_Empower`**(제안) |
 | ☐ | `LVL_JUN_AnimTest` — 평지 + 경사 + 계단 + 낮은 턱(낙하 테스트). `LevelPrototyping` 메시 사용은 레벨 안에서만 허용 |
 
 **완료 조건** — 경로 규칙 문서의 트리와 콘텐츠 브라우저가 일치.
@@ -152,7 +152,7 @@ ABP_Vivian (Target Skeleton = SKEL_Vivian_v001)           0010_Vivian/Blueprint
 
 #### P3-1. 생성 · 클래스 설정 ☐
 
-- 위치 `JUN/0000_Common/Animation/`, 이름 `ABP_Template_Humanoid`, **Template**, 부모 클래스 `AnimInstance`.
+- 위치 `JUN/000000_Common/Animation/`, 이름 `ABP_Template_Humanoid`, **Template**, 부모 클래스 `AnimInstance`.
 - Class Settings — `Use Multi Threaded Animation Update` ✅ (기본값 확인).
 - Class Defaults — `Root Motion Mode` = **Root Motion from Montages Only** (기본값 그대로. 로코모션은 캡슐 구동, 공격 몽타주만 루트모션 — 005275 3.1 · 3.3).
 
@@ -229,7 +229,7 @@ LocomotionSM
 
 | ☐ | 작업 |
 |---|------|
-| ☐ | 생성 — 부모 `ABP_Template_Humanoid`, Target Skeleton `SKEL_Vivian_v001`, 위치 `JUN/0010_Vivian/Blueprint/` |
+| ☐ | 생성 — 부모 `ABP_Template_Humanoid`, Target Skeleton `SKEL_Vivian_v001`, 위치 `JUN/000010_Vivian/Blueprint/` |
 | ☐ | Class Defaults → `AnimSet` 범주 5칸에 P2 의 에셋 지정 |
 | ☐ | 그래프는 **편집하지 않는다** (자식 애님 블푸는 그래프를 상속만 한다 — 고칠 게 생기면 템플릿을 고친다) |
 | ☐ | 애님 블푸 에디터 프리뷰에서 `GroundSpeed` 등을 수동으로 바꿔 각 상태 재생 확인 |
@@ -238,10 +238,10 @@ LocomotionSM
 
 | ☐ | 작업 |
 |---|------|
-| ☐ | `BP_JUN_CharacterBase` (부모 `Character`, `0000_Common/Blueprint`) — 템플릿 `BP_ThirdPersonCharacter` 의 카메라 · 이동 · 점프 로직을 **참고해 새로 구성**(템플릿 BP 를 부모로 쓰지 않는다) |
+| ☐ | `BP_JUN_CharacterBase` (부모 `Character`, `000000_Common/Blueprint`) — 템플릿 `BP_ThirdPersonCharacter` 의 카메라 · 이동 · 점프 로직을 **참고해 새로 구성**(템플릿 BP 를 부모로 쓰지 않는다) |
 | ☐ | 변수 `WalkSpeed` · `RunSpeed`(Float), `AttackMontage`(Anim Montage) — 전부 Instance Editable, 기본값 없음 |
 | ☐ | `IA_Sprint` Started/Completed → `MaxWalkSpeed` = `RunSpeed` / `WalkSpeed` |
-| ☐ | `IA_Attack` → `AttackMontage` 가 재생 중이 아닐 때만 `Play Montage` (1단계는 1타. 콤보 섹션은 2단계) |
+| ☐ | `IA_Attack_Combo` → `AttackMontage` 가 재생 중이 아닐 때만 `Play Montage` (1단계는 1타. 콤보 섹션은 2단계). `IA_Attack_Empower` 는 강화 공격 몽타주가 생기면 같은 방식 |
 | ☐ | `BP_Vivian` — 부모 `BP_JUN_CharacterBase`. Mesh = `SK_Vivian_v001`(캡슐 바닥에 발이 닿게 Z 오프셋 · 정면 −90° 회전), AnimClass = `ABP_Vivian`, 속도 · 몽타주 지정 |
 | ☐ | `BP_JUN_GameMode` (Default Pawn = `BP_Vivian`) · `BP_JUN_PlayerController`(IMC 등록) → `LVL_JUN_AnimTest` 의 World Settings 에 지정 |
 
@@ -262,9 +262,9 @@ LocomotionSM
 
 ## 3. 다음 아바타 추가 절차 (이 구조의 값어치를 확인하는 테스트)
 
-새 아바타 `0020_X` 를 넣을 때 **템플릿 · Common 은 한 글자도 고치지 않는다.** 고쳐야 한다면 템플릿 설계가 잘못된 것 — 이 계획서에 기록한다.
+새 아바타 `000020_X` 를 넣을 때 **템플릿 · Common 은 한 글자도 고치지 않는다.** 고쳐야 한다면 템플릿 설계가 잘못된 것 — 이 계획서에 기록한다.
 
-1. `JUN/0020_X/` 를 `0010_Vivian` 과 같은 하위 구조로 생성, `SK_X_v001` 임포트(자기 스켈레톤).
+1. `JUN/000020_X/` 를 `000010_Vivian` 과 같은 하위 구조로 생성, `SK_X_v001` 임포트(자기 스켈레톤).
 2. P2 사양대로 `AS_X_*` · `BS_X_Loco_WalkRun` · `AM_X_Atk_*` 제작.
 3. `ABP_X` = 템플릿의 자식, 스켈레톤 `SKEL_X_v001`, `AnimSet` 5칸 채움.
 4. `BP_X` = `BP_JUN_CharacterBase` 의 자식, 메시 · AnimClass · 속도 · 몽타주 지정.
@@ -299,11 +299,11 @@ LocomotionSM
 
 ---
 
-## 6. 2단계 확장 (이 계획서 범위 밖 — 별도 계획서 0020~)
+## 6. 2단계 확장 (이 계획서 범위 밖 — 별도 계획서)
 
-1. **상하체 분리 · 풋 IK** — `ALI_Humanoid_Layers` 를 만들고, 템플릿에 `Linked Anim Layer` 노드(`UpperBodyBlend` · `SkeletalControls` 등, 입력 포즈를 받는 "필터" 레이어 — 005212 3.1)를 둔다. 본 이름이 필요한 노드는 **아바타별 레이어 애님 블푸**에서 구현.
+1. **상하체 분리 · 풋 IK** — 풋 IK 는 [A000020-plan](A000020_foot_ik_control_rig_plan.md) (Control Rig + `LL_SkeletalControls` 레이어). `ALI_Humanoid_Layers` 를 만들고, 템플릿에 `Linked Anim Layer` 노드(`UpperBodyBlend` · `SkeletalControls` 등, 입력 포즈를 받는 "필터" 레이어 — 005212 3.1)를 둔다. 본 이름이 필요한 노드는 **아바타별 레이어 애님 블푸**에서 구현.
    → 템플릿은 여전히 스켈레톤을 모르고, 본 의존 부분만 아바타 쪽으로 간다.
 2. **콤보** — `AM_*_Atk_Combo` 섹션 + 입력 창(Notify State `ANS_JUN_AttackWindow` 또는 Branching Point).
-3. **Distance Matching · Stride / Orientation Warping** — 스타트 · 스톱 애니메이션 추가 후 (M2).
+3. **Distance Matching · Stride / Orientation Warping** — [A000030-plan](A000030_locomotion_warping_compare_plan.md) (ON / OFF 비교 장치 포함, M2).
 4. **C++ `UJUNAnimInstance`** — 템플릿의 부모를 `AnimInstance` 에서 바꾸고 속도 계산을 `NativeThreadSafeUpdateAnimation` 으로 (커리큘럼 5.3 과제 2).
 5. **계약 검증** — 자식 애님 블푸의 `AnimSet` 칸이 전부 찼는지 · 스켈레톤이 맞는지 · 루프 · 루트 규칙을 UE Python 으로 검사 (커리큘럼 M5). P2 표가 그 "계약 정의" 의 첫 판이다.
