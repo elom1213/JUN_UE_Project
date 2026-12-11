@@ -11,8 +11,10 @@ docs/
 ├── conventions/               ← 오래 유지되는 "규칙". 바뀌면 갱신일을 남긴다
 │   ├── A000010_unreal_naming_convention.md   에셋 이름 규칙
 │   └── A000020_unreal_folder_structure.md    Content 경로 구조 규칙
-└── plan/                      ← 한 번 실행하고 끝나는 "작업 계획서". 번호 = 실행 순서
-    └── A000010_template_anim_blueprint_plan.md   템플릿 애님 블푸 + Vivian 자식 애님 블푸
+├── plan/                      ← 한 번 실행하고 끝나는 "작업 계획서". 번호 = 실행 순서
+│   └── A000010_template_anim_blueprint_plan.md   템플릿 애님 블푸 + Vivian 자식 애님 블푸
+└── review/                    ← 만든 결과물에 대한 질문 · 검토 기록. 번호 = 검토 순서
+    └── A000010_content_structure_review.md       Content 경로 구조 검토 (6자리 폴더 번호 · 공격 IA)
 ```
 
 **왜 둘로 나누나** — 규칙은 모든 계획서가 참조하는 *기준*이고, 계획서는 *일회성 작업 기록*이다.
@@ -25,6 +27,7 @@ docs/
   |------|--------|------|------|
   | `plan/` | `plan` | `A` | 애니메이션 · 캐릭터 작업 |
   | `conventions/` | `convention` | `A` | 언리얼 규칙 |
+  | `review/` | `review` | `A` | 언리얼 프로젝트 검토 |
 
   새 분류가 생기면 그 폴더 안에서 `B` · `C` … 로 넓히고 이 표에 한 줄 더한다.
 - **문서 ID = `<번호>-<type>`** (예 `A000010-plan` · `A000010-convention`). 번호는 폴더끼리 겹치므로
@@ -37,8 +40,8 @@ docs/
   ---
   id: A000010-plan       # <번호>-<type>
   title: 문서 제목
-  type: plan            # plan | convention | …
-  status: 계획          # plan 만 — 계획 | 진행 | 완료
+  type: plan            # plan | convention | review | …
+  status: 계획          # plan · review 만 — 계획 | 진행 | 완료
   created: 2026-12-10
   updated: 2026-12-11
   tags: [unreal, ...]
