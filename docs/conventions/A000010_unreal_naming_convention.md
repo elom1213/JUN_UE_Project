@@ -9,7 +9,7 @@ tags: [unreal, naming, convention]
 
 # A000010 — 언리얼 에셋 이름 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-11 (문서 ID · frontmatter, `AS_` 접두사)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-11 (문서 ID · frontmatter, `AS_` · `TX_` 접두사)
 > 경로 규칙은 [A000020-convention](A000020_unreal_folder_structure.md). 이 문서는 **파일 이름**만 다룬다.
 
 ---
@@ -61,7 +61,7 @@ tags: [unreal, naming, convention]
 | Enum / Struct | `E_` / `F_` | `E_JUN_Gait` · `F_JUN_AnimSet` | |
 | Input Action / Mapping Context | `IA_` / `IMC_` | `IA_Attack` · `IMC_JUN_Default` | Input Action 은 Owner 생략 (게임 전체 공용) |
 | Material / Instance / Function | `M_` / `MI_` / `MF_` | `M_Vivian_Toon` · `MI_Vivian_Body` | ⚠ `MF_` 는 마테리얼 함수 — 애니메이션에 쓰지 않는다 |
-| Texture | `T_` | `T_Vivian_Body_D` | 접미사 `_D` 컬러 · `_N` 노멀 · `_ORM` · `_M` 마스크 |
+| Texture | `TX_` | `TX_Vivian_Body_D` | 접미사 `_D` 컬러 · `_N` 노멀 · `_ORM` · `_M` 마스크. 업계 표준(Epic 템플릿 · Allar)은 `T_` 지만, `T_` 는 검색 때 `Left_` · `Start_` 처럼 t 로 끝나는 단어와 겹치고 마야 원본도 `TX_` 라서 `TX_` 로 쓴다 (`AS_` 와 같은 이유) |
 | Level | `Lvl_` | `Lvl_JUN_AnimTest` | 템플릿(`Lvl_ThirdPerson`)과 같은 표기 |
 | Anim Notify (BP) / Notify State | `AN_` / `ANS_` | `AN_JUN_Footstep` · `ANS_JUN_AttackWindow` | |
 
@@ -137,7 +137,7 @@ AS_<Avatar>_<Group>_<Action>[_<Dir>][_<Phase>][_<Index>]
 |------|--------|------|
 | `mtl_cloth` · `mtl_face_*` · `mtl_hair*` (17개) | `M_Vivian_*` 또는 `MI_Vivian_*` | 마야 셰이더 이름이 그대로 들어온 것. 공용 부모 `M_` + 인스턴스 `MI_` 로 정리 권장 |
 | `lambert1` | 삭제 또는 `MI_Vivian_Default` | 마야 기본 셰이더가 따라 들어온 것 — 쓰이는 슬롯이 있는지 먼저 확인 |
-| `TX_Body` · `TX_Cloth` · `TX_Face` · `TX_Hair` | `T_Vivian_Body_D` … | 접두사 `TX_` → `T_`, Owner · 용도 접미사 추가 |
+| `TX_Body` · `TX_Cloth` · `TX_Face` · `TX_Hair` | `TX_Vivian_Body_D` … | 접두사는 그대로, Owner · 용도 접미사만 추가 |
 | `SK_` · `SKEL_` · `PHY_Vivian_v001` | 그대로 | 규칙과 일치 |
 
 > 새로 만드는 에셋은 **처음부터** 이 규칙을 따른다. 기존 에셋 정리는 별도 계획서로 뺀다.
