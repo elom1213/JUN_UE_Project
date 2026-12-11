@@ -93,7 +93,7 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 - 한 일: `docs/WORKLOG.md` 신설(frontmatter · `## YYYY-MM-DD` · `> [!summary]` · 월 롤링), README 에 고정 경로 문서로 등록. 프로젝트 메모리 `feedback-worklog-update` — 작업을 커밋할 때 요청을 기다리지 않고 일지를 함께 갱신.
 
 > [!summary] **푸시 기록** `#push`
-- `origin/main` (`elom1213/JUN_UE_Project`): `0bb47c9` · `9266baa` · `f923965` → `6ab233e` · `9f2e552` → `d58ae0a` · `96b402b` → `591c5b7` → `b56517b` → 작업 일지(이 문서 신설 · 푸시 기록). 모두 LFS 업로드 대상 0개 확인 후 푸시.
+- `origin/main` (`elom1213/JUN_UE_Project`): `0bb47c9` · `9266baa` · `f923965` → `6ab233e` · `9f2e552` → `d58ae0a` · `96b402b` → `591c5b7` → `b56517b` → 작업 일지(이 문서 신설 · 푸시 기록) → 발 IK · Warping 비교 계획서 + 구조 재점검. 모두 LFS 업로드 대상 0개 확인 후 푸시.
 - 미푸시: 에셋 커밋 `e4d7c16` (옛 경로 `0010_Vivian` 기준 25개). 작업 폴더의 새 에셋 폴더(`000000_Common` · `000010_Vivian`)와 `Plugins/` 는 사용자 작업이라 커밋하지 않음.
 
 ## 2026-12-10
