@@ -27,6 +27,16 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-11 (오늘)
 
+> [!summary] **발 IK · Warping 비교 계획서 2편 + 구조 재점검** `#plan` `#control-rig` `#foot-ik` `#distance-matching` `#warping` `#review`
+- 요청: `IA_Attack_Default_0010` · `_0020` 은 콤보의 각 타 → `IA_Attack_Combo` 로 고쳤으니 확인, 오타 · 에셋 이름 수정 확인. 계획: ① ik end bone 으로 발과 바닥 정렬(계단 높이에 실시간으로 맞춤) Control Rig ② Distance Matching · Orientation/Stride Warping 을 쓴 상태 · 안 쓴 상태를 눈으로 비교하는 에셋 — A000010 갱신 또는 새 문서.
+- 판단: `IA_Attack_Combo` 하나(각 타는 몽타주 섹션) · `IA_Attack_Empower` 는 다른 버튼 → 좋음. 머티리얼 17개 `MI_Vivian_*` 로 바뀌고 `SK_Vivian_v001` 참조 정상, `lambert1` 삭제 확인.
+  **문제** — `Blueprint/` 의 BP 3개와 `Input/` 의 IA 4개 · IMC 는 파일 안 경로가 `Bluprint` · `input` 그대로(수정 시각 · 에디터 저장 로그로 탐색기에서 이름을 바꾼 것으로 판단). `BP_Vivian` 이 `…/Bluprint/BP_JUN_CharacterBase` 를 부모로 참조 → 열면 부모를 못 찾을 가능성. 고치는 순서를 검토 문서 7.3 에 기록.
+  계획 — 발 IK 는 템플릿이 아니라 아바타 레이어(`ALI_Humanoid_Layers` 의 `LL_SkeletalControls` → `ABP_Vivian_Layers`)에서 `CR_Vivian_FootIK` 실행. 트레이스 → 발 높이 `dZ` → 골반 `P = min(dZ_L, dZ_R, 0)` → 보간 → Two-Bone IK. IK 목표 본 `ik_foot_*` 는 가상 본(A안) 또는 메시 `_v002`(B안, 루트 본 추가와 묶음).
+  비교는 **에셋 하나 + 기능별 스위치(`F_JUN_AnimFeatures`) + 같은 입력을 받는 쌍둥이 OFF/ON**. 순서 SW(새 애니 없음) → DM(스타트 · 스톱 4개, 루트모션 · 거리 커브 · Uniform Indexable 압축) → OW(스트레이프 모드 + 방향 사이클, OFF 판은 2D 블렌드스페이스). 레이어 순서 OW → SW → Foot IK.
+- 한 일: 새 계획서 [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) · [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md). A000010-plan — IA 이름 · 6자리 폴더 · P1 폴더/IA ✅ · 6장에 두 계획서 연결. 경로 규칙 — 폴더 번호 6자리, **"폴더 · 에셋 이름은 에디터에서만 바꾼다"** 규칙, 트리에 `CR_Vivian_FootIK` · `ABP_Vivian_Layers`. 이름 규칙 — "IA 하나 = 버튼 하나", `Atk` Action 에 `Empower`. 검토 문서 7장(재점검), README 트리.
+  기능 이름 · 요구 조건은 Epic *Distance Matching* · *Pose Warping* 문서로 확인, 5.8 에디터 직접 확인이 안 된 것은 각 계획서 P0 에 "미확인" 으로 표시.
+- 대기: 폴더 대역표, `Blueprint` 폴더 참조 복구(사용자 에디터 작업), 강화 공격 키(오른쪽 클릭 제안).
+
 > [!summary] **애님 시퀀스 접두사 `A_` → `AS_`** `#naming`
 - 요청: 이름 규칙 1장에서 Animation Sequence 접두사를 `A_` 대신 `AS_` 로.
 - 한 일: 다른 애니메이션 접두사(`BS_` · `AM_` · `AO_` · `AC_`)와 두 글자로 맞고, 검색 때 넓게 걸리지 않아 찬성. 이름 규칙 · 경로 규칙 · 계획서의 `A_` 20줄을 `AS_` 로, 접두사 표 비고에 외부 가이드(Allar)와 다른 이유. `0bb47c9`

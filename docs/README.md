@@ -13,7 +13,9 @@ docs/
 │   ├── A000010_unreal_naming_convention.md   에셋 이름 규칙
 │   └── A000020_unreal_folder_structure.md    Content 경로 구조 규칙
 ├── plan/                      ← 한 번 실행하고 끝나는 "작업 계획서". 번호 = 실행 순서
-│   └── A000010_template_anim_blueprint_plan.md   템플릿 애님 블푸 + Vivian 자식 애님 블푸
+│   ├── A000010_template_anim_blueprint_plan.md   템플릿 애님 블푸 + Vivian 자식 애님 블푸
+│   ├── A000020_foot_ik_control_rig_plan.md       발 · 지면 정렬 Control Rig (Foot IK)
+│   └── A000030_locomotion_warping_compare_plan.md   Distance Matching · Warping ON/OFF 비교 장치
 └── review/                    ← 만든 결과물에 대한 질문 · 검토 기록. 번호 = 검토 순서
     └── A000010_content_structure_review.md       Content 경로 구조 검토 (6자리 폴더 번호 · 공격 IA)
 ```
@@ -34,7 +36,7 @@ docs/
 - **문서 ID = `<번호>-<type>`** (예 `A000010-plan` · `A000010-convention`). 번호는 폴더끼리 겹치므로
   본문에서 다른 문서를 가리킬 때는 번호만 쓰지 말고 **항상 ID 전체**를 쓴다. 문서 제목(H1)에는 번호만 써도 된다.
 - 번호는 `000010` 부터 10 단위로 붙인다 (사이에 끼울 자리를 남긴다). 6자리라 RAG 등으로 문서가 많아져도 자릿수가 모자라지 않는다.
-  Content 폴더 번호(`0010_Vivian`, 4자리 · 글자 없음)와 형식이 달라서 서로 헷갈리지 않는다.
+  Content 폴더 번호(`000010_Vivian`, 6자리 · 글자 없음)와는 **앞 글자**로 구분한다.
 - `README.md` · `WORKLOG.md` 는 번호 없는 **고정 경로** 문서다 (다른 문서 · 메모리가 이 경로를 가리킨다).
 - 모든 문서 맨 위에 frontmatter 를 둔다 — `id` 는 `<파일 이름 앞 번호>-<type>` 이어야 한다 (docs 전체에서 고유. 파일 이름이 바뀌어도 RAG 인덱스는 `id` 로 같은 문서를 찾는다).
 

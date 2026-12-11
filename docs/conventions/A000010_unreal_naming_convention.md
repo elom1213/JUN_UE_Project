@@ -9,7 +9,7 @@ tags: [unreal, naming, convention]
 
 # A000010 — 언리얼 에셋 이름 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-11 (문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-11 (문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사, 폴더 번호 6자리 · 공격 IA)
 > 경로 규칙은 [A000020-convention](A000020_unreal_folder_structure.md). 이 문서는 **파일 이름**만 다룬다.
 
 ---
@@ -59,7 +59,7 @@ tags: [unreal, naming, convention]
 | Blueprint (Actor) | `BP_` | `BP_Vivian` · `BP_JUN_CharacterBase` | |
 | Blueprint Interface | `BPI_` | `BPI_JUN_Combat` | |
 | Enum / Struct | `E_` / `F_` | `E_JUN_Gait` · `F_JUN_AnimSet` | |
-| Input Action / Mapping Context | `IA_` / `IMC_` | `IA_Attack` · `IMC_JUN_Default` | Input Action 은 Owner 생략 (게임 전체 공용) |
+| Input Action / Mapping Context | `IA_` / `IMC_` | `IA_Attack_Combo` · `IA_Attack_Empower` · `IMC_JUN_Default` | Input Action 은 Owner 생략 (게임 전체 공용). **IA 하나 = 버튼(입력 의도) 하나** — 콤보의 각 타는 IA 가 아니라 몽타주 섹션으로 나눈다 |
 | Material / Instance / Function | `M_` / `MI_` / `MF_` | `M_Vivian_Toon` · `MI_Vivian_Body` | ⚠ `MF_` 는 마테리얼 함수 — 애니메이션에 쓰지 않는다 |
 | Texture | `TX_` | `TX_Vivian_Body_D` | 접미사 `_D` 컬러 · `_N` 노멀 · `_ORM` · `_M` 마스크. 업계 표준(Epic 템플릿 · Allar)은 `T_` 지만, `T_` 는 검색 때 `Left_` · `Start_` 처럼 t 로 끝나는 단어와 겹치고 마야 원본도 `TX_` 라서 `TX_` 로 쓴다 (`AS_` 와 같은 이유) |
 | Level | `LVL_` | `LVL_JUN_AnimTest` | 접두사는 모두 대문자. 템플릿 레벨 `Lvl_ThirdPerson` 은 고치지 않는 예외 |
@@ -79,7 +79,7 @@ AS_<Avatar>_<Group>_<Action>[_<Dir>][_<Phase>][_<Index>]
 |-------|------|-----------|
 | `Loco` | 서기 · 걷기 · 뛰기 · 스타트/스톱/피벗 | `Idle` · `Walk` · `Run` · `Sprint` |
 | `Jump` | 점프 · 낙하 · 착지 | `Start` · `FallLoop` · `Land` |
-| `Atk` | 공격 · 콤보 · 스킬 | `Combo` · `Heavy` · `Skill` |
+| `Atk` | 공격 · 콤보 · 스킬 | `Combo` · `Empower` · `Skill` |
 | `Hit` | 피격 | `Front` · `Back` |
 | `Death` | 사망 | `Front` |
 | `Emote` | 감정 · 연출 | `Wave` |
@@ -130,7 +130,7 @@ AS_<Avatar>_<Group>_<Action>[_<Dir>][_<Phase>][_<Index>]
 
 ## 4. 현재 에셋과의 차이 (2026-12-10 관찰)
 
-`/Game/JUN/0010_Vivian/` 의 기존 에셋 중 위 규칙과 다른 것. **지금 고치지 않는다** — 이름 변경은 리다이렉터를 만들고,
+`/Game/JUN/000010_Vivian/` 의 기존 에셋 중 위 규칙과 다른 것. **지금 고치지 않는다** — 이름 변경은 리다이렉터를 만들고,
 머티리얼은 메시 슬롯과 엮여 있어 에디터에서 한 번에 정리하는 게 안전하다. 정리할 때는 에디터에서 Rename → 폴더 우클릭 **Fix Up Redirectors**.
 
 | 현재 | 규칙상 | 메모 |

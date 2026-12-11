@@ -10,7 +10,7 @@ tags: [unreal, folder, naming, input, review]
 
 # A000010 — Content 경로 구조 검토 (6자리 폴더 번호 · 공격 Input Action 분리 · 문서 대비 점검)
 
-> **상태** 진행 (답변 대기 항목 있음 — 6장) · **생성** 2026-12-11 · **엔진** UE 5.8.4
+> **상태** 진행 (답변 대기 1건 — 6장 · 재점검 결과 7장) · **생성** 2026-12-11 · **엔진** UE 5.8.4
 > **대상 규칙** [경로 A000020-convention](../conventions/A000020_unreal_folder_structure.md) · [이름 A000010-convention](../conventions/A000010_unreal_naming_convention.md)
 > **관련 계획서** [A000010-plan](../plan/A000010_template_anim_blueprint_plan.md)
 
@@ -124,5 +124,44 @@ tags: [unreal, folder, naming, input, review]
 
 ## 6. 답변 대기
 
-- `IA_Attack_Default_0010` · `IA_Attack_Default_0020` 은 각각 무엇인가 — 콤보의 각 타인가, 서로 다른 버튼인가?
-- 폴더 번호 대역표를 2장의 제안대로 할 것인가, 다르게 나눌 것인가?
+- ~~`IA_Attack_Default_0010` · `IA_Attack_Default_0020` 은 각각 무엇인가~~ → **콤보의 각 타** (2026-12-11 답변). `IA_Attack_Combo` 하나로 고침 — 7장.
+- 폴더 번호 대역표를 2장의 제안대로 할 것인가, 다르게 나눌 것인가? — **아직 대기.** 6자리 번호 자체는 규칙 문서에 반영함.
+
+---
+
+## 7. 재점검 (2026-12-11, 사용자 수정 후)
+
+### 7.1 질문 (원문 중 이 장에 해당하는 부분)
+
+> Default 의 0010, 0020 은 각각 공격은 연속된 콤보의 공격 단위로 생각하고 만들었어. 그래서 이름을 IA_Attack_Combo 로 수정했으니 확인해.
+> 또한 요청대로 오타를 수정했고 에셋 이름을 수정했으니 확인해줘
+
+### 7.2 결과
+
+| 항목 | 결과 |
+|------|------|
+| `IA_Attack_Default_0010` · `_0020` → **`IA_Attack_Combo`** | ✅ 좋다 — 같은 버튼을 연달아 누르는 콤보는 IA 하나, 각 타는 몽타주 섹션. 이름 규칙에 "IA 하나 = 버튼 하나" 를 적음 |
+| `IA_Attack_Empower_0010` → **`IA_Attack_Empower`** | ✅ — 강화 공격 = 다른 버튼. 이름 규칙 `Atk` 그룹 Action 예에 `Empower` 추가 |
+| 폴더 `Animaion` → `Animation` · `Bluprint` → `Blueprint` · `input` → `Input` | 디스크 폴더 이름은 ✅. **단, 아래 7.3 문제** |
+| 머티리얼 `MI_cloth` … → `MI_Vivian_cloth` … (17개) · `lambert1` 삭제 | ✅ Owner 추가됨, `SK_Vivian_v001` 이 새 이름 17개를 참조하고 모두 실제 파일이 있음. 토큰 안 PascalCase(`MI_Vivian_Cloth`)는 남은 차이 — 급하지 않음 |
+| `LVL_JUN_AnimTest` → `Lvl_ThirdPerson` 참조 | 아직 남아 있음 — Reference Viewer 로 확인 필요 (4.3 그대로) |
+| `IMC_JUN_Default` 의 IA 연결 | 아직 없음 (A000010-plan P1 항목) |
+
+### 7.3 ★ 문제 — `Blueprint/` · `Input/` 안의 에셋이 옛 경로를 기억하고 있다
+
+- `000000_Common/Blueprint/` 의 `BP_JUN_CharacterBase` · `BP_JUN_GameMode` · `BP_JUN_PlayerController` 파일 안에는 **자기 경로가 아직 `/Game/JUN/000000_Common/Bluprint/…`** 로 적혀 있다.
+  파일 수정 시각도 폴더 이름을 바꾸기 전(10:22) 그대로이고, 에디터 로그에도 새 경로로 저장한 기록이 없다 → **폴더 이름을 에디터 밖(탐색기)에서 바꾼 것으로 보인다.**
+- `BP_Vivian` 은 부모를 **`/Game/JUN/000000_Common/Bluprint/BP_JUN_CharacterBase`** 로 참조한다. 그 경로에는 이제 파일이 없으므로 에디터에서 열면 **부모 클래스를 못 찾을** 가능성이 크다.
+- `Input/` 의 `IA_Move` · `IA_Look` · `IA_Jump` · `IA_Sprint` · `IMC_JUN_Default` 도 안에 `…/input/…` 이 남아 있다. 대소문자만 다른 경우라 Windows 에서는 대체로 동작하지만, 같은 방식으로 정리하는 게 안전하다.
+  (`IA_Attack_Combo` · `IA_Attack_Empower` 는 에디터에서 새 경로로 저장돼 문제없다.)
+
+**고치는 법 (에디터를 닫고 시작)**
+
+1. 탐색기에서 `Blueprint` → **`Bluprint` 로 이름을 되돌린다** (파일 안의 기록과 다시 맞춘다).
+2. 에디터를 열고 **콘텐츠 브라우저에서** `Bluprint` 를 `Blueprint` 로 바꾼다 — 에디터가 세 BP 를 새 경로로 저장하고, `BP_Vivian` 의 참조를 고친다.
+3. `Input` 은 대소문자만 다르므로 되돌리지 않아도 된다. 콘텐츠 브라우저에서 `Input` 을 `Input_tmp` → `Input` 으로 두 번 바꿔 다섯 에셋이 새 경로로 다시 저장되게 한다.
+   `000000_Common` 우클릭 → **Fix Up Redirectors** → Save All.
+4. `BP_Vivian` 을 열어 부모가 `BP_JUN_CharacterBase` 인지 확인.
+
+> 이 사례로 경로 규칙([A000020-convention](../conventions/A000020_unreal_folder_structure.md) 2장)에 **"폴더 · 에셋 이름은 에디터 콘텐츠 브라우저에서만 바꾼다"** 를 추가했다.
+> 언리얼 에셋 파일은 자기 경로와 참조하는 에셋의 경로를 **파일 안에** 적어 두기 때문에, 탐색기에서 바꾸면 그 기록이 따라 바뀌지 않는다.
