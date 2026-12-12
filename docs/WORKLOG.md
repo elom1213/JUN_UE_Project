@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-11
+updated: 2026-12-13
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -25,7 +25,18 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ---
 
-## 2026-12-11 (오늘)
+## 2026-12-13
+
+> [!summary] **템플릿 애님 블푸 P3-4 1차본 평가** `#abp` `#template` `#state-machine` `#review`
+- 요청: 다른 PC 에서 P3-3 까지 진행했고, 이 PC 에는 `ABP_Template_Humanoid.uasset` 만 동기화됨. 이 에셋으로 P3-4 AnimGraph 를 어느 정도 진행했으니 진행 상태를 파악하고 틀린 점과 이유를 평가. 이어서 "평가를 기록해".
+- 판단: 이 PC 에서는 에디터를 열지 않고 `.uasset` 을 직접 분석했다(익스포트 표 · Find-in-Blueprints 색인 · 저장된 컴파일 경고, 커밋된 P3-3 본과 비교, 2026-12-12 에디터 로그).
+  맞음 — AnimGraph 순서(`SM → Slot → Inertialization → Output`), 상태 5개, Alias `Grounded`(Idle + Move, Aliased States 등록), Idle ↔ Move 규칙, `Grounded → FallLoop`.
+  틀림 — `Grounded → JumpStart` 가 `GroundSpeed > 0`(수평 속도)이라 점프 / 낙하를 못 가름 → `Velocity.Z > 0`. JumpStart · FallLoop 전이가 같은 순간 둘 다 참(계획서 그림에 우선순위가 빠짐) → 조건을 겹치지 않게.
+  비어 있음 — 규칙 없는 전이 4개(특히 `FallLoop → Land`), 상태 안 재생 노드 없음, P3-3 Property Access 3개 여전히 없음(실행하면 항상 Idle).
+- 한 일: [A000010-plan](plan/A000010_template_anim_blueprint_plan.md) P3-4 를 ◐ 로 바꾸고 평가 · 권장 순서 기록.
+- 대기: 사용자 에디터 수정, 나머지 P3 에셋 동기화.
+
+## 2026-12-11
 
 > [!summary] **템플릿 애님 블푸 P3-1 ~ P3-3 (unreal-mcp)** `#abp` `#template` `#thread-safe` `#mcp`
 - 요청: 에디터를 열었으니 A000010-plan 의 P3-1 ~ P3-3 을 `ABP_Template_Humanoid` 에 작업. P3-4 는 나중에.

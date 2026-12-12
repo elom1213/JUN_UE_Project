@@ -4,7 +4,7 @@ title: 템플릿 애님 블푸 + Vivian 자식 애님 블푸 작업 계획서
 type: plan
 status: 계획
 created: 2026-12-10
-updated: 2026-12-11
+updated: 2026-12-13
 engine: UE 5.8.4
 tags: [unreal, animation-blueprint, template, vivian]
 ---
@@ -210,7 +210,7 @@ Blueprint Thread Safe Update Animation   (워커 스레드 — 005225 교훈 1·
 > - 첫 시도에서 `MovementComponent` 를 직접 Get 해 함수를 부르자 컴파일 오류 *"Accessing an object reference is not thread-safe"* 가 났다 — 계획대로 Property Access 가 필수임을 확인.
 > - Event Graph 의 기본 `Event Blueprint Update Animation` 노드는 비어 있는 채로 남아 있다(쓰지 않음).
 
-#### P3-4. AnimGraph · 상태기계 ☐
+#### P3-4. AnimGraph · 상태기계 ◐ (1차본 평가 — 아래 2026-12-13)
 
 ```
 AnimGraph
@@ -242,6 +242,37 @@ LocomotionSM
 - `Slot` 은 **`DefaultGroup.DefaultSlot` 하나**(전신). 몽타주가 이 슬롯을 쓴다.
 
 **완료 조건** — 컴파일 경고 0, 템플릿 Size Map / Reference Viewer 에 `Vivian` · `Mannequin` 등 **구체 에셋 0개**.
+
+> **2026-12-13 평가 (사용자가 2026-12-12 에디터에서 작업한 1차본)**
+> 근거 — 에디터를 열지 않고 `.uasset` 을 직접 분석(익스포트 표 · Find-in-Blueprints 색인 · 저장된 컴파일 경고) + 커밋된 P3-3 본과 비교 + 2026-12-12 에디터 로그.
+> 핀 기본값 일부와 전이 Priority Order 는 파일만으로 확정하지 못했다 — 에디터에서 확인.
+>
+> **맞게 한 것**
+> - AnimGraph `LocomotionSM → Slot 'DefaultSlot' → Inertialization → Output Pose` — 위 그림과 같은 순서.
+> - 상태 5개(`Idle` · `Move` · `JumpStart` · `FallLoop` · `Land`), `Entry → Idle`.
+> - Alias `Grounded` = Idle + Move 를 **Aliased States 목록에 등록**(상태와 선으로 잇지 않음), Global Alias 꺼짐.
+> - `Idle → Move` = `bShouldMove`, `Move → Idle` = `NOT bShouldMove`, `Grounded → FallLoop` = `bIsFalling`. 전이 블렌드 기본 크로스페이드 0.2초.
+>
+> **틀린 것**
+> 1. `Grounded → JumpStart` 규칙이 `bIsFalling AND GroundSpeed > 0.0` — 계획은 `bIsFalling AND Velocity.Z > 0`.
+>    `GroundSpeed` 는 **수평 속도**(`VectorLengthXY`)라 점프와 낙하를 가르지 못한다. 가르는 기준은 **세로 속도의 부호**다.
+>    결과: 제자리 점프는 JumpStart 로 가지 않고, 걷다가 턱에서 떨어지면 JumpStart 로 갈 수 있다(P6 "턱에서 떨어짐" 검증과 반대).
+>    → `Velocity` → `Break Vector` → `Z > 0`.
+> 2. **(계획서의 빈틈)** `Grounded → JumpStart` 와 `Grounded → FallLoop` 가 둘 다 `bIsFalling` 을 써서 점프 순간 **동시에 참**이 된다.
+>    Priority Order 가 둘 다 기본값으로 보여 어느 쪽이 이길지 정해져 있지 않다. 위 그림에 우선순위가 빠져 있었다.
+>    → FallLoop 쪽을 `bIsFalling AND Velocity.Z <= 0` 으로 바꿔 조건이 겹치지 않게 한다(추천). 또는 JumpStart 전이의 Priority Order 를 더 작게(작은 값이 먼저 평가).
+>
+> **비어 있는 것**
+> 3. 규칙이 빈 전이 4개 — `JumpStart → FallLoop` · `FallLoop → Land` · `Land → Idle` · `Land → Move` (*"… will never be taken"* 경고).
+>    가장 급한 것은 `FallLoop → Land` — 지금은 한 번 떨어지면 FallLoop 에서 나오지 못한다. `NOT bIsFalling` 만으로 바로 만들 수 있다.
+>    (마지막 저장본의 경고 목록에는 이 전이가 빠져 있지만 규칙 노드가 없다 — 에디터에서 확인.)
+>    나머지 셋은 "남은 시간" 조건이라 4번이 먼저다. 위 그림의 Land 줄은 이렇게 읽는다 — `Land → Move` = `bShouldMove`, `Land → Idle` = 남은 시간 비율 < 0.1 (또는 *Automatic Rule Based on Sequence Player in State*).
+> 4. 상태 5개가 전부 비어 있다(`Output Animation Pose` 만). 상태마다 Sequence Player / Blend Space Player 를 넣고 `AnimSet` 변수를 연결한다.
+>    이것이 P3-0 의 미확인 항목(템플릿에서 변수를 플레이어에 바인딩 가능한가)의 실제 확인이다 — 결과를 P3-0 표에 적는다.
+> 5. **(P3-3)** Property Access 3개가 아직 없다 — `Set Velocity` 입력이 고정값 `0,0,0`, `Set bIsFalling` 이 `false`. 이대로면 P3-4 를 다 만들어도 실행 중에는 **항상 Idle** 이다.
+>
+> **권장 순서** — ⑤ Property Access → ①·② JumpStart / FallLoop 규칙 → `FallLoop → Land` → ④ 상태 재생 노드 → 남은 시간 규칙 3개 → 컴파일 경고 0 확인.
+> 동작에 영향 없는 것 — JumpStart 상태의 알림 칸 수정 흔적, 지운 전이 번호(3 · 6), 엔트리 노드에 남은 옛 이름 `New State Machine`.
 
 ### P4. 자식 애님 블푸 `ABP_Vivian` (반나절, P2 후)
 
