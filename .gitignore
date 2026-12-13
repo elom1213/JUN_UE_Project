@@ -7,6 +7,9 @@ Project_JUN/.tmp/
 Project_JUN/.vs/
 Project_JUN/*.sln
 
+# ── Plugins: 각 PC 에서 따로 설치 ──
+Project_JUN/Plugins/
+
 # ── Content: JUN 만 공유 ──
 # 템플릿 팩(Characters · ThirdPerson · LevelPrototyping · Input …)은 각 PC 에서
 # Add Feature or Content Pack → Third Person 으로 설치한다. 템플릿은 고치지 않는다.
