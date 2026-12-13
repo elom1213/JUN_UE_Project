@@ -35,6 +35,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
   비어 있음 — 규칙 없는 전이 4개(특히 `FallLoop → Land`), 상태 안 재생 노드 없음, P3-3 Property Access 3개 여전히 없음(실행하면 항상 Idle).
 - 한 일: [A000010-plan](plan/A000010_template_anim_blueprint_plan.md) P3-4 를 ◐ 로 바꾸고 평가 · 권장 순서 기록.
 - 대기: 사용자 에디터 수정, 나머지 P3 에셋 동기화.
+- 푸시: 위 평가 기록 `b98b322` → `origin/main` (문서 2개만).
+
+> [!summary] **docs 잔여 파일 푸시** `#docs` `#push`
+- 요청: "doc 의 파일 푸시해".
+- 한 일: 작업 트리에 남아 있던 `docs` 변경 — [경로 규칙](conventions/A000020_unreal_folder_structure.md) 표 정렬(내용 변화 없음), 미추적이던 `docs/ChatGPT/G000010_Unreal_AnimationBlueprint_State_Alias_Notes.md`(State Alias 등록 방법 노트) — 과 이 일지를 커밋 · 푸시.
+  에셋(`ABP_Template_Humanoid.uasset` 등) · `Project_JUN.uproject` · `Plugins/` · `_Claude_Session.cmd` 는 제외.
 
 ## 2026-12-11
 
