@@ -273,6 +273,9 @@ LocomotionSM
 위 표의 각 줄을 **어디를 눌러 무엇을 넣는지**까지 풀어 쓴 것이다. 순서대로 하면 된다.
 메뉴 · 노드 이름은 UE 5.x 기준으로 적었고 **5.8 에디터에서 하나씩 눌러 확인한 것은 아니다** — 이름이 다르면 그 줄에 적어 둔다.
 
+> **피드백 기록**
+> - [B000040-review](../review/B000040_character_p5-1_p5-2_r1.md) — 2026-12-15, P5-1 · P5-2: IA 타입 · IMC 9줄 중 8줄 · 몽타주 계획대로, `IA_Look` 마우스에 Negate Y 없음(상하 반전)
+
 **지금 상태 (2026-12-14 MCP 로 확인)**
 
 | 에셋 | 상태 | 할 일 |
@@ -286,7 +289,7 @@ LocomotionSM
 | `BS_Vivian_Loco_WalkRun` | 축 0~100, 샘플 0 / 50 / 100 | 실제 속도로 (P5-6) |
 | `SK_Vivian_v001` | 키 약 163cm (바운드 Z 0.7~162.8), 루트 본 `Armature` → `Hips` | 캡슐 · 메시 오프셋 계산에 사용 (P5-5) |
 
-##### P5-1. 입력 — `IA_*` 값 타입과 `IMC_JUN_Default`
+##### P5-1. 입력 — `IA_*` 값 타입과 `IMC_JUN_Default` ◐ (`IA_Look` Negate Y 남음 — B000040-review)
 
 1. `000000_Common/Input/Action/IA_Move` 를 열고 **Value Type = Axis2D (Vector2D)**. `IA_Look` 도 같게. 저장.
 2. `IMC_JUN_Default` 를 열고 **Mappings** 의 `+` 로 액션을 추가, 액션마다 `+` 로 키를 추가한다.
@@ -305,7 +308,7 @@ LocomotionSM
 
 > 키는 값을 X 축에 넣는다. `W` · `S` 는 Swizzle 로 X 를 Y 로 옮겨야 "앞뒤" 가 된다. Third Person 템플릿의 `IMC_Default` 가 같은 구성이니 막히면 열어서 비교한다(참조는 하지 않는다).
 
-##### P5-2. 공격 몽타주 `AM_Vivian_Atk_Combo`
+##### P5-2. 공격 몽타주 `AM_Vivian_Atk_Combo` ✅
 
 1. `000010_Vivian/Animation/Combat/AS_Vivian_Atk_Combo_01` 우클릭 → **Create → Create AnimMontage**.
 2. 이름을 `AM_Vivian_Atk_Combo` 로, 위치는 같은 `Combat/` 폴더.
