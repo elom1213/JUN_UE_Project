@@ -39,6 +39,7 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
   (문서) [A000010-plan](plan/A000010_template_anim_blueprint_plan.md) P3-4 에 2026-12-14 평가 · 질문과 답 · 남은 순서 기록, P3-0 의 변수 바인딩 두 항목 ✅.
   확인 중 템플릿을 MCP 로 한 번 컴파일함(저장 안 함, 경고 0).
 - 대기: Property Access 3개, `Velocity.Y → Z`, `Land → Idle` getter 교체(아직 `Time Remaining (ratio)` · 라벨 `AS_Vivian_Jump_Land`), 저장 후 Reference Viewer 로 `000010_Vivian` 참조 0개 확인 → P4. `AM_Vivian_Atk_Combo` 는 아직 없음(P5). 에셋(`.uasset`)은 커밋하지 않음.
+- 푸시: "docs 푸시해" → 사용자 확인 후 `docs/` 전부(이 항목 + 아래 오전 IK Rig 항목 2개 + 경로 규칙 1줄)를 `origin/main` 기반 임시 브랜치로 푸시. 에셋 · `DefaultEngine.ini`(`bRemoteExecution`)는 제외.
 
 > [!summary] **Vivian IK Rig · Retargeter 이름 정리 + Full Body IK 솔버** `#ik-rig` `#retarget` `#fbik` `#naming` `#mcp`
 - 요청: `/Game/JUN/000010_Vivian/Rig` 에 리타게터와 `SK_Vivian_v001` 용 IK Rig 를 만들었으니 이름 · 경로를 규칙에 맞게 고치고, IK Rig 에 Full Body IK 세팅. IK Goal 은 만들지 않는다.
