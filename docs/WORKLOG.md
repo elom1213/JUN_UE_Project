@@ -27,6 +27,14 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-14
 
+> [!summary] **계획서 피드백을 `review/B*` 로 분리** `#docs` `#review` `#convention`
+- 요청: 계획서 일부를 작업하고 피드백을 받는 일이 반복되니, "진단 → 피드백" 문서를 따로 두고 계속 쌓을 경로를 만들자 (`plan_review` 처럼 `{대상}_review` 폴더 제안). 이어서 "추천한 방식대로 진행하고, 다른 PC 에서도 이 방식대로 쓰도록 기억해".
+- 판단: 대상별 폴더 대신 기존 `review/` 에 분류 글자 `B`(계획서 실행 피드백)를 더함 — 검토 기록이 한 곳에 모이고, 대상은 frontmatter `target` · `phase` · `round` 로 가리킨다. 피드백 1회 = 파일 1개.
+  "기억" 은 git 으로 따라가야 다른 PC 에 닿으므로 저장소 루트 `CLAUDE.md`(신설)와 `docs/README.md` 에 규칙으로 적음 — 이 저장소의 Claude 메모리 폴더는 저장소와 연결돼 있지 않다.
+- 한 일: [A000010-plan](plan/A000010_template_anim_blueprint_plan.md) P3-4 의 평가 3회를 [B000010](review/B000010_abp_template_p3-4_r1.md) · [B000020](review/B000020_abp_template_p3-4_r2.md) · [B000030-review](review/B000030_abp_template_p3-4_p4_r3.md) 로 옮기고 계획서에는 링크 목록만 남김. 각 문서에 진단 · 반영 결과 표 추가.
+  [README](README.md) 에 "계획서 피드백 문서" 절 · `B` 분류 · 트리 추가. 루트 `CLAUDE.md` 신설.
+- 대기: 다음 피드백 때 B000030 의 반영 결과 표 채우기.
+
 > [!summary] **템플릿 애님 블푸 P3 마무리 · P4 확인 + P5 상세 절차** `#abp` `#template` `#character` `#input` `#plan` `#mcp`
 - 요청: P4 까지 했고 고칠 부분도 고쳤다 — 계획대로 됐는지 보고 피드백. P5 를 할 건데 뭘 해야 할지 구체적으로 모르겠으니 P5 각 작업의 구체적인 방법을 계획서에 추가.
 - 판단: `unreal-mcp` 로 그래프 재확인 + 저장된 `.uasset` 의 참조 경로 + 에디터 로그.
