@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -24,6 +24,18 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 > 에셋 없는 변경은 `origin/main` 기반 임시 브랜치로 푸시한 뒤 로컬 `main` 에 병합한다.
 
 ---
+
+## 2026-12-14
+
+> [!summary] **Vivian IK Rig · Retargeter 이름 정리 + Full Body IK 솔버** `#ik-rig` `#retarget` `#fbik` `#naming` `#mcp`
+- 요청: `/Game/JUN/000010_Vivian/Rig` 에 리타게터와 `SK_Vivian_v001` 용 IK Rig 를 만들었으니 이름 · 경로를 규칙에 맞게 고치고, IK Rig 에 Full Body IK 세팅. IK Goal 은 만들지 않는다.
+- 판단: 접두사는 [이름 규칙](conventions/A000010_unreal_naming_convention.md) 의 `IKR_` / `RTG_`. IK Rig 는 다른 에셋이 이름으로 참조하므로 `_v###` 를 붙이지 않는다(3장).
+  경로는 `Rig/` 그대로 — 리그 데이터이고 Vivian 스켈레톤에 묶인다. 리타게터는 Source · Target IK Rig 가 둘 다 비어 있어 소스를 알 수 없었고, 규칙 문서의 예(`RTG_Mannequin_To_Vivian`)를 따랐다 — 소스가 마네킹이 아니면 다시 바꾼다.
+  unreal-mcp 에는 IK Rig 전용 툴이 없고 Python 원격 실행도 꺼져 있어, 솔버 설정은 IK Rig 에디터 UI 를 Slate 자동화로 눌러서 했다.
+- 한 일: `IK_Vivian_v001` → `IKR_Vivian`, `RTG_NewRetargeter` → `RTG_Mannequin_To_Vivian` (에디터에서 이름 변경, 참조하는 에셋 0개 · 리다이렉터 남지 않음).
+  `IKR_Vivian` 의 Full Body IK 솔버(이미 스택에 1개 있었음) Root Bone = `Hips`. 나머지 솔버 값은 기본(Iterations 20 · Root Behavior Pre Pull). Goal · Bone Settings · Retarget Chain 은 없음.
+  저장 후 다시 열어 경고가 *"Missing start bone."* → *"Missing goals."* 로 바뀐 것, 로그 *"ready to run on SK_Vivian_v001"* 확인. [경로 규칙](conventions/A000020_unreal_folder_structure.md) 트리에 두 에셋 추가.
+- 대기: IK Goal 생성 · 솔버 연결, 리타게터의 Source / Target IK Rig 지정. 에셋(`.uasset`)은 커밋하지 않음.
 
 ## 2026-12-13
 
