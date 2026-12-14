@@ -4,7 +4,7 @@ title: 템플릿 애님 블푸 + Vivian 자식 애님 블푸 작업 계획서
 type: plan
 status: 계획
 created: 2026-12-10
-updated: 2026-12-13
+updated: 2026-12-14
 engine: UE 5.8.4
 tags: [unreal, animation-blueprint, template, vivian]
 ---
@@ -142,8 +142,8 @@ ABP_Vivian (Target Skeleton = SKEL_Vivian_v001)           000010_Vivian/Blueprin
 | ☐ | 확인 | 기대 | 안 되면 |
 |---|------|------|---------|
 | ✅ | 생성 대화창에서 **Template** 선택(스켈레톤 없이) 가능 | 가능 (UE 5.1+ 기능) | — · 2026-12-11 확인: 에셋에 `bIsTemplate` 저장, 부모 `AnimInstance` |
-| ☐ | 템플릿 안에서 `AnimSequenceBase` 변수를 `Sequence Player` 의 Sequence 핀에 **바인딩** 가능 | 가능 | 자식에서 **Asset Override Editor** 로 플레이어별 애셋 지정 — ② 를 이 방식으로 바꾼다 |
-| ☐ | `BlendSpace` 변수를 `Blend Space Player` 에 바인딩 가능 | 가능 | 위와 같음 |
+| ✅ | 템플릿 안에서 `AnimSequenceBase` 변수를 `Sequence Player` 의 Sequence 핀에 **바인딩** 가능 | 가능 | 자식에서 **Asset Override Editor** 로 플레이어별 애셋 지정 — ② 를 이 방식으로 바꾼다 · 2026-12-14 확인: Sequence 를 핀으로 노출해 변수 Get 연결 (4개 상태) |
+| ✅ | `BlendSpace` 변수를 `Blend Space Player` 에 바인딩 가능 | 가능 | 위와 같음 · 2026-12-14 확인: `Move` 의 Blend Space 핀에 `BS_Locomotion` Get 연결 (1D 에셋이 실제로 들어가는지는 P4 에서) |
 | ☐ | 템플릿을 부모로, **스켈레톤을 지정한 자식** 생성 가능 | 가능 | — |
 | ☐ | (참고) `Layered Blend per Bone` 처럼 **본 이름이 필요한 노드**를 템플릿에 둘 수 있나 | 스켈레톤이 없으므로 제한될 것으로 예상 | 상하체 분리는 2단계(6장)로 미룬다 — 1단계 공격은 전신 몽타주 |
 
@@ -273,6 +273,42 @@ LocomotionSM
 >
 > **권장 순서** — ⑤ Property Access → ①·② JumpStart / FallLoop 규칙 → `FallLoop → Land` → ④ 상태 재생 노드 → 남은 시간 규칙 3개 → 컴파일 경고 0 확인.
 > 동작에 영향 없는 것 — JumpStart 상태의 알림 칸 수정 흔적, 지운 전이 번호(3 · 6), 엔트리 노드에 남은 옛 이름 `New State Machine`.
+
+> **2026-12-14 평가 (2차본 — 사용자가 에디터에서 P3-4 와 2026-12-13 피드백을 반영)**
+> 근거 — 열려 있는 에디터에 `unreal-mcp` 로 연결해 그래프 노드 · 핀 연결 · 전이 속성을 직접 읽음, 에디터 로그의 컴파일 결과.
+> Alias 의 Aliased States 목록과 전이의 출발 · 도착 상태는 MCP 로 읽히지 않는다 — 전이 방향은 규칙 내용과 컴파일 메시지로 맞췄다.
+>
+> **맞게 된 것**
+> - AnimGraph 순서, 상태 5개의 재생 노드와 루프 설정(`Idle` · `FallLoop` · `Move` 루프, `JumpStart` · `Land` 루프 ✗), `Move` 의 X = `GroundSpeed`.
+> - `Grounded → JumpStart` = `bIsFalling AND Velocity.Z > 0` (2026-12-13 의 1번 반영).
+> - 비어 있던 전이 4개 — `JumpStart → FallLoop` = 남은 시간 비율 ≤ 0.1, `FallLoop → Land` = `NOT bIsFalling`,
+>   `Land → Move` = `bShouldMove`, `Land → Idle` = `NOT bIsFalling AND` 남은 시간 비율 ≤ 0.1.
+> - 전이 8개 모두 Standard Blend · 크로스페이드 0.2초 · Priority Order 1. 14:35 저장본 컴파일 경고 0.
+> - `ABP_Vivian` — 부모 = 템플릿, 그래프는 `EventGraph` 뿐.
+>
+> **고칠 것 (급한 순)**
+> 1. ☐ **(P3-3) Property Access 3개가 여전히 없다** — `Set Velocity` 입력 `0,0,0`, `Set bIsFalling` 이 `false`, 가속도 입력 `0,0,0`.
+>    실행하면 `bShouldMove` · `bIsFalling` 이 항상 거짓이라 **항상 Idle**. P3-3 의 수작업 1~4번 그대로.
+> 2. ✅ **상태 5개가 Vivian 에셋을 직접 참조** — 재생 노드에 `AS_Vivian_*` · `BS_Vivian_Loco_WalkRun` 이 박혀 있고 `AnimSet` 변수 5개는 쓰이지 않았다(결정 ② · 완료 조건 "구체 에셋 0개" 위반).
+>    → 같은 날 사용자가 수정: 재생 노드 5개의 Sequence / Blend Space 를 핀으로 노출해 `AnimSet` 변수 Get 을 연결, 노드에 남은 에셋은 전부 `None` (MCP 로 확인).
+>    이것으로 P3-0 의 "변수를 플레이어에 바인딩 가능" 두 항목이 5.8 에서 확인됐다.
+> 3. ☐ **`Grounded → FallLoop` 가 `Velocity.Y` 를 본다** — `bIsFalling AND Velocity.Y <= 0`. Y 는 수평축이다. 제자리 점프(Y = 0)면 JumpStart 와 동시에 참이 되고
+>    두 전이의 Priority Order 가 같아 어느 쪽이 이길지 정해지지 않는다. → `Velocity.Z <= 0`. 고치면 조건이 겹치지 않아 우선순위는 그대로 둬도 된다.
+>
+> **개선 제안 (급하지 않음)**
+> - `Grounded → JumpStart` 크로스페이드 0.2초 → 0.05~0.1초 (JumpStart 클립이 0.2~0.4초라 블렌드가 클립 대부분을 먹는다).
+> - `Land → Idle` 의 `NOT bIsFalling` 은 없어도 된다 (Land 중 다시 떨어지면 Idle 로 간 뒤 `Grounded` 가 받는다).
+> - `000020_Vivian_Tmp/ABP_Vivian_Tmp` 도 템플릿의 자식으로 남아 있다 — `000020` 은 다음 아바타 자리이므로 검증 후 삭제하거나 `Developers/` 로.
+>
+> **질문 — 전이 조건도 변수화해야 하나?** (`JumpStart → FallLoop` 가 `Time Remaining (ratio) (AS_Vivian_Jump_Start)` 라서 다른 아바타가 못 쓰는 것 아닌가)
+> - 변수화할 필요 없다. 그 getter 는 **에셋이 아니라 상태 안의 재생 노드**를 가리킨다. 제목의 에셋 이름은 노드를 만들 때 재생 노드에 들어 있던 에셋이 라벨로 남은 것.
+> - 사용자가 getter 를 지우고 `Get Relevant Anim Time Remaining Fraction (JumpStart)` 로 다시 만들었다 — **상태**를 가리키는 getter 라 에셋도 재생 노드도 이름으로 묶이지 않고,
+>   라벨에서 Vivian 이름이 사라졌다. `<= 0.1 → Can Enter Transition` 연결 확인. 템플릿에는 이쪽이 더 맞다.
+> - ☐ `Land → Idle` 의 getter 는 아직 옛 노드(`Time Remaining (ratio)`, 라벨 `AS_Vivian_Jump_Land`) — 같은 방식으로 바꾸면 통일된다.
+>   대안은 전이의 `Automatic Rule Based on Sequence Player in State` (규칙 그래프 없이 재생이 끝나갈 때 전이).
+>
+> **남은 순서** — Property Access 3개 → `Velocity.Y → Z` → `Land → Idle` getter 교체 → 컴파일 경고 0 → 저장 후 Reference Viewer 에서 `000010_Vivian` 참조 0개 확인(P3 완료) → P4.
+> P2 에셋은 임포트됨(시퀀스 6개 + `BS_Vivian_Loco_WalkRun` + `AS_Vivian_Atk_Combo_01~03`). `AM_Vivian_Atk_Combo` 는 아직 없다(P5).
 
 ### P4. 자식 애님 블푸 `ABP_Vivian` (반나절, P2 후)
 

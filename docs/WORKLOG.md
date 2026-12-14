@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -24,6 +24,42 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 > 에셋 없는 변경은 `origin/main` 기반 임시 브랜치로 푸시한 뒤 로컬 `main` 에 병합한다.
 
 ---
+
+## 2026-12-14
+
+> [!summary] **템플릿 애님 블푸 P3-4 2차본 평가 + 전이 조건 변수화 질문** `#abp` `#template` `#state-machine` `#review` `#mcp`
+- 요청: `/Game/JUN` 에셋, 특히 `ABP_Template_Humanoid` 를 관찰 — 계획 P3-4 와 최근 피드백대로 작업했으니 계획서와 비교해 평가하고 고칠 점 · 다음 작업을 안내.
+  이어서 ① "고칠 것 2번을 했다. `JumpStart → FallLoop` 조건이 `AS_Vivian_Jump_Start` 라는 특정 에셋의 남은 시간이라 다른 아바타가 못 쓰지 않나 — 전이 조건도 변수화가 되나" ② "그 전이 안의 노드를 지우고 다시 만들었다, 옳은 노드인지" ③ "작업 상황 · 피드백 · 질문을 기록해".
+- 판단: 이번에는 에디터가 열려 있어 `unreal-mcp` 로 그래프 노드 · 핀 · 전이 속성을 직접 읽었다(Alias 목록과 전이 방향은 MCP 로 안 읽혀 규칙 내용 · 컴파일 메시지로 맞춤).
+  맞음 — AnimGraph 순서, 상태 5개 재생 노드 · 루프, `Grounded → JumpStart` = `bIsFalling AND Velocity.Z > 0`, 비어 있던 전이 4개 채움, 컴파일 경고 0, `ABP_Vivian` 은 그래프 무편집.
+  고칠 것 — (1) P3-3 Property Access 3개 여전히 없음 → 실행하면 항상 Idle. (2) 상태 5개가 Vivian 에셋을 직접 참조, `AnimSet` 변수 미사용 → 결정 ② · "구체 에셋 0개" 위반. (3) `Grounded → FallLoop` 가 `Velocity.Y <= 0` — 수평축이라 제자리 점프에서 JumpStart 와 동시에 참, 우선순위도 같음 → `Velocity.Z`.
+  질문 ① — 변수화 불필요. `Time Remaining (ratio)` 는 에셋이 아니라 상태 안의 **재생 노드**를 가리키고, 제목의 에셋 이름은 라벨로 남은 것. 라벨이 거슬리면 getter 를 다시 만들거나 전이의 Automatic Rule 을 쓴다.
+  질문 ② — 사용자가 만든 것은 `Get Relevant Anim Time Remaining Fraction (JumpStart)` `<= 0.1`. **상태**를 가리키는 getter 라 옳고, 템플릿에는 이전 것보다 더 맞다.
+- 한 일: (사용자) 재생 노드 5개를 `AnimSet` 변수 Get 연결로 바꿈 — 노드의 에셋이 전부 `None` 인 것을 MCP 로 확인. `JumpStart → FallLoop` getter 교체.
+  (문서) [A000010-plan](plan/A000010_template_anim_blueprint_plan.md) P3-4 에 2026-12-14 평가 · 질문과 답 · 남은 순서 기록, P3-0 의 변수 바인딩 두 항목 ✅.
+  확인 중 템플릿을 MCP 로 한 번 컴파일함(저장 안 함, 경고 0).
+- 대기: Property Access 3개, `Velocity.Y → Z`, `Land → Idle` getter 교체(아직 `Time Remaining (ratio)` · 라벨 `AS_Vivian_Jump_Land`), 저장 후 Reference Viewer 로 `000010_Vivian` 참조 0개 확인 → P4. `AM_Vivian_Atk_Combo` 는 아직 없음(P5). 에셋(`.uasset`)은 커밋하지 않음.
+- 푸시: "docs 푸시해" → 사용자 확인 후 `docs/` 전부(이 항목 + 아래 오전 IK Rig 항목 2개 + 경로 규칙 1줄)를 `origin/main` 기반 임시 브랜치로 푸시. 에셋 · `DefaultEngine.ini`(`bRemoteExecution`)는 제외.
+
+> [!summary] **Vivian IK Rig · Retargeter 이름 정리 + Full Body IK 솔버** `#ik-rig` `#retarget` `#fbik` `#naming` `#mcp`
+- 요청: `/Game/JUN/000010_Vivian/Rig` 에 리타게터와 `SK_Vivian_v001` 용 IK Rig 를 만들었으니 이름 · 경로를 규칙에 맞게 고치고, IK Rig 에 Full Body IK 세팅. IK Goal 은 만들지 않는다.
+- 판단: 접두사는 [이름 규칙](conventions/A000010_unreal_naming_convention.md) 의 `IKR_` / `RTG_`. IK Rig 는 다른 에셋이 이름으로 참조하므로 `_v###` 를 붙이지 않는다(3장).
+  경로는 `Rig/` 그대로 — 리그 데이터이고 Vivian 스켈레톤에 묶인다. 리타게터는 Source · Target IK Rig 가 둘 다 비어 있어 소스를 알 수 없었고, 규칙 문서의 예(`RTG_Mannequin_To_Vivian`)를 따랐다 — 소스가 마네킹이 아니면 다시 바꾼다.
+  unreal-mcp 에는 IK Rig 전용 툴이 없고 Python 원격 실행도 꺼져 있어, 솔버 설정은 IK Rig 에디터 UI 를 Slate 자동화로 눌러서 했다.
+- 한 일: `IK_Vivian_v001` → `IKR_Vivian`, `RTG_NewRetargeter` → `RTG_Mannequin_To_Vivian` (에디터에서 이름 변경, 참조하는 에셋 0개 · 리다이렉터 남지 않음).
+  `IKR_Vivian` 의 Full Body IK 솔버(이미 스택에 1개 있었음) Root Bone = `Hips`. 나머지 솔버 값은 기본(Iterations 20 · Root Behavior Pre Pull). Goal · Bone Settings · Retarget Chain 은 없음.
+  저장 후 다시 열어 경고가 *"Missing start bone."* → *"Missing goals."* 로 바뀐 것, 로그 *"ready to run on SK_Vivian_v001"* 확인. [경로 규칙](conventions/A000020_unreal_folder_structure.md) 트리에 두 에셋 추가.
+- 대기: IK Goal 생성 · 솔버 연결, 리타게터의 Source / Target IK Rig 지정. 에셋(`.uasset`)은 커밋하지 않음.
+
+> [!summary] **`IKR_Vivian` Retarget Chain 17개** `#ik-rig` `#retarget` `#python`
+- 요청: Add New Chain 으로 허리 · 목 · 머리 · 팔 · 다리 · 손가락 체인 생성.
+- 판단: Add New Chain 은 하이어라키에서 선택한 본으로 체인을 만들고 **모달** "Add New Retarget Chain" 창을 띄운다 — 창이 떠 있는 동안 에디터가 MCP 호출을 받지 않아 자동화로 버튼을 누를 수 없었다(첫 체인에서 막힘, 창은 추가 없이 닫힘).
+  사용자 결정 — Python 원격 실행을 켜고 스크립트로 추가. `DefaultEngine.ini` 에 `bRemoteExecution=True`(멀티캐스트 바인드 `127.0.0.1` · TTL 0 이라 이 PC 안에서만 닿는다).
+  체인 이름은 Epic 표준(`Spine` · `LeftArm` …). 실제 부모 관계는 `Chest < Spine` 이라(`UpperBody1` 은 스커트 쪽 가지) 허리는 `Spine → Chest`. 어깨(`Left_shoulder` / `Right_shoulder`)는 요청에 없어 뺐다.
+- 한 일: `IKRigController.add_retarget_chain` 으로 17개, Goal 은 전부 `None` (Goal 0개 유지), 저장.
+  `Spine`(`Spine → Chest`) · `Neck` · `Head` · `LeftArm` / `RightArm`(`*_arm → *_wrist`) · `LeftLeg` / `RightLeg`(`*_leg → *_toe`) ·
+  손가락 좌우 5개씩 — `Thumb`(`Thumb0 → Thumb2`) · `Index` · `Middle` · `Ring` · `Pinky`(`LittleFinger`), 각 `1 → 3`.
+- 대기: Pelvis(Retarget Root) 지정, 어깨 체인 여부. Python 원격 실행은 켜 둔 상태.
 
 ## 2026-12-13
 
