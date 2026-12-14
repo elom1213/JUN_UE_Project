@@ -37,6 +37,7 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 - 한 일: [A000010-plan](plan/A000010_template_anim_blueprint_plan.md) — P3-3 · P3-4 · P4 ✅, P3-4 에 3차 확인 기록, **"P5 상세 절차"** 신설(P5-1 입력 값 타입 · IMC 매핑표, P5-2 몽타주, P5-3 `BP_JUN_CharacterBase` 컴포넌트 · 변수 · 이벤트 그래프, P5-4 PlayerController, P5-5 `BP_Vivian` 재생성 · 캡슐 82 / 30 · 메시 오프셋, P5-6 속도 맞추기, P5-7 GameMode · 레벨, P5-8 확인표).
   메뉴 · 노드 이름은 5.8 에서 하나씩 눌러 확인하지 않았다고 문서에 표시. GameMode 가 `BP_Vivian` 을 참조하는 의존 방향 메모 포함.
 - 대기: 사용자 P5 작업. 걷기 · 뛰기 실제 속도 측정값을 P2 표에 기록. 에셋(`.uasset`)은 커밋하지 않음.
+- 푸시: "docs 푸시해" → 계획서 · 이 일지만 `origin/main` 기반 임시 브랜치로 푸시. 에셋 · `DefaultEngine.ini` 는 제외.
 
 > [!summary] **템플릿 애님 블푸 P3-4 2차본 평가 + 전이 조건 변수화 질문** `#abp` `#template` `#state-machine` `#review` `#mcp`
 - 요청: `/Game/JUN` 에셋, 특히 `ABP_Template_Humanoid` 를 관찰 — 계획 P3-4 와 최근 피드백대로 작업했으니 계획서와 비교해 평가하고 고칠 점 · 다음 작업을 안내.
