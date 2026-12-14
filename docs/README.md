@@ -20,7 +20,8 @@ docs/
     ├── A000010_content_structure_review.md       Content 경로 구조 검토 (6자리 폴더 번호 · 공격 IA)
     ├── B000010_abp_template_p3-4_r1.md           A000010-plan P3-4 피드백 1회차 (1차본)
     ├── B000020_abp_template_p3-4_r2.md           A000010-plan P3-4 피드백 2회차 (2차본 · 변수화 질문)
-    └── B000030_abp_template_p3-4_p4_r3.md        A000010-plan P3-4 · P4 피드백 3회차 (P3 마무리)
+    ├── B000030_abp_template_p3-4_p4_r3.md        A000010-plan P3-4 · P4 피드백 3회차 (P3 마무리)
+    └── B000040_character_p5-1_p5-2_r1.md         A000010-plan P5-1 · P5-2 피드백 1회차 (입력 · 몽타주)
 ```
 
 **왜 둘로 나누나** — 규칙은 모든 계획서가 참조하는 *기준*이고, 계획서는 *일회성 작업 기록*이다.
