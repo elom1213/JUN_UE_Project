@@ -44,6 +44,7 @@ tags: [unreal, folder, convention]
 │   │
 │   ├── 000010_Vivian/                  ← 아바타 하나 = 폴더 하나
 │   │   ├── Rig/          SK_Vivian_v001 · SKEL_Vivian_v001 · PHY_Vivian_v001 · CR_Vivian_FootIK
+│   │   │                 IKR_Vivian · RTG_Mannequin_To_Vivian   (IK Rig · Retargeter — 리그 데이터라 Rig 에 둔다)
 │   │   ├── Material/     (기존)
 │   │   ├── Texture/      (기존)
 │   │   ├── Animation/
