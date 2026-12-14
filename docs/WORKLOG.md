@@ -27,6 +27,17 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-14
 
+> [!summary] **템플릿 애님 블푸 P3 마무리 · P4 확인 + P5 상세 절차** `#abp` `#template` `#character` `#input` `#plan` `#mcp`
+- 요청: P4 까지 했고 고칠 부분도 고쳤다 — 계획대로 됐는지 보고 피드백. P5 를 할 건데 뭘 해야 할지 구체적으로 모르겠으니 P5 각 작업의 구체적인 방법을 계획서에 추가.
+- 판단: `unreal-mcp` 로 그래프 재확인 + 저장된 `.uasset` 의 참조 경로 + 에디터 로그.
+  계획대로 — Property Access 3개 연결, `Grounded → FallLoop` 가 `Velocity.Z <= 0`, `Land → Idle` getter 교체, `Grounded → JumpStart` 크로스페이드 0.05초, 템플릿 저장본에 `Vivian` 문자열 0개 · 컴파일 경고 없음 → P3-4 완료 조건 충족.
+  P4 — `ABP_Vivian` 저장본이 5칸 에셋 + `SKEL_Vivian_v001` 참조, 그래프 무편집 (MCP 의 CDO 읽기는 `None` 을 돌려줘 파일 참조를 근거로 삼음).
+  다듬을 것 — `Land → Idle` 에 끊어진 `NOT bIsFalling` → `AND` 노드, `BS_Vivian_Loco_WalkRun` 축이 0~100(샘플 0 / 50 / 100)이라 실제 속도와 안 맞음, `AS_Vivian_Jump_Start` 0.87초로 길어 FallLoop 이 거의 안 보임(클립을 줄이거나 규칙에 `OR Velocity.Z <= 0`).
+  P5 현재 상태 — `BP_JUN_CharacterBase` · `GameMode` · `PlayerController` 는 빈 껍데기, `BP_Vivian` 은 부모 `None`(옛 `Bluprint` 경로), `IA_Move` · `IA_Look` 이 `Boolean`, `IMC_JUN_Default` 매핑 0개, 공격 몽타주 없음.
+- 한 일: [A000010-plan](plan/A000010_template_anim_blueprint_plan.md) — P3-3 · P3-4 · P4 ✅, P3-4 에 3차 확인 기록, **"P5 상세 절차"** 신설(P5-1 입력 값 타입 · IMC 매핑표, P5-2 몽타주, P5-3 `BP_JUN_CharacterBase` 컴포넌트 · 변수 · 이벤트 그래프, P5-4 PlayerController, P5-5 `BP_Vivian` 재생성 · 캡슐 82 / 30 · 메시 오프셋, P5-6 속도 맞추기, P5-7 GameMode · 레벨, P5-8 확인표).
+  메뉴 · 노드 이름은 5.8 에서 하나씩 눌러 확인하지 않았다고 문서에 표시. GameMode 가 `BP_Vivian` 을 참조하는 의존 방향 메모 포함.
+- 대기: 사용자 P5 작업. 걷기 · 뛰기 실제 속도 측정값을 P2 표에 기록. 에셋(`.uasset`)은 커밋하지 않음.
+
 > [!summary] **템플릿 애님 블푸 P3-4 2차본 평가 + 전이 조건 변수화 질문** `#abp` `#template` `#state-machine` `#review` `#mcp`
 - 요청: `/Game/JUN` 에셋, 특히 `ABP_Template_Humanoid` 를 관찰 — 계획 P3-4 와 최근 피드백대로 작업했으니 계획서와 비교해 평가하고 고칠 점 · 다음 작업을 안내.
   이어서 ① "고칠 것 2번을 했다. `JumpStart → FallLoop` 조건이 `AS_Vivian_Jump_Start` 라는 특정 에셋의 남은 시간이라 다른 아바타가 못 쓰지 않나 — 전이 조건도 변수화가 되나" ② "그 전이 안의 노드를 지우고 다시 만들었다, 옳은 노드인지" ③ "작업 상황 · 피드백 · 질문을 기록해".

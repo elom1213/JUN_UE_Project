@@ -179,7 +179,7 @@ ABP_Vivian (Target Skeleton = SKEL_Vivian_v001)           000010_Vivian/Blueprin
 
 > **2026-12-11** — 11개 변수를 MCP 로 추가, 범주 지정, `AnimSet` 5개 Instance Editable ✅.
 
-#### P3-3. 업데이트 로직 ◐ (Property Access 3개 남음)
+#### P3-3. 업데이트 로직 ✅ (2026-12-14 Property Access 3개 연결)
 
 ```
 Event Graph
@@ -210,7 +210,7 @@ Blueprint Thread Safe Update Animation   (워커 스레드 — 005225 교훈 1·
 > - 첫 시도에서 `MovementComponent` 를 직접 Get 해 함수를 부르자 컴파일 오류 *"Accessing an object reference is not thread-safe"* 가 났다 — 계획대로 Property Access 가 필수임을 확인.
 > - Event Graph 의 기본 `Event Blueprint Update Animation` 노드는 비어 있는 채로 남아 있다(쓰지 않음).
 
-#### P3-4. AnimGraph · 상태기계 ◐ (1차본 평가 — 아래 2026-12-13)
+#### P3-4. AnimGraph · 상태기계 ✅ (평가 3회 — 아래 2026-12-13 · 2026-12-14)
 
 ```
 AnimGraph
@@ -310,13 +310,30 @@ LocomotionSM
 > **남은 순서** — Property Access 3개 → `Velocity.Y → Z` → `Land → Idle` getter 교체 → 컴파일 경고 0 → 저장 후 Reference Viewer 에서 `000010_Vivian` 참조 0개 확인(P3 완료) → P4.
 > P2 에셋은 임포트됨(시퀀스 6개 + `BS_Vivian_Loco_WalkRun` + `AS_Vivian_Atk_Combo_01~03`). `AM_Vivian_Atk_Combo` 는 아직 없다(P5).
 
-### P4. 자식 애님 블푸 `ABP_Vivian` (반나절, P2 후)
+> **2026-12-14 3차 확인 (P3 마무리 + P4)** — 근거: `unreal-mcp` 로 그래프 재확인, 저장된 `.uasset` 의 참조 경로, 에디터 로그.
+>
+> **계획대로 된 것**
+> - ✅ Property Access 3개가 `Set Velocity` · `VectorLengthSquared` · `Set bIsFalling` 에 연결됨 (경로 문자열은 MCP 로 읽히지 않는다 — PIE 에서 값이 움직이는지로 최종 확인).
+> - ✅ `Grounded → FallLoop` = `bIsFalling AND Velocity.Z <= 0`. `Grounded → JumpStart` 크로스페이드 0.05초.
+> - ✅ `Land → Idle` getter 를 `Get Relevant Anim Time Remaining Fraction (Land)` 로 교체.
+> - ✅ 템플릿 저장본의 `/Game/` 참조는 자기 자신뿐 — `Vivian` 문자열 0개. 15:34 이후 컴파일 경고 없음. **P3-4 완료 조건 충족.**
+> - ✅ **P4** — `ABP_Vivian` 저장본이 `AS_Vivian_Loco_Idle` · `BS_Vivian_Loco_WalkRun` · `AS_Vivian_Jump_Start` · `_FallLoop` · `_Land` · `SKEL_Vivian_v001` 을 참조, 그래프는 `EventGraph` 뿐.
+>   (MCP 의 CDO 읽기는 5칸을 `None` 으로 돌려준다 — 툴 쪽 한계로 보고 파일 참조를 근거로 삼았다. 에디터 Class Defaults 에서 눈으로 한 번 확인.)
+>
+> **다듬을 것**
+> 1. `Land → Idle` 규칙 그래프에 **끊어진 노드**가 남았다 — `<= 0.1` 이 Result 에 직접 연결되고, `NOT bIsFalling` → `AND` 는 출력이 어디에도 안 이어진다. 동작은 맞다(그 조건은 불필요). `Get bIsFalling` · `NOT` · `AND` 세 노드를 지운다.
+> 2. **`BS_Vivian_Loco_WalkRun` 의 축이 실제 속도가 아니다** — 축 `Speed` 0~100, 샘플 Idle 0 / Walk 50 / Run 100. `GroundSpeed` 는 cm/s(수백)라 조금만 움직여도 Run 으로 붙는다. P2 표대로 축 최대 = 뛰기 속도, 샘플 좌표 = 실제 속도로 고친다 → P5-6.
+> 3. **`AS_Vivian_Jump_Start` 가 0.87초**(26프레임)로 P2 사양(0.2~0.4초)보다 길다. 기본 점프의 체공이 0.9초 안팎이라 FallLoop 이 거의 안 보이고 JumpStart 가 착지까지 간다.
+>    → 클립을 줄이거나, `JumpStart → FallLoop` 규칙을 `남은 시간 비율 <= 0.1 OR Velocity.Z <= 0` (정점을 지나면 바로 FallLoop)으로. `AS_Vivian_Jump_Land` 도 0.87초 — 서 있을 때만 끝까지 재생되고 움직이면 `Land → Move` 가 끊으므로 조작은 안 묶인다.
+> 4. 참고 — `AS_Vivian_Loco_Walk_Fwd` / `Run_Fwd` 는 `EnableRootMotion` ✅ + `Force Root Lock` ✅, 공격 3개는 `EnableRootMotion` ✅ + Lock ✗ — P2 규칙대로. 길이: Walk 1.5초 · Run 1.77초 · Atk 1.0 / 1.0 / 1.67초.
+
+### P4. 자식 애님 블푸 `ABP_Vivian` (반나절, P2 후) ✅
 
 | ☐ | 작업 |
 |---|------|
-| ☐ | 생성 — 부모 `ABP_Template_Humanoid`, Target Skeleton `SKEL_Vivian_v001`, 위치 `JUN/000010_Vivian/Blueprint/` |
-| ☐ | Class Defaults → `AnimSet` 범주 5칸에 P2 의 에셋 지정 |
-| ☐ | 그래프는 **편집하지 않는다** (자식 애님 블푸는 그래프를 상속만 한다 — 고칠 게 생기면 템플릿을 고친다) |
+| ✅ | 생성 — 부모 `ABP_Template_Humanoid`, Target Skeleton `SKEL_Vivian_v001`, 위치 `JUN/000010_Vivian/Blueprint/` |
+| ✅ | Class Defaults → `AnimSet` 범주 5칸에 P2 의 에셋 지정 (2026-12-14, 저장본 참조로 확인) |
+| ✅ | 그래프는 **편집하지 않는다** (자식 애님 블푸는 그래프를 상속만 한다 — 고칠 게 생기면 템플릿을 고친다) |
 | ☐ | 애님 블푸 에디터 프리뷰에서 `GroundSpeed` 등을 수동으로 바꿔 각 상태 재생 확인 |
 
 ### P5. 플레이어블 캐릭터 (1일)
@@ -329,6 +346,180 @@ LocomotionSM
 | ☐ | `IA_Attack_Combo` → `AttackMontage` 가 재생 중이 아닐 때만 `Play Montage` (1단계는 1타. 콤보 섹션은 2단계). `IA_Attack_Empower` 는 강화 공격 몽타주가 생기면 같은 방식 |
 | ☐ | `BP_Vivian` — 부모 `BP_JUN_CharacterBase`. Mesh = `SK_Vivian_v001`(캡슐 바닥에 발이 닿게 Z 오프셋 · 정면 −90° 회전), AnimClass = `ABP_Vivian`, 속도 · 몽타주 지정 |
 | ☐ | `BP_JUN_GameMode` (Default Pawn = `BP_Vivian`) · `BP_JUN_PlayerController`(IMC 등록) → `LVL_JUN_AnimTest` 의 World Settings 에 지정 |
+
+#### P5 상세 절차 (2026-12-14 추가)
+
+위 표의 각 줄을 **어디를 눌러 무엇을 넣는지**까지 풀어 쓴 것이다. 순서대로 하면 된다.
+메뉴 · 노드 이름은 UE 5.x 기준으로 적었고 **5.8 에디터에서 하나씩 눌러 확인한 것은 아니다** — 이름이 다르면 그 줄에 적어 둔다.
+
+**지금 상태 (2026-12-14 MCP 로 확인)**
+
+| 에셋 | 상태 | 할 일 |
+|------|------|-------|
+| `BP_JUN_CharacterBase` · `BP_JUN_GameMode` · `BP_JUN_PlayerController` | 부모 클래스만 맞는 **빈 껍데기**(변수 0 · 그래프 빈 것). 파일 안 경로가 아직 `…/Bluprint/…` | 내용을 채우고 **저장**하면 경로가 고쳐진다 |
+| `BP_Vivian` | **부모가 `None`** — 옛 경로 `…/Bluprint/BP_JUN_CharacterBase` 를 찾지 못한다 | 비어 있으므로 **지우고 새로 만든다** (P5-5) |
+| `IA_Move` · `IA_Look` | Value Type 이 **`Boolean`** — 방향 · 마우스 값을 못 담는다 | `Axis2D (Vector2D)` 로 (P5-1) |
+| `IA_Jump` · `IA_Sprint` · `IA_Attack_Combo` · `IA_Attack_Empower` | `Boolean` | 그대로 |
+| `IMC_JUN_Default` | 매핑 0개 | 채운다 (P5-1) |
+| `AM_Vivian_Atk_Combo` | 없음 | 만든다 (P5-2) |
+| `BS_Vivian_Loco_WalkRun` | 축 0~100, 샘플 0 / 50 / 100 | 실제 속도로 (P5-6) |
+| `SK_Vivian_v001` | 키 약 163cm (바운드 Z 0.7~162.8), 루트 본 `Armature` → `Hips` | 캡슐 · 메시 오프셋 계산에 사용 (P5-5) |
+
+##### P5-1. 입력 — `IA_*` 값 타입과 `IMC_JUN_Default`
+
+1. `000000_Common/Input/Action/IA_Move` 를 열고 **Value Type = Axis2D (Vector2D)**. `IA_Look` 도 같게. 저장.
+2. `IMC_JUN_Default` 를 열고 **Mappings** 의 `+` 로 액션을 추가, 액션마다 `+` 로 키를 추가한다.
+
+| 액션 | 키 | Modifiers (키 줄을 펼쳐 `+`) | 결과 값 |
+|------|----|------------------------------|---------|
+| `IA_Move` | `W` | **Swizzle Input Axis Values** (Order `YXZ`) | Y = +1 (앞) |
+| `IA_Move` | `S` | **Swizzle Input Axis Values** (`YXZ`) + **Negate** | Y = −1 (뒤) |
+| `IA_Move` | `D` | 없음 | X = +1 (오른쪽) |
+| `IA_Move` | `A` | **Negate** | X = −1 (왼쪽) |
+| `IA_Look` | `Mouse XY 2D-Axis` | **Negate** — X ✗ · Y ✅ · Z ✗ (위로 밀면 위를 보게) | X = 좌우, Y = 상하 |
+| `IA_Jump` | `Space Bar` | — | |
+| `IA_Sprint` | `Left Shift` | — | |
+| `IA_Attack_Combo` | `Left Mouse Button` | — | |
+| `IA_Attack_Empower` | `Right Mouse Button` | — | 1단계는 매핑만, 로직 없음 |
+
+> 키는 값을 X 축에 넣는다. `W` · `S` 는 Swizzle 로 X 를 Y 로 옮겨야 "앞뒤" 가 된다. Third Person 템플릿의 `IMC_Default` 가 같은 구성이니 막히면 열어서 비교한다(참조는 하지 않는다).
+
+##### P5-2. 공격 몽타주 `AM_Vivian_Atk_Combo`
+
+1. `000010_Vivian/Animation/Combat/AS_Vivian_Atk_Combo_01` 우클릭 → **Create → Create AnimMontage**.
+2. 이름을 `AM_Vivian_Atk_Combo` 로, 위치는 같은 `Combat/` 폴더.
+3. 몽타주를 열어 확인 — 슬롯이 **`DefaultGroup.DefaultSlot`** (기본값. 템플릿의 `Slot` 노드와 같은 이름이어야 재생된다).
+4. Asset Details → **Blend In 0.1 · Blend Out 0.2** 정도로 시작.
+5. 1단계는 1타만. `_02` · `_03` 을 이어 붙여 섹션을 나누는 것은 2단계(6장 2번).
+
+> 루트모션은 이미 준비돼 있다 — 시퀀스 `EnableRootMotion` ✅, 템플릿 `Root Motion Mode = Root Motion from Montages Only`. 몽타주 재생 중에는 캡슐이 애니메이션의 루트 이동을 따라간다.
+> 재생해도 전진하지 않으면 애니메이션의 전진 값이 루트 본 `Armature` 가 아니라 `Hips` 에 들어 있는 것이다(P0 의 루트 본 확인 항목).
+
+##### P5-3. `BP_JUN_CharacterBase`
+
+**(a) 컴포넌트** — Components 패널 `+ Add`
+
+| 컴포넌트 | 이름 | 붙이는 곳 | 설정 |
+|----------|------|-----------|------|
+| Spring Arm | `CameraBoom` | `CapsuleComponent` | Target Arm Length `400` · **Use Pawn Control Rotation ✅** · Location Z `60` 정도(어깨 높이) |
+| Camera | `FollowCamera` | `CameraBoom` | Use Pawn Control Rotation ✗ |
+
+**(b) Class Defaults** (툴바 `Class Defaults`)
+
+- `Use Controller Rotation Yaw` ✗ (Pitch · Roll 도 ✗) — 카메라를 돌려도 캐릭터 몸은 안 돈다.
+
+**(c) `CharacterMovement` 컴포넌트 선택 → Details**
+
+- **Orient Rotation to Movement ✅**, Rotation Rate Z(Yaw) `500` — 이동 방향으로 몸이 돈다.
+- `Jump Z Velocity` `500`, `Air Control` `0.35` 로 시작(나중에 조정).
+- `Max Walk Speed` 는 건드리지 않는다 — 아래 그래프가 `WalkSpeed` 로 덮어쓴다.
+
+**(d) 변수** — My Blueprint `+ Variable`, 셋 다 **Instance Editable ✅**, 기본값은 비워 둔다
+
+| 이름 | 타입 | 범주 |
+|------|------|------|
+| `WalkSpeed` | Float | `Movement` |
+| `RunSpeed` | Float | `Movement` |
+| `AttackMontage` | Anim Montage (Object Reference) | `Combat` |
+
+**(e) Event Graph** — 입력 이벤트는 그래프 우클릭 → `IA_Move` 검색 → **Enhanced Action Events** 아래 항목
+
+```
+Event BeginPlay
+  → Set Max Walk Speed (Target = CharacterMovement) ← WalkSpeed
+
+EnhancedInputAction IA_Move   [Triggered]
+  Action Value → (핀 우클릭 Split Struct Pin → X, Y)
+  Get Control Rotation → Break Rotator → Make Rotator (Yaw 만 연결, Pitch · Roll = 0) = YawRot
+  → Add Movement Input (World Direction = Get Forward Vector(YawRot), Scale Value = Y)
+  → Add Movement Input (World Direction = Get Right Vector(YawRot),   Scale Value = X)
+
+EnhancedInputAction IA_Look   [Triggered]
+  → Add Controller Yaw Input   (Val = Action Value X)
+  → Add Controller Pitch Input (Val = Action Value Y)
+
+EnhancedInputAction IA_Jump
+  [Started]   → Jump
+  [Completed] → Stop Jumping
+
+EnhancedInputAction IA_Sprint
+  [Started]   → Set Max Walk Speed ← RunSpeed
+  [Completed] → Set Max Walk Speed ← WalkSpeed
+
+EnhancedInputAction IA_Attack_Combo   [Started]
+  → Is Valid (AttackMontage)                     — 비어 있으면 아무것도 안 함
+  → Mesh → Get Anim Instance → Montage Is Playing (Montage = AttackMontage)
+  → Branch — False 일 때만
+  → Play Montage (In Skeletal Mesh Component = Mesh, Montage to Play = AttackMontage)
+```
+
+- `IA_Attack_Empower` 는 1단계에서 이벤트를 만들지 않는다(강화 공격 몽타주가 생기면 같은 모양으로).
+- 이 BP 에는 **Vivian 에셋을 하나도 넣지 않는다** — Mesh 의 Skeletal Mesh Asset · Anim Class 도 비워 둔다. 채우는 것은 `BP_Vivian`.
+- 컴파일 → 저장.
+
+##### P5-4. `BP_JUN_PlayerController`
+
+```
+Event BeginPlay
+  → Get Enhanced Input Local Player Subsystem   (Player Controller = Self)
+  → Add Mapping Context (Mapping Context = IMC_JUN_Default, Priority = 0)
+```
+
+- 노드 검색어 `Enhanced Input Local Player Subsystem`. 컴파일 → 저장.
+
+##### P5-5. `BP_Vivian` 다시 만들기
+
+1. 지금의 `000010_Vivian/Blueprint/BP_Vivian` 을 **에디터에서 삭제**(부모가 `None` 인 빈 BP — 참조하는 에셋 없음).
+2. `000010_Vivian/Blueprint/` 에서 우클릭 → **Blueprint Class** → 아래 **All Classes** 에서 `BP_JUN_CharacterBase` 검색 → 선택 → 이름 `BP_Vivian`.
+3. Components 의 **Mesh (CharacterMesh0)** 선택 → Details
+
+| 항목 | 값 | 이유 |
+|------|----|------|
+| Skeletal Mesh Asset | `SK_Vivian_v001` | |
+| Animation Mode | Use Animation Blueprint | |
+| Anim Class | `ABP_Vivian` | |
+| Location Z | `−82` (= −Capsule Half Height) | 발바닥이 캡슐 바닥에 닿게 |
+| Rotation Z (Yaw) | `−90` | 메시 정면을 캡슐의 +X(화살표)에 맞춤. 뷰포트에서 **파란 화살표와 얼굴 방향이 같은지** 보고, 반대면 `+90` |
+
+4. **CapsuleComponent** — Capsule Half Height `82`, Capsule Radius `30` (키 163cm 기준. 팔 · 치마가 벽을 뚫으면 반지름을 키운다).
+5. **Class Defaults** — `WalkSpeed` · `RunSpeed` = P5-6 에서 구한 숫자, `AttackMontage` = `AM_Vivian_Atk_Combo`.
+6. 컴파일 → 저장.
+
+##### P5-6. 속도 맞추기 — `WalkSpeed` · `RunSpeed` · 블렌드스페이스 축
+
+세 숫자가 **같은 값**이어야 발이 안 미끄러진다: 애니메이션의 실제 속도 = 블렌드스페이스 샘플 좌표 = `MaxWalkSpeed`.
+
+1. **속도 구하기** — 속도 = 한 사이클 동안 루트가 전진한 거리(cm) ÷ 길이(초). 길이는 Walk `1.5`초 · Run `1.7667`초.
+   전진 거리는 마야에서 루트(`Armature`)의 마지막 프레임 이동값을 읽는 것이 가장 빠르다.
+   언리얼에서 보려면 시퀀스를 열어 `Force Root Lock` 을 잠깐 끄고 마지막 프레임에서 캐릭터가 얼마나 나갔는지 본 뒤 **다시 켠다**.
+2. **`BS_Vivian_Loco_WalkRun` 수정** — Asset Details → Axis Settings → Horizontal Axis: Maximum Axis Value = 뛰기 속도.
+   그래프에서 샘플을 옮긴다 — Idle `0`, Walk = 걷기 속도, Run = 뛰기 속도.
+3. `BP_Vivian` 의 `WalkSpeed` · `RunSpeed` 에 같은 숫자.
+4. 구한 숫자를 이 문서 P2 표의 Walk · Run 메모 칸에 적는다.
+
+##### P5-7. `BP_JUN_GameMode` 와 레벨
+
+1. `BP_JUN_GameMode` → Class Defaults → **Default Pawn Class = `BP_Vivian`**, **Player Controller Class = `BP_JUN_PlayerController`**. 컴파일 → 저장.
+2. `LVL_JUN_AnimTest` 를 열고 Window → **World Settings** → **GameMode Override = `BP_JUN_GameMode`**.
+3. 레벨에 **Player Start** 가 있는지 확인(없으면 Place Actors 에서 추가, 바닥 위로). 저장.
+4. Play — 이 레벨에서 바로 `BP_Vivian` 으로 시작한다. `DefaultEngine.ini` 의 기본 맵 · 게임모드는 아직 Third Person 템플릿 그대로 둔다.
+
+> **의존 방향 메모** — 이 방법은 `000000_Common` 의 `BP_JUN_GameMode` 가 `BP_Vivian` 을 참조한다(Common → 아바타). 1단계는 그대로 가되,
+> 아바타가 둘이 되면 Default Pawn Class 를 비우고 **레벨에 아바타 BP 를 배치 + Auto Possess Player = Player 0** 으로 바꾸면 Common 이 아바타를 모른다.
+> P6 "의존 방향" 검증은 템플릿과 `BP_JUN_CharacterBase` 만 본다.
+
+##### P5-8. 바로 해 볼 확인 (자세한 검증은 P6)
+
+| 확인 | 안 되면 |
+|------|---------|
+| WASD 로 걷고 몸이 진행 방향으로 돈다 | 안 움직임 → `IMC` 매핑 · `BP_JUN_PlayerController` 의 Add Mapping Context · World Settings 의 GameMode. 앞뒤 대신 좌우로 감 → `W` · `S` 의 Swizzle |
+| 계속 Idle 포즈로 미끄러진다 | 템플릿의 Property Access 경로 3개(`MovementComponent.Velocity` · `CurrentAcceleration` · `IsFalling`) |
+| T 포즈 / 메시 안 보임 | `BP_Vivian` Mesh 의 Anim Class · `ABP_Vivian` 의 `AnimSet` 5칸 |
+| Shift 로 뛰고, 걷기 ↔ 뛰기 애니메이션이 바뀐다 | 블렌드스페이스 축(P5-6) · `RunSpeed` 값 |
+| Space 로 점프 — JumpStart → FallLoop → Land | P3-4 3차 확인의 3번(JumpStart 길이) |
+| 좌클릭으로 공격, 끝나면 로코모션 복귀 | `AttackMontage` 값 · 몽타주 슬롯 이름 |
+
+**P5 완료 조건** — 위 6개가 동작하고, `BP_JUN_CharacterBase` 의 Reference Viewer 에 `000010_Vivian` 에셋이 없다.
 
 ### P6. 검증 (반나절)
 
