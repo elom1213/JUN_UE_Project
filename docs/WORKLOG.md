@@ -27,6 +27,19 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-14
 
+> [!summary] **템플릿 애님 블푸 P3-4 2차본 평가 + 전이 조건 변수화 질문** `#abp` `#template` `#state-machine` `#review` `#mcp`
+- 요청: `/Game/JUN` 에셋, 특히 `ABP_Template_Humanoid` 를 관찰 — 계획 P3-4 와 최근 피드백대로 작업했으니 계획서와 비교해 평가하고 고칠 점 · 다음 작업을 안내.
+  이어서 ① "고칠 것 2번을 했다. `JumpStart → FallLoop` 조건이 `AS_Vivian_Jump_Start` 라는 특정 에셋의 남은 시간이라 다른 아바타가 못 쓰지 않나 — 전이 조건도 변수화가 되나" ② "그 전이 안의 노드를 지우고 다시 만들었다, 옳은 노드인지" ③ "작업 상황 · 피드백 · 질문을 기록해".
+- 판단: 이번에는 에디터가 열려 있어 `unreal-mcp` 로 그래프 노드 · 핀 · 전이 속성을 직접 읽었다(Alias 목록과 전이 방향은 MCP 로 안 읽혀 규칙 내용 · 컴파일 메시지로 맞춤).
+  맞음 — AnimGraph 순서, 상태 5개 재생 노드 · 루프, `Grounded → JumpStart` = `bIsFalling AND Velocity.Z > 0`, 비어 있던 전이 4개 채움, 컴파일 경고 0, `ABP_Vivian` 은 그래프 무편집.
+  고칠 것 — (1) P3-3 Property Access 3개 여전히 없음 → 실행하면 항상 Idle. (2) 상태 5개가 Vivian 에셋을 직접 참조, `AnimSet` 변수 미사용 → 결정 ② · "구체 에셋 0개" 위반. (3) `Grounded → FallLoop` 가 `Velocity.Y <= 0` — 수평축이라 제자리 점프에서 JumpStart 와 동시에 참, 우선순위도 같음 → `Velocity.Z`.
+  질문 ① — 변수화 불필요. `Time Remaining (ratio)` 는 에셋이 아니라 상태 안의 **재생 노드**를 가리키고, 제목의 에셋 이름은 라벨로 남은 것. 라벨이 거슬리면 getter 를 다시 만들거나 전이의 Automatic Rule 을 쓴다.
+  질문 ② — 사용자가 만든 것은 `Get Relevant Anim Time Remaining Fraction (JumpStart)` `<= 0.1`. **상태**를 가리키는 getter 라 옳고, 템플릿에는 이전 것보다 더 맞다.
+- 한 일: (사용자) 재생 노드 5개를 `AnimSet` 변수 Get 연결로 바꿈 — 노드의 에셋이 전부 `None` 인 것을 MCP 로 확인. `JumpStart → FallLoop` getter 교체.
+  (문서) [A000010-plan](plan/A000010_template_anim_blueprint_plan.md) P3-4 에 2026-12-14 평가 · 질문과 답 · 남은 순서 기록, P3-0 의 변수 바인딩 두 항목 ✅.
+  확인 중 템플릿을 MCP 로 한 번 컴파일함(저장 안 함, 경고 0).
+- 대기: Property Access 3개, `Velocity.Y → Z`, `Land → Idle` getter 교체(아직 `Time Remaining (ratio)` · 라벨 `AS_Vivian_Jump_Land`), 저장 후 Reference Viewer 로 `000010_Vivian` 참조 0개 확인 → P4. `AM_Vivian_Atk_Combo` 는 아직 없음(P5). 에셋(`.uasset`)은 커밋하지 않음.
+
 > [!summary] **Vivian IK Rig · Retargeter 이름 정리 + Full Body IK 솔버** `#ik-rig` `#retarget` `#fbik` `#naming` `#mcp`
 - 요청: `/Game/JUN/000010_Vivian/Rig` 에 리타게터와 `SK_Vivian_v001` 용 IK Rig 를 만들었으니 이름 · 경로를 규칙에 맞게 고치고, IK Rig 에 Full Body IK 세팅. IK Goal 은 만들지 않는다.
 - 판단: 접두사는 [이름 규칙](conventions/A000010_unreal_naming_convention.md) 의 `IKR_` / `RTG_`. IK Rig 는 다른 에셋이 이름으로 참조하므로 `_v###` 를 붙이지 않는다(3장).
