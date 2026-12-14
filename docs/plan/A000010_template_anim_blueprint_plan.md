@@ -210,7 +210,7 @@ Blueprint Thread Safe Update Animation   (워커 스레드 — 005225 교훈 1·
 > - 첫 시도에서 `MovementComponent` 를 직접 Get 해 함수를 부르자 컴파일 오류 *"Accessing an object reference is not thread-safe"* 가 났다 — 계획대로 Property Access 가 필수임을 확인.
 > - Event Graph 의 기본 `Event Blueprint Update Animation` 노드는 비어 있는 채로 남아 있다(쓰지 않음).
 
-#### P3-4. AnimGraph · 상태기계 ✅ (평가 3회 — 아래 2026-12-13 · 2026-12-14)
+#### P3-4. AnimGraph · 상태기계 ✅ (피드백 3회 — B000010 ~ B000030-review)
 
 ```
 AnimGraph
@@ -243,89 +243,10 @@ LocomotionSM
 
 **완료 조건** — 컴파일 경고 0, 템플릿 Size Map / Reference Viewer 에 `Vivian` · `Mannequin` 등 **구체 에셋 0개**.
 
-> **2026-12-13 평가 (사용자가 2026-12-12 에디터에서 작업한 1차본)**
-> 근거 — 에디터를 열지 않고 `.uasset` 을 직접 분석(익스포트 표 · Find-in-Blueprints 색인 · 저장된 컴파일 경고) + 커밋된 P3-3 본과 비교 + 2026-12-12 에디터 로그.
-> 핀 기본값 일부와 전이 Priority Order 는 파일만으로 확정하지 못했다 — 에디터에서 확인.
->
-> **맞게 한 것**
-> - AnimGraph `LocomotionSM → Slot 'DefaultSlot' → Inertialization → Output Pose` — 위 그림과 같은 순서.
-> - 상태 5개(`Idle` · `Move` · `JumpStart` · `FallLoop` · `Land`), `Entry → Idle`.
-> - Alias `Grounded` = Idle + Move 를 **Aliased States 목록에 등록**(상태와 선으로 잇지 않음), Global Alias 꺼짐.
-> - `Idle → Move` = `bShouldMove`, `Move → Idle` = `NOT bShouldMove`, `Grounded → FallLoop` = `bIsFalling`. 전이 블렌드 기본 크로스페이드 0.2초.
->
-> **틀린 것**
-> 1. `Grounded → JumpStart` 규칙이 `bIsFalling AND GroundSpeed > 0.0` — 계획은 `bIsFalling AND Velocity.Z > 0`.
->    `GroundSpeed` 는 **수평 속도**(`VectorLengthXY`)라 점프와 낙하를 가르지 못한다. 가르는 기준은 **세로 속도의 부호**다.
->    결과: 제자리 점프는 JumpStart 로 가지 않고, 걷다가 턱에서 떨어지면 JumpStart 로 갈 수 있다(P6 "턱에서 떨어짐" 검증과 반대).
->    → `Velocity` → `Break Vector` → `Z > 0`.
-> 2. **(계획서의 빈틈)** `Grounded → JumpStart` 와 `Grounded → FallLoop` 가 둘 다 `bIsFalling` 을 써서 점프 순간 **동시에 참**이 된다.
->    Priority Order 가 둘 다 기본값으로 보여 어느 쪽이 이길지 정해져 있지 않다. 위 그림에 우선순위가 빠져 있었다.
->    → FallLoop 쪽을 `bIsFalling AND Velocity.Z <= 0` 으로 바꿔 조건이 겹치지 않게 한다(추천). 또는 JumpStart 전이의 Priority Order 를 더 작게(작은 값이 먼저 평가).
->
-> **비어 있는 것**
-> 3. 규칙이 빈 전이 4개 — `JumpStart → FallLoop` · `FallLoop → Land` · `Land → Idle` · `Land → Move` (*"… will never be taken"* 경고).
->    가장 급한 것은 `FallLoop → Land` — 지금은 한 번 떨어지면 FallLoop 에서 나오지 못한다. `NOT bIsFalling` 만으로 바로 만들 수 있다.
->    (마지막 저장본의 경고 목록에는 이 전이가 빠져 있지만 규칙 노드가 없다 — 에디터에서 확인.)
->    나머지 셋은 "남은 시간" 조건이라 4번이 먼저다. 위 그림의 Land 줄은 이렇게 읽는다 — `Land → Move` = `bShouldMove`, `Land → Idle` = 남은 시간 비율 < 0.1 (또는 *Automatic Rule Based on Sequence Player in State*).
-> 4. 상태 5개가 전부 비어 있다(`Output Animation Pose` 만). 상태마다 Sequence Player / Blend Space Player 를 넣고 `AnimSet` 변수를 연결한다.
->    이것이 P3-0 의 미확인 항목(템플릿에서 변수를 플레이어에 바인딩 가능한가)의 실제 확인이다 — 결과를 P3-0 표에 적는다.
-> 5. **(P3-3)** Property Access 3개가 아직 없다 — `Set Velocity` 입력이 고정값 `0,0,0`, `Set bIsFalling` 이 `false`. 이대로면 P3-4 를 다 만들어도 실행 중에는 **항상 Idle** 이다.
->
-> **권장 순서** — ⑤ Property Access → ①·② JumpStart / FallLoop 규칙 → `FallLoop → Land` → ④ 상태 재생 노드 → 남은 시간 규칙 3개 → 컴파일 경고 0 확인.
-> 동작에 영향 없는 것 — JumpStart 상태의 알림 칸 수정 흔적, 지운 전이 번호(3 · 6), 엔트리 노드에 남은 옛 이름 `New State Machine`.
-
-> **2026-12-14 평가 (2차본 — 사용자가 에디터에서 P3-4 와 2026-12-13 피드백을 반영)**
-> 근거 — 열려 있는 에디터에 `unreal-mcp` 로 연결해 그래프 노드 · 핀 연결 · 전이 속성을 직접 읽음, 에디터 로그의 컴파일 결과.
-> Alias 의 Aliased States 목록과 전이의 출발 · 도착 상태는 MCP 로 읽히지 않는다 — 전이 방향은 규칙 내용과 컴파일 메시지로 맞췄다.
->
-> **맞게 된 것**
-> - AnimGraph 순서, 상태 5개의 재생 노드와 루프 설정(`Idle` · `FallLoop` · `Move` 루프, `JumpStart` · `Land` 루프 ✗), `Move` 의 X = `GroundSpeed`.
-> - `Grounded → JumpStart` = `bIsFalling AND Velocity.Z > 0` (2026-12-13 의 1번 반영).
-> - 비어 있던 전이 4개 — `JumpStart → FallLoop` = 남은 시간 비율 ≤ 0.1, `FallLoop → Land` = `NOT bIsFalling`,
->   `Land → Move` = `bShouldMove`, `Land → Idle` = `NOT bIsFalling AND` 남은 시간 비율 ≤ 0.1.
-> - 전이 8개 모두 Standard Blend · 크로스페이드 0.2초 · Priority Order 1. 14:35 저장본 컴파일 경고 0.
-> - `ABP_Vivian` — 부모 = 템플릿, 그래프는 `EventGraph` 뿐.
->
-> **고칠 것 (급한 순)**
-> 1. ☐ **(P3-3) Property Access 3개가 여전히 없다** — `Set Velocity` 입력 `0,0,0`, `Set bIsFalling` 이 `false`, 가속도 입력 `0,0,0`.
->    실행하면 `bShouldMove` · `bIsFalling` 이 항상 거짓이라 **항상 Idle**. P3-3 의 수작업 1~4번 그대로.
-> 2. ✅ **상태 5개가 Vivian 에셋을 직접 참조** — 재생 노드에 `AS_Vivian_*` · `BS_Vivian_Loco_WalkRun` 이 박혀 있고 `AnimSet` 변수 5개는 쓰이지 않았다(결정 ② · 완료 조건 "구체 에셋 0개" 위반).
->    → 같은 날 사용자가 수정: 재생 노드 5개의 Sequence / Blend Space 를 핀으로 노출해 `AnimSet` 변수 Get 을 연결, 노드에 남은 에셋은 전부 `None` (MCP 로 확인).
->    이것으로 P3-0 의 "변수를 플레이어에 바인딩 가능" 두 항목이 5.8 에서 확인됐다.
-> 3. ☐ **`Grounded → FallLoop` 가 `Velocity.Y` 를 본다** — `bIsFalling AND Velocity.Y <= 0`. Y 는 수평축이다. 제자리 점프(Y = 0)면 JumpStart 와 동시에 참이 되고
->    두 전이의 Priority Order 가 같아 어느 쪽이 이길지 정해지지 않는다. → `Velocity.Z <= 0`. 고치면 조건이 겹치지 않아 우선순위는 그대로 둬도 된다.
->
-> **개선 제안 (급하지 않음)**
-> - `Grounded → JumpStart` 크로스페이드 0.2초 → 0.05~0.1초 (JumpStart 클립이 0.2~0.4초라 블렌드가 클립 대부분을 먹는다).
-> - `Land → Idle` 의 `NOT bIsFalling` 은 없어도 된다 (Land 중 다시 떨어지면 Idle 로 간 뒤 `Grounded` 가 받는다).
-> - `000020_Vivian_Tmp/ABP_Vivian_Tmp` 도 템플릿의 자식으로 남아 있다 — `000020` 은 다음 아바타 자리이므로 검증 후 삭제하거나 `Developers/` 로.
->
-> **질문 — 전이 조건도 변수화해야 하나?** (`JumpStart → FallLoop` 가 `Time Remaining (ratio) (AS_Vivian_Jump_Start)` 라서 다른 아바타가 못 쓰는 것 아닌가)
-> - 변수화할 필요 없다. 그 getter 는 **에셋이 아니라 상태 안의 재생 노드**를 가리킨다. 제목의 에셋 이름은 노드를 만들 때 재생 노드에 들어 있던 에셋이 라벨로 남은 것.
-> - 사용자가 getter 를 지우고 `Get Relevant Anim Time Remaining Fraction (JumpStart)` 로 다시 만들었다 — **상태**를 가리키는 getter 라 에셋도 재생 노드도 이름으로 묶이지 않고,
->   라벨에서 Vivian 이름이 사라졌다. `<= 0.1 → Can Enter Transition` 연결 확인. 템플릿에는 이쪽이 더 맞다.
-> - ☐ `Land → Idle` 의 getter 는 아직 옛 노드(`Time Remaining (ratio)`, 라벨 `AS_Vivian_Jump_Land`) — 같은 방식으로 바꾸면 통일된다.
->   대안은 전이의 `Automatic Rule Based on Sequence Player in State` (규칙 그래프 없이 재생이 끝나갈 때 전이).
->
-> **남은 순서** — Property Access 3개 → `Velocity.Y → Z` → `Land → Idle` getter 교체 → 컴파일 경고 0 → 저장 후 Reference Viewer 에서 `000010_Vivian` 참조 0개 확인(P3 완료) → P4.
-> P2 에셋은 임포트됨(시퀀스 6개 + `BS_Vivian_Loco_WalkRun` + `AS_Vivian_Atk_Combo_01~03`). `AM_Vivian_Atk_Combo` 는 아직 없다(P5).
-
-> **2026-12-14 3차 확인 (P3 마무리 + P4)** — 근거: `unreal-mcp` 로 그래프 재확인, 저장된 `.uasset` 의 참조 경로, 에디터 로그.
->
-> **계획대로 된 것**
-> - ✅ Property Access 3개가 `Set Velocity` · `VectorLengthSquared` · `Set bIsFalling` 에 연결됨 (경로 문자열은 MCP 로 읽히지 않는다 — PIE 에서 값이 움직이는지로 최종 확인).
-> - ✅ `Grounded → FallLoop` = `bIsFalling AND Velocity.Z <= 0`. `Grounded → JumpStart` 크로스페이드 0.05초.
-> - ✅ `Land → Idle` getter 를 `Get Relevant Anim Time Remaining Fraction (Land)` 로 교체.
-> - ✅ 템플릿 저장본의 `/Game/` 참조는 자기 자신뿐 — `Vivian` 문자열 0개. 15:34 이후 컴파일 경고 없음. **P3-4 완료 조건 충족.**
-> - ✅ **P4** — `ABP_Vivian` 저장본이 `AS_Vivian_Loco_Idle` · `BS_Vivian_Loco_WalkRun` · `AS_Vivian_Jump_Start` · `_FallLoop` · `_Land` · `SKEL_Vivian_v001` 을 참조, 그래프는 `EventGraph` 뿐.
->   (MCP 의 CDO 읽기는 5칸을 `None` 으로 돌려준다 — 툴 쪽 한계로 보고 파일 참조를 근거로 삼았다. 에디터 Class Defaults 에서 눈으로 한 번 확인.)
->
-> **다듬을 것**
-> 1. `Land → Idle` 규칙 그래프에 **끊어진 노드**가 남았다 — `<= 0.1` 이 Result 에 직접 연결되고, `NOT bIsFalling` → `AND` 는 출력이 어디에도 안 이어진다. 동작은 맞다(그 조건은 불필요). `Get bIsFalling` · `NOT` · `AND` 세 노드를 지운다.
-> 2. **`BS_Vivian_Loco_WalkRun` 의 축이 실제 속도가 아니다** — 축 `Speed` 0~100, 샘플 Idle 0 / Walk 50 / Run 100. `GroundSpeed` 는 cm/s(수백)라 조금만 움직여도 Run 으로 붙는다. P2 표대로 축 최대 = 뛰기 속도, 샘플 좌표 = 실제 속도로 고친다 → P5-6.
-> 3. **`AS_Vivian_Jump_Start` 가 0.87초**(26프레임)로 P2 사양(0.2~0.4초)보다 길다. 기본 점프의 체공이 0.9초 안팎이라 FallLoop 이 거의 안 보이고 JumpStart 가 착지까지 간다.
->    → 클립을 줄이거나, `JumpStart → FallLoop` 규칙을 `남은 시간 비율 <= 0.1 OR Velocity.Z <= 0` (정점을 지나면 바로 FallLoop)으로. `AS_Vivian_Jump_Land` 도 0.87초 — 서 있을 때만 끝까지 재생되고 움직이면 `Land → Move` 가 끊으므로 조작은 안 묶인다.
-> 4. 참고 — `AS_Vivian_Loco_Walk_Fwd` / `Run_Fwd` 는 `EnableRootMotion` ✅ + `Force Root Lock` ✅, 공격 3개는 `EnableRootMotion` ✅ + Lock ✗ — P2 규칙대로. 길이: Walk 1.5초 · Run 1.77초 · Atk 1.0 / 1.0 / 1.67초.
+> **피드백 기록** (진단 → 피드백 → 반영 결과는 각 문서에)
+> - [B000010-review](../review/B000010_abp_template_p3-4_r1.md) — 2026-12-13, 1차본: JumpStart 규칙 · 빈 전이 4개 · 빈 상태 · Property Access 없음
+> - [B000020-review](../review/B000020_abp_template_p3-4_r2.md) — 2026-12-14, 2차본: Vivian 에셋 직접 참조 · `Velocity.Y` · 전이 조건 변수화 질문
+> - [B000030-review](../review/B000030_abp_template_p3-4_p4_r3.md) — 2026-12-14, P3 마무리 + P4: **P3-4 완료 조건 충족**, 다듬을 것 3개(끊어진 노드 · 블렌드스페이스 축 · JumpStart 길이)
 
 ### P4. 자식 애님 블푸 `ABP_Vivian` (반나절, P2 후) ✅
 
@@ -352,6 +273,9 @@ LocomotionSM
 위 표의 각 줄을 **어디를 눌러 무엇을 넣는지**까지 풀어 쓴 것이다. 순서대로 하면 된다.
 메뉴 · 노드 이름은 UE 5.x 기준으로 적었고 **5.8 에디터에서 하나씩 눌러 확인한 것은 아니다** — 이름이 다르면 그 줄에 적어 둔다.
 
+> **피드백 기록**
+> - [B000040-review](../review/B000040_character_p5-1_p5-2_r1.md) — 2026-12-15, P5-1 · P5-2: IA 타입 · IMC 9줄 중 8줄 · 몽타주 계획대로, `IA_Look` 마우스에 Negate Y 없음(상하 반전)
+
 **지금 상태 (2026-12-14 MCP 로 확인)**
 
 | 에셋 | 상태 | 할 일 |
@@ -365,7 +289,7 @@ LocomotionSM
 | `BS_Vivian_Loco_WalkRun` | 축 0~100, 샘플 0 / 50 / 100 | 실제 속도로 (P5-6) |
 | `SK_Vivian_v001` | 키 약 163cm (바운드 Z 0.7~162.8), 루트 본 `Armature` → `Hips` | 캡슐 · 메시 오프셋 계산에 사용 (P5-5) |
 
-##### P5-1. 입력 — `IA_*` 값 타입과 `IMC_JUN_Default`
+##### P5-1. 입력 — `IA_*` 값 타입과 `IMC_JUN_Default` ◐ (`IA_Look` Negate Y 남음 — B000040-review)
 
 1. `000000_Common/Input/Action/IA_Move` 를 열고 **Value Type = Axis2D (Vector2D)**. `IA_Look` 도 같게. 저장.
 2. `IMC_JUN_Default` 를 열고 **Mappings** 의 `+` 로 액션을 추가, 액션마다 `+` 로 키를 추가한다.
@@ -384,7 +308,7 @@ LocomotionSM
 
 > 키는 값을 X 축에 넣는다. `W` · `S` 는 Swizzle 로 X 를 Y 로 옮겨야 "앞뒤" 가 된다. Third Person 템플릿의 `IMC_Default` 가 같은 구성이니 막히면 열어서 비교한다(참조는 하지 않는다).
 
-##### P5-2. 공격 몽타주 `AM_Vivian_Atk_Combo`
+##### P5-2. 공격 몽타주 `AM_Vivian_Atk_Combo` ✅
 
 1. `000010_Vivian/Animation/Combat/AS_Vivian_Atk_Combo_01` 우클릭 → **Create → Create AnimMontage**.
 2. 이름을 `AM_Vivian_Atk_Combo` 로, 위치는 같은 `Combat/` 폴더.
@@ -516,7 +440,7 @@ Event BeginPlay
 | 계속 Idle 포즈로 미끄러진다 | 템플릿의 Property Access 경로 3개(`MovementComponent.Velocity` · `CurrentAcceleration` · `IsFalling`) |
 | T 포즈 / 메시 안 보임 | `BP_Vivian` Mesh 의 Anim Class · `ABP_Vivian` 의 `AnimSet` 5칸 |
 | Shift 로 뛰고, 걷기 ↔ 뛰기 애니메이션이 바뀐다 | 블렌드스페이스 축(P5-6) · `RunSpeed` 값 |
-| Space 로 점프 — JumpStart → FallLoop → Land | P3-4 3차 확인의 3번(JumpStart 길이) |
+| Space 로 점프 — JumpStart → FallLoop → Land | [B000030-review](../review/B000030_abp_template_p3-4_p4_r3.md) 다듬을 것 3번(JumpStart 길이) |
 | 좌클릭으로 공격, 끝나면 로코모션 복귀 | `AttackMontage` 값 · 몽타주 슬롯 이름 |
 
 **P5 완료 조건** — 위 6개가 동작하고, `BP_JUN_CharacterBase` 의 Reference Viewer 에 `000010_Vivian` 에셋이 없다.

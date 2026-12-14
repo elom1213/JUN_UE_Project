@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -25,7 +25,25 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ---
 
+## 2026-12-15
+
+> [!summary] **P5-1 · P5-2 피드백 (입력 액션 · IMC · 공격 몽타주)** `#input` `#montage` `#review` `#mcp`
+- 요청: "P5-2 까지 작업을 했어. 언리얼 에셋을 확인하고 리뷰 문서를 작성해."
+- 판단: `unreal-mcp` 로 `IA_*` 타입, `IMC_JUN_Default` 매핑 · Modifier 값, `AM_Vivian_Atk_Combo` 슬롯 · 세그먼트 · 블렌드, 의존 · 참조를 읽었다. 전부 저장된 상태.
+  계획대로 된 것 — `IA_Move` · `IA_Look` Axis2D, WASD 의 Swizzle · Negate(축 하나만), 점프 · 달리기 · 공격 키, 몽타주(`DefaultSlot`, `_01` 1개, Blend 0.1 / 0.2).
+  고칠 것 — `IA_Look` 의 `Mouse2D` 에 Negate Y 가 없다. `bEnableLegacyInputScales=True` 라 Pitch 배율 −2.5 가 곱해지므로 상하가 반전된다.
+- 한 일: [B000040-review](review/B000040_character_p5-1_p5-2_r1.md) 작성. 계획서 P5-1 ◐ · P5-2 ✅ 와 피드백 링크 추가. [B000030-review](review/B000030_abp_template_p3-4_p4_r3.md) 반영 결과 표를 채움(셋 다 P5 중 처리 예정이라 그대로). README 트리 추가.
+- 대기: `IA_Look` Negate Y, P5-3 이후. 에셋(`.uasset`)은 커밋하지 않음.
+
 ## 2026-12-14
+
+> [!summary] **계획서 피드백을 `review/B*` 로 분리** `#docs` `#review` `#convention`
+- 요청: 계획서 일부를 작업하고 피드백을 받는 일이 반복되니, "진단 → 피드백" 문서를 따로 두고 계속 쌓을 경로를 만들자 (`plan_review` 처럼 `{대상}_review` 폴더 제안). 이어서 "추천한 방식대로 진행하고, 다른 PC 에서도 이 방식대로 쓰도록 기억해".
+- 판단: 대상별 폴더 대신 기존 `review/` 에 분류 글자 `B`(계획서 실행 피드백)를 더함 — 검토 기록이 한 곳에 모이고, 대상은 frontmatter `target` · `phase` · `round` 로 가리킨다. 피드백 1회 = 파일 1개.
+  "기억" 은 git 으로 따라가야 다른 PC 에 닿으므로 저장소 루트 `CLAUDE.md`(신설)와 `docs/README.md` 에 규칙으로 적음 — 이 저장소의 Claude 메모리 폴더는 저장소와 연결돼 있지 않다.
+- 한 일: [A000010-plan](plan/A000010_template_anim_blueprint_plan.md) P3-4 의 평가 3회를 [B000010](review/B000010_abp_template_p3-4_r1.md) · [B000020](review/B000020_abp_template_p3-4_r2.md) · [B000030-review](review/B000030_abp_template_p3-4_p4_r3.md) 로 옮기고 계획서에는 링크 목록만 남김. 각 문서에 진단 · 반영 결과 표 추가.
+  [README](README.md) 에 "계획서 피드백 문서" 절 · `B` 분류 · 트리 추가. 루트 `CLAUDE.md` 신설.
+- 대기: 다음 피드백 때 B000030 의 반영 결과 표 채우기.
 
 > [!summary] **템플릿 애님 블푸 P3 마무리 · P4 확인 + P5 상세 절차** `#abp` `#template` `#character` `#input` `#plan` `#mcp`
 - 요청: P4 까지 했고 고칠 부분도 고쳤다 — 계획대로 됐는지 보고 피드백. P5 를 할 건데 뭘 해야 할지 구체적으로 모르겠으니 P5 각 작업의 구체적인 방법을 계획서에 추가.
