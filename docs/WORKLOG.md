@@ -37,6 +37,16 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
   저장 후 다시 열어 경고가 *"Missing start bone."* → *"Missing goals."* 로 바뀐 것, 로그 *"ready to run on SK_Vivian_v001"* 확인. [경로 규칙](conventions/A000020_unreal_folder_structure.md) 트리에 두 에셋 추가.
 - 대기: IK Goal 생성 · 솔버 연결, 리타게터의 Source / Target IK Rig 지정. 에셋(`.uasset`)은 커밋하지 않음.
 
+> [!summary] **`IKR_Vivian` Retarget Chain 17개** `#ik-rig` `#retarget` `#python`
+- 요청: Add New Chain 으로 허리 · 목 · 머리 · 팔 · 다리 · 손가락 체인 생성.
+- 판단: Add New Chain 은 하이어라키에서 선택한 본으로 체인을 만들고 **모달** "Add New Retarget Chain" 창을 띄운다 — 창이 떠 있는 동안 에디터가 MCP 호출을 받지 않아 자동화로 버튼을 누를 수 없었다(첫 체인에서 막힘, 창은 추가 없이 닫힘).
+  사용자 결정 — Python 원격 실행을 켜고 스크립트로 추가. `DefaultEngine.ini` 에 `bRemoteExecution=True`(멀티캐스트 바인드 `127.0.0.1` · TTL 0 이라 이 PC 안에서만 닿는다).
+  체인 이름은 Epic 표준(`Spine` · `LeftArm` …). 실제 부모 관계는 `Chest < Spine` 이라(`UpperBody1` 은 스커트 쪽 가지) 허리는 `Spine → Chest`. 어깨(`Left_shoulder` / `Right_shoulder`)는 요청에 없어 뺐다.
+- 한 일: `IKRigController.add_retarget_chain` 으로 17개, Goal 은 전부 `None` (Goal 0개 유지), 저장.
+  `Spine`(`Spine → Chest`) · `Neck` · `Head` · `LeftArm` / `RightArm`(`*_arm → *_wrist`) · `LeftLeg` / `RightLeg`(`*_leg → *_toe`) ·
+  손가락 좌우 5개씩 — `Thumb`(`Thumb0 → Thumb2`) · `Index` · `Middle` · `Ring` · `Pinky`(`LittleFinger`), 각 `1 → 3`.
+- 대기: Pelvis(Retarget Root) 지정, 어깨 체인 여부. Python 원격 실행은 켜 둔 상태.
+
 ## 2026-12-13
 
 > [!summary] **템플릿 애님 블푸 P3-4 1차본 평가** `#abp` `#template` `#state-machine` `#review`
