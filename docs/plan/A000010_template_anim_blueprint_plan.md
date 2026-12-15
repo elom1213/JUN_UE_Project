@@ -4,7 +4,7 @@ title: 템플릿 애님 블푸 + Vivian 자식 애님 블푸 작업 계획서
 type: plan
 status: 계획
 created: 2026-12-10
-updated: 2026-12-14
+updated: 2026-12-15
 engine: UE 5.8.4
 tags: [unreal, animation-blueprint, template, vivian]
 ---
@@ -248,12 +248,12 @@ LocomotionSM
 > - [B000020-review](../review/B000020_abp_template_p3-4_r2.md) — 2026-12-14, 2차본: Vivian 에셋 직접 참조 · `Velocity.Y` · 전이 조건 변수화 질문
 > - [B000030-review](../review/B000030_abp_template_p3-4_p4_r3.md) — 2026-12-14, P3 마무리 + P4: **P3-4 완료 조건 충족**, 다듬을 것 3개(끊어진 노드 · 블렌드스페이스 축 · JumpStart 길이)
 
-### P4. 자식 애님 블푸 `ABP_Vivian` (반나절, P2 후) ✅
+### P4. 자식 애님 블푸 `ABP_Vivian` (반나절, P2 후) ✅ (2026-12-15 `AnimSet` 5칸 값 확인 — B000060-review)
 
 | ☐ | 작업 |
 |---|------|
 | ✅ | 생성 — 부모 `ABP_Template_Humanoid`, Target Skeleton `SKEL_Vivian_v001`, 위치 `JUN/000010_Vivian/Blueprint/` |
-| ✅ | Class Defaults → `AnimSet` 범주 5칸에 P2 의 에셋 지정 (2026-12-14, 저장본 참조로 확인) |
+| ✅ | Class Defaults → `AnimSet` 범주 5칸에 P2 의 에셋 지정. **Asset Override Editor 가 아니라 변수 칸에 넣는다** — 템플릿 노드는 변수에서 값을 받는다. (2026-12-14 의 ✅ 는 저장본 참조만 본 것이었고, 2026-12-15 에 변수 값을 읽으니 5칸 모두 `None`) |
 | ✅ | 그래프는 **편집하지 않는다** (자식 애님 블푸는 그래프를 상속만 한다 — 고칠 게 생기면 템플릿을 고친다) |
 | ☐ | 애님 블푸 에디터 프리뷰에서 `GroundSpeed` 등을 수동으로 바꿔 각 상태 재생 확인 |
 
@@ -275,12 +275,14 @@ LocomotionSM
 
 > **피드백 기록**
 > - [B000040-review](../review/B000040_character_p5-1_p5-2_r1.md) — 2026-12-15, P5-1 · P5-2: IA 타입 · IMC 9줄 중 8줄 · 몽타주 계획대로, `IA_Look` 마우스에 Negate Y 없음(상하 반전)
+> - [B000050-review](../review/B000050_character_p5-3_p5-4_r1.md) — 2026-12-15, P5-3 · P5-4: 뼈대는 계획대로 · Vivian 참조 0개, 고칠 것 3개(두 BP 미저장 · Rotation Rate 가 Pitch 칸에 · 공격이 `Triggered`)
+> - [B000060-review](../review/B000060_character_p5-5_p5-8_r1.md) — 2026-12-15, 첫 플레이: 입력 없음 + `Accessed None`(컨트롤러 핀에 `Self` 없음) · A 포즈(`ABP_Vivian` 의 `AnimSet` 5칸 `None`) · `AttackMontage` 가 마네킹 몽타주
 
 **지금 상태 (2026-12-14 MCP 로 확인)**
 
 | 에셋 | 상태 | 할 일 |
 |------|------|-------|
-| `BP_JUN_CharacterBase` · `BP_JUN_GameMode` · `BP_JUN_PlayerController` | 부모 클래스만 맞는 **빈 껍데기**(변수 0 · 그래프 빈 것). 파일 안 경로가 아직 `…/Bluprint/…` | 내용을 채우고 **저장**하면 경로가 고쳐진다 |
+| `BP_JUN_CharacterBase` · `BP_JUN_GameMode` · `BP_JUN_PlayerController` | 부모 클래스만 맞는 **빈 껍데기**(변수 0 · 그래프 빈 것). 파일 안 경로가 아직 `…/Bluprint/…` | 내용을 채우고 **저장**한다. 저장만으로는 옛 경로 문자열이 지워지지 않았다(2026-12-15, B000050-review 고칠 것 1) — 동작에는 영향 없음 |
 | `BP_Vivian` | **부모가 `None`** — 옛 경로 `…/Bluprint/BP_JUN_CharacterBase` 를 찾지 못한다 | 비어 있으므로 **지우고 새로 만든다** (P5-5) |
 | `IA_Move` · `IA_Look` | Value Type 이 **`Boolean`** — 방향 · 마우스 값을 못 담는다 | `Axis2D (Vector2D)` 로 (P5-1) |
 | `IA_Jump` · `IA_Sprint` · `IA_Attack_Combo` · `IA_Attack_Empower` | `Boolean` | 그대로 |
@@ -289,7 +291,7 @@ LocomotionSM
 | `BS_Vivian_Loco_WalkRun` | 축 0~100, 샘플 0 / 50 / 100 | 실제 속도로 (P5-6) |
 | `SK_Vivian_v001` | 키 약 163cm (바운드 Z 0.7~162.8), 루트 본 `Armature` → `Hips` | 캡슐 · 메시 오프셋 계산에 사용 (P5-5) |
 
-##### P5-1. 입력 — `IA_*` 값 타입과 `IMC_JUN_Default` ◐ (`IA_Look` Negate Y 남음 — B000040-review)
+##### P5-1. 입력 — `IA_*` 값 타입과 `IMC_JUN_Default` ✅ (`IA_Look` Negate Y 반영 확인 2026-12-15)
 
 1. `000000_Common/Input/Action/IA_Move` 를 열고 **Value Type = Axis2D (Vector2D)**. `IA_Look` 도 같게. 저장.
 2. `IMC_JUN_Default` 를 열고 **Mappings** 의 `+` 로 액션을 추가, 액션마다 `+` 로 키를 추가한다.
@@ -319,7 +321,7 @@ LocomotionSM
 > 루트모션은 이미 준비돼 있다 — 시퀀스 `EnableRootMotion` ✅, 템플릿 `Root Motion Mode = Root Motion from Montages Only`. 몽타주 재생 중에는 캡슐이 애니메이션의 루트 이동을 따라간다.
 > 재생해도 전진하지 않으면 애니메이션의 전진 값이 루트 본 `Armature` 가 아니라 `Hips` 에 들어 있는 것이다(P0 의 루트 본 확인 항목).
 
-##### P5-3. `BP_JUN_CharacterBase`
+##### P5-3. `BP_JUN_CharacterBase` ✅ (B000050-review 고칠 것 반영 확인 2026-12-15. 조작 확인은 P5-8)
 
 **(a) 컴포넌트** — Components 패널 `+ Add`
 
@@ -334,7 +336,7 @@ LocomotionSM
 
 **(c) `CharacterMovement` 컴포넌트 선택 → Details**
 
-- **Orient Rotation to Movement ✅**, Rotation Rate Z(Yaw) `500` — 이동 방향으로 몸이 돈다.
+- **Orient Rotation to Movement ✅**, Rotation Rate Z(Yaw) `500` — 이동 방향으로 몸이 돈다. 칸 순서는 X = Roll · Y = Pitch · **Z = Yaw** 다(Y 칸에 넣지 않는다).
 - `Jump Z Velocity` `500`, `Air Control` `0.35` 로 시작(나중에 조정).
 - `Max Walk Speed` 는 건드리지 않는다 — 아래 그래프가 `WalkSpeed` 로 덮어쓴다.
 
@@ -381,7 +383,7 @@ EnhancedInputAction IA_Attack_Combo   [Started]
 - 이 BP 에는 **Vivian 에셋을 하나도 넣지 않는다** — Mesh 의 Skeletal Mesh Asset · Anim Class 도 비워 둔다. 채우는 것은 `BP_Vivian`.
 - 컴파일 → 저장.
 
-##### P5-4. `BP_JUN_PlayerController`
+##### P5-4. `BP_JUN_PlayerController` ✅ (`Self` 연결 확인 2026-12-15 — B000060-review)
 
 ```
 Event BeginPlay
@@ -390,6 +392,8 @@ Event BeginPlay
 ```
 
 - 노드 검색어 `Enhanced Input Local Player Subsystem`. 컴파일 → 저장.
+- **Player Controller 핀은 비워 두면 안 된다.** 우클릭 → `self` → **Get a reference to self** 를 만들어 연결한다.
+  비어 있으면 서브시스템이 `None` 으로 나와 `Accessed None … AddMappingContext` 오류가 나고 입력이 전혀 들어가지 않는다(2026-12-15, B000060-review).
 
 ##### P5-5. `BP_Vivian` 다시 만들기
 
@@ -436,14 +440,18 @@ Event BeginPlay
 
 | 확인 | 안 되면 |
 |------|---------|
-| WASD 로 걷고 몸이 진행 방향으로 돈다 | 안 움직임 → `IMC` 매핑 · `BP_JUN_PlayerController` 의 Add Mapping Context · World Settings 의 GameMode. 앞뒤 대신 좌우로 감 → `W` · `S` 의 Swizzle |
+| WASD 로 걷고 몸이 진행 방향으로 돈다 | 안 움직임 → **먼저 `BP_Vivian` 의 `WalkSpeed` 가 0 인지**(BeginPlay 가 `MaxWalkSpeed` 를 이 값으로 덮어쓴다), 그다음 `IMC` 매핑 · `BP_JUN_PlayerController` 의 Add Mapping Context · World Settings 의 GameMode. 앞뒤 대신 좌우로 감 → `W` · `S` 의 Swizzle |
 | 계속 Idle 포즈로 미끄러진다 | 템플릿의 Property Access 경로 3개(`MovementComponent.Velocity` · `CurrentAcceleration` · `IsFalling`) |
-| T 포즈 / 메시 안 보임 | `BP_Vivian` Mesh 의 Anim Class · `ABP_Vivian` 의 `AnimSet` 5칸 |
+| T 포즈 · A 포즈 / 메시 안 보임 | `BP_Vivian` Mesh 의 Anim Class · `ABP_Vivian` **Class Defaults** 의 `AnimSet` 5칸(Asset Override 가 아니라 변수 칸) |
 | Shift 로 뛰고, 걷기 ↔ 뛰기 애니메이션이 바뀐다 | 블렌드스페이스 축(P5-6) · `RunSpeed` 값 |
 | Space 로 점프 — JumpStart → FallLoop → Land | [B000030-review](../review/B000030_abp_template_p3-4_p4_r3.md) 다듬을 것 3번(JumpStart 길이) |
 | 좌클릭으로 공격, 끝나면 로코모션 복귀 | `AttackMontage` 값 · 몽타주 슬롯 이름 |
 
 **P5 완료 조건** — 위 6개가 동작하고, `BP_JUN_CharacterBase` 의 Reference Viewer 에 `000010_Vivian` 에셋이 없다.
+
+> **2026-12-15 현재** — P5-5 ~ P5-7 의 값은 MCP 로 확인했고(B000060-review), 사용자가 "기대대로 움직인다" 고 알렸다.
+> 뒤 절반(Vivian 참조 0개)은 충족. **앞 절반은 위 6줄을 하나씩 본 기록이 아직 없다** — 특히 점프 3단계, 공격 후 복귀, 마우스 상하 방향.
+> 6줄을 통과하면 P6 으로 간다. 실행 파일 빌드는 [B000010-plan](B000010_windows_packaging_build_plan.md).
 
 ### P6. 검증 (반나절)
 

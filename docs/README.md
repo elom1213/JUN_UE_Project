@@ -15,13 +15,16 @@ docs/
 ├── plan/                      ← 한 번 실행하고 끝나는 "작업 계획서". 번호 = 실행 순서
 │   ├── A000010_template_anim_blueprint_plan.md   템플릿 애님 블푸 + Vivian 자식 애님 블푸
 │   ├── A000020_foot_ik_control_rig_plan.md       발 · 지면 정렬 Control Rig (Foot IK)
-│   └── A000030_locomotion_warping_compare_plan.md   Distance Matching · Warping ON/OFF 비교 장치
+│   ├── A000030_locomotion_warping_compare_plan.md   Distance Matching · Warping ON/OFF 비교 장치
+│   └── B000010_windows_packaging_build_plan.md   Windows 실행 파일 빌드(패키징) — LVL_JUN_AnimTest
 └── review/                    ← 만든 결과물에 대한 질문 · 검토 기록. 번호 = 검토 순서
     ├── A000010_content_structure_review.md       Content 경로 구조 검토 (6자리 폴더 번호 · 공격 IA)
     ├── B000010_abp_template_p3-4_r1.md           A000010-plan P3-4 피드백 1회차 (1차본)
     ├── B000020_abp_template_p3-4_r2.md           A000010-plan P3-4 피드백 2회차 (2차본 · 변수화 질문)
     ├── B000030_abp_template_p3-4_p4_r3.md        A000010-plan P3-4 · P4 피드백 3회차 (P3 마무리)
-    └── B000040_character_p5-1_p5-2_r1.md         A000010-plan P5-1 · P5-2 피드백 1회차 (입력 · 몽타주)
+    ├── B000040_character_p5-1_p5-2_r1.md         A000010-plan P5-1 · P5-2 피드백 1회차 (입력 · 몽타주)
+    ├── B000050_character_p5-3_p5-4_r1.md         A000010-plan P5-3 · P5-4 피드백 1회차 (캐릭터 베이스 · 플레이어 컨트롤러)
+    └── B000060_character_p5-5_p5-8_r1.md         A000010-plan P5-5 ~ P5-8 피드백 1회차 (첫 플레이: A 포즈 · 입력 없음)
 ```
 
 **왜 둘로 나누나** — 규칙은 모든 계획서가 참조하는 *기준*이고, 계획서는 *일회성 작업 기록*이다.
@@ -33,6 +36,7 @@ docs/
   | 폴더 | `type` | 글자 | 분류 |
   |------|--------|------|------|
   | `plan/` | `plan` | `A` | 애니메이션 · 캐릭터 작업 |
+  | `plan/` | `plan` | `B` | 빌드 · 패키징 · 배포 |
   | `conventions/` | `convention` | `A` | 언리얼 규칙 |
   | `review/` | `review` | `A` | 언리얼 프로젝트 검토 |
   | `review/` | `review` | `B` | 계획서 실행 피드백 — 아래 "계획서 피드백 문서" |

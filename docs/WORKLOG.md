@@ -27,6 +27,33 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-15
 
+> [!summary] **Windows 실행 파일 빌드 계획서** `#packaging` `#build` `#plan` `#mcp`
+- 요청: "피드백대로 에셋을 고쳤고 기대대로 캐릭터가 움직인다 … LVL_JUN_AnimTest 에서 vivian 캐릭터가 움직이는 빌드를 만들고 싶어. 빌드를 하는 법을 안내해주는 plan 문서를 제작해." (Foot IK 계획 전 또는 후)
+- 판단: 먼저 B000060 고칠 것 3개를 MCP 로 확인 — `Self` 연결, `AnimSet` 5칸, `AttackMontage` = `AM_Vivian_Atk_Combo` 전부 반영.
+  빌드는 **Foot IK 전에 한 번** 권장 — 구성이 가장 단순할 때 통과시켜 두면 뒤에 깨졌을 때 원인을 좁힐 수 있다.
+  프로젝트는 블루프린트 전용이고 Game Default Map 이 아직 템플릿 레벨이다. 기본값이 아닌 런타임 플러그인(`GameplayStateTree` · `ModelContextProtocol`) 때문에 임시 컴파일이 필요할 수 있는데, 실제로 일어나는지는 첫 빌드에서야 안다(미확인으로 적음).
+  빌드 계획은 애니메이션 분류가 아니라서 `plan/` 에 `B` 분류(빌드 · 패키징 · 배포)를 새로 열었다.
+- 한 일: [B000010-plan](plan/B000010_windows_packaging_build_plan.md) 작성 — 용어, 지금 상태, K0(사전 · `Esc` 종료) ~ K5(Shipping), 위험, 문제 해결 표, 명령줄 참고. [B000060-review](review/B000060_character_p5-5_p5-8_r1.md) 를 `완료` 로. A000010-plan P4 · P5-4 ✅ 와 P5 현재 상태 메모. README 에 `B` 분류 줄 · 트리 추가.
+- 대기: A000010-plan P5-8 6줄 → B000010-plan K0 ~ K4 → A000020-plan. 에셋(`.uasset`)은 커밋하지 않음.
+
+> [!summary] **첫 플레이 피드백 — A 포즈 · 입력 없음 · Accessed None** `#character` `#input` `#anim-blueprint` `#review` `#mcp`
+- 요청: "고칠점을 고쳤어. P5-7 까지 진행 … vivian 아바타는 등장하는데 A 자 포즈로 서있고 움직임을 받지않아" + `Accessed None … AddMappingContext` 로그. "피드백 문서 작성해".
+- 판단: 원인이 둘이다. ① `BP_JUN_PlayerController` 의 서브시스템 노드 Player Controller 핀이 비어 있어 결과가 `None` → IMC 미등록 → 입력 없음 + 오류.
+  ② `ABP_Vivian` 의 `AnimSet` 변수 5칸이 전부 `None`(애니메이션은 Asset Override 쪽에 들어가 있음) → A 포즈.
+  둘 다 앞선 피드백이 놓쳤다 — B000050 은 빈 핀을 "자기 자신이 들어간다" 고 가정했고, B000030 은 P4 를 저장본 참조만 보고 ✅ 했다.
+  추가로 `BP_Vivian.AttackMontage` 가 마네킹 `MM_Pistol_Fire_Montage` 이고, `AM_Vivian_Atk_Combo` 는 이 PC 에 없다(다른 PC 에서 만든 것으로 추정).
+  맞게 된 것 — B000050 고칠 것 3개, `BP_Vivian` 메시 · 캡슐, 속도 294 / 544 와 블렌드스페이스 축 일치, GameMode.
+- 한 일: [B000060-review](review/B000060_character_p5-5_p5-8_r1.md) 작성. [B000050-review](review/B000050_character_p5-3_p5-4_r1.md) 반영 결과를 채우고 `완료` 로(놓친 것 명시). 계획서 P4 ✅ → ◐, P5-3 ✅, P5-4 에 `Self` 연결 줄 추가, P5-8 표 보강. README 트리 추가.
+- 대기: `Self` 연결, `AnimSet` 5칸, 몽타주 재생성 → P5-8 확인표. 고친 뒤의 동작은 아직 확인하지 않음. 에셋(`.uasset`)은 커밋하지 않음.
+
+> [!summary] **P5-3 · P5-4 피드백 (BP_JUN_CharacterBase · BP_JUN_PlayerController)** `#character` `#input` `#review` `#mcp`
+- 요청: "P5-3. , P5-4. 까지 작업을 했어. BP_JUN_CharacterBase, BP_JUN_PlayerController 를 문서와 비교해서 피드백 문서를 만들어줘" + "pc 가 두번이나 크래시가 났어. 크래시난 파일 있는지 확인하고 작업 재개해".
+- 판단: 크래시는 언리얼이 아니라 PC 전체 종료(`Kernel-Power 41`, 16:29 · 16:35)였다. 12월 14일 이후 저장된 `.uasset` 21개의 머리 · 꼬리 태그가 정상이고 복구 대상 패키지도 없어 **손상 파일 없음**.
+  `unreal-mcp` 로 두 BP 의 그래프 · 컴포넌트 · 클래스 기본값 · 의존 관계를 읽었다. 뼈대는 계획대로이고 `BP_JUN_CharacterBase` 의 Vivian 참조는 0개.
+  고칠 것 — 두 BP 가 미저장 상태(옛 경로 `Bluprint` 문자열도 저장본에 남음), `Rotation Rate` 500 이 Yaw 가 아니라 Pitch 칸, `IA_Attack_Combo` 가 `Started` 가 아니라 `Triggered`(누르고 있으면 공격 반복).
+- 한 일: [B000050-review](review/B000050_character_p5-3_p5-4_r1.md) 작성. [B000040-review](review/B000040_character_p5-1_p5-2_r1.md) 반영 결과를 채우고 `완료` 로(`IA_Look` Negate Y 확인). 계획서 P5-1 ✅ · P5-3 ◐ · P5-4 ◐, 피드백 링크, "저장하면 경로가 고쳐진다" 정정, Rotation Rate 칸 순서 · P5-8 `WalkSpeed` 0 확인 줄 추가. README 트리 추가.
+- 대기: 고칠 것 3개, P5-5 이후. 에셋(`.uasset`)은 커밋하지 않음.
+
 > [!summary] **P5-1 · P5-2 피드백 (입력 액션 · IMC · 공격 몽타주)** `#input` `#montage` `#review` `#mcp`
 - 요청: "P5-2 까지 작업을 했어. 언리얼 에셋을 확인하고 리뷰 문서를 작성해."
 - 판단: `unreal-mcp` 로 `IA_*` 타입, `IMC_JUN_Default` 매핑 · Modifier 값, `AM_Vivian_Atk_Combo` 슬롯 · 세그먼트 · 블렌드, 의존 · 참조를 읽었다. 전부 저장된 상태.
