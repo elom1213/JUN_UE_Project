@@ -248,12 +248,12 @@ LocomotionSM
 > - [B000020-review](../review/B000020_abp_template_p3-4_r2.md) — 2026-12-14, 2차본: Vivian 에셋 직접 참조 · `Velocity.Y` · 전이 조건 변수화 질문
 > - [B000030-review](../review/B000030_abp_template_p3-4_p4_r3.md) — 2026-12-14, P3 마무리 + P4: **P3-4 완료 조건 충족**, 다듬을 것 3개(끊어진 노드 · 블렌드스페이스 축 · JumpStart 길이)
 
-### P4. 자식 애님 블푸 `ABP_Vivian` (반나절, P2 후) ✅
+### P4. 자식 애님 블푸 `ABP_Vivian` (반나절, P2 후) ◐ (`AnimSet` 5칸이 비어 있음 — B000060-review)
 
 | ☐ | 작업 |
 |---|------|
 | ✅ | 생성 — 부모 `ABP_Template_Humanoid`, Target Skeleton `SKEL_Vivian_v001`, 위치 `JUN/000010_Vivian/Blueprint/` |
-| ✅ | Class Defaults → `AnimSet` 범주 5칸에 P2 의 에셋 지정 (2026-12-14, 저장본 참조로 확인) |
+| ☐ | Class Defaults → `AnimSet` 범주 5칸에 P2 의 에셋 지정. **Asset Override Editor 가 아니라 변수 칸에 넣는다** — 템플릿 노드는 변수에서 값을 받는다. (2026-12-14 의 ✅ 는 저장본 참조만 본 것이었고, 2026-12-15 에 변수 값을 읽으니 5칸 모두 `None`) |
 | ✅ | 그래프는 **편집하지 않는다** (자식 애님 블푸는 그래프를 상속만 한다 — 고칠 게 생기면 템플릿을 고친다) |
 | ☐ | 애님 블푸 에디터 프리뷰에서 `GroundSpeed` 등을 수동으로 바꿔 각 상태 재생 확인 |
 
@@ -276,6 +276,7 @@ LocomotionSM
 > **피드백 기록**
 > - [B000040-review](../review/B000040_character_p5-1_p5-2_r1.md) — 2026-12-15, P5-1 · P5-2: IA 타입 · IMC 9줄 중 8줄 · 몽타주 계획대로, `IA_Look` 마우스에 Negate Y 없음(상하 반전)
 > - [B000050-review](../review/B000050_character_p5-3_p5-4_r1.md) — 2026-12-15, P5-3 · P5-4: 뼈대는 계획대로 · Vivian 참조 0개, 고칠 것 3개(두 BP 미저장 · Rotation Rate 가 Pitch 칸에 · 공격이 `Triggered`)
+> - [B000060-review](../review/B000060_character_p5-5_p5-8_r1.md) — 2026-12-15, 첫 플레이: 입력 없음 + `Accessed None`(컨트롤러 핀에 `Self` 없음) · A 포즈(`ABP_Vivian` 의 `AnimSet` 5칸 `None`) · `AttackMontage` 가 마네킹 몽타주
 
 **지금 상태 (2026-12-14 MCP 로 확인)**
 
@@ -320,7 +321,7 @@ LocomotionSM
 > 루트모션은 이미 준비돼 있다 — 시퀀스 `EnableRootMotion` ✅, 템플릿 `Root Motion Mode = Root Motion from Montages Only`. 몽타주 재생 중에는 캡슐이 애니메이션의 루트 이동을 따라간다.
 > 재생해도 전진하지 않으면 애니메이션의 전진 값이 루트 본 `Armature` 가 아니라 `Hips` 에 들어 있는 것이다(P0 의 루트 본 확인 항목).
 
-##### P5-3. `BP_JUN_CharacterBase` ◐ (고칠 것 3개 — B000050-review)
+##### P5-3. `BP_JUN_CharacterBase` ✅ (B000050-review 고칠 것 반영 확인 2026-12-15. 조작 확인은 P5-8)
 
 **(a) 컴포넌트** — Components 패널 `+ Add`
 
@@ -382,7 +383,7 @@ EnhancedInputAction IA_Attack_Combo   [Started]
 - 이 BP 에는 **Vivian 에셋을 하나도 넣지 않는다** — Mesh 의 Skeletal Mesh Asset · Anim Class 도 비워 둔다. 채우는 것은 `BP_Vivian`.
 - 컴파일 → 저장.
 
-##### P5-4. `BP_JUN_PlayerController` ◐ (그래프는 계획대로, 저장만 남음 — B000050-review)
+##### P5-4. `BP_JUN_PlayerController` ◐ (Player Controller 핀에 `Self` 연결 남음 — B000060-review)
 
 ```
 Event BeginPlay
@@ -391,6 +392,8 @@ Event BeginPlay
 ```
 
 - 노드 검색어 `Enhanced Input Local Player Subsystem`. 컴파일 → 저장.
+- **Player Controller 핀은 비워 두면 안 된다.** 우클릭 → `self` → **Get a reference to self** 를 만들어 연결한다.
+  비어 있으면 서브시스템이 `None` 으로 나와 `Accessed None … AddMappingContext` 오류가 나고 입력이 전혀 들어가지 않는다(2026-12-15, B000060-review).
 
 ##### P5-5. `BP_Vivian` 다시 만들기
 
@@ -439,7 +442,7 @@ Event BeginPlay
 |------|---------|
 | WASD 로 걷고 몸이 진행 방향으로 돈다 | 안 움직임 → **먼저 `BP_Vivian` 의 `WalkSpeed` 가 0 인지**(BeginPlay 가 `MaxWalkSpeed` 를 이 값으로 덮어쓴다), 그다음 `IMC` 매핑 · `BP_JUN_PlayerController` 의 Add Mapping Context · World Settings 의 GameMode. 앞뒤 대신 좌우로 감 → `W` · `S` 의 Swizzle |
 | 계속 Idle 포즈로 미끄러진다 | 템플릿의 Property Access 경로 3개(`MovementComponent.Velocity` · `CurrentAcceleration` · `IsFalling`) |
-| T 포즈 / 메시 안 보임 | `BP_Vivian` Mesh 의 Anim Class · `ABP_Vivian` 의 `AnimSet` 5칸 |
+| T 포즈 · A 포즈 / 메시 안 보임 | `BP_Vivian` Mesh 의 Anim Class · `ABP_Vivian` **Class Defaults** 의 `AnimSet` 5칸(Asset Override 가 아니라 변수 칸) |
 | Shift 로 뛰고, 걷기 ↔ 뛰기 애니메이션이 바뀐다 | 블렌드스페이스 축(P5-6) · `RunSpeed` 값 |
 | Space 로 점프 — JumpStart → FallLoop → Land | [B000030-review](../review/B000030_abp_template_p3-4_p4_r3.md) 다듬을 것 3번(JumpStart 길이) |
 | 좌클릭으로 공격, 끝나면 로코모션 복귀 | `AttackMontage` 값 · 몽타주 슬롯 이름 |
