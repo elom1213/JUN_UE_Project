@@ -27,6 +27,14 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-15
 
+> [!summary] **P5-3 · P5-4 피드백 (BP_JUN_CharacterBase · BP_JUN_PlayerController)** `#character` `#input` `#review` `#mcp`
+- 요청: "P5-3. , P5-4. 까지 작업을 했어. BP_JUN_CharacterBase, BP_JUN_PlayerController 를 문서와 비교해서 피드백 문서를 만들어줘" + "pc 가 두번이나 크래시가 났어. 크래시난 파일 있는지 확인하고 작업 재개해".
+- 판단: 크래시는 언리얼이 아니라 PC 전체 종료(`Kernel-Power 41`, 16:29 · 16:35)였다. 12월 14일 이후 저장된 `.uasset` 21개의 머리 · 꼬리 태그가 정상이고 복구 대상 패키지도 없어 **손상 파일 없음**.
+  `unreal-mcp` 로 두 BP 의 그래프 · 컴포넌트 · 클래스 기본값 · 의존 관계를 읽었다. 뼈대는 계획대로이고 `BP_JUN_CharacterBase` 의 Vivian 참조는 0개.
+  고칠 것 — 두 BP 가 미저장 상태(옛 경로 `Bluprint` 문자열도 저장본에 남음), `Rotation Rate` 500 이 Yaw 가 아니라 Pitch 칸, `IA_Attack_Combo` 가 `Started` 가 아니라 `Triggered`(누르고 있으면 공격 반복).
+- 한 일: [B000050-review](review/B000050_character_p5-3_p5-4_r1.md) 작성. [B000040-review](review/B000040_character_p5-1_p5-2_r1.md) 반영 결과를 채우고 `완료` 로(`IA_Look` Negate Y 확인). 계획서 P5-1 ✅ · P5-3 ◐ · P5-4 ◐, 피드백 링크, "저장하면 경로가 고쳐진다" 정정, Rotation Rate 칸 순서 · P5-8 `WalkSpeed` 0 확인 줄 추가. README 트리 추가.
+- 대기: 고칠 것 3개, P5-5 이후. 에셋(`.uasset`)은 커밋하지 않음.
+
 > [!summary] **P5-1 · P5-2 피드백 (입력 액션 · IMC · 공격 몽타주)** `#input` `#montage` `#review` `#mcp`
 - 요청: "P5-2 까지 작업을 했어. 언리얼 에셋을 확인하고 리뷰 문서를 작성해."
 - 판단: `unreal-mcp` 로 `IA_*` 타입, `IMC_JUN_Default` 매핑 · Modifier 값, `AM_Vivian_Atk_Combo` 슬롯 · 세그먼트 · 블렌드, 의존 · 참조를 읽었다. 전부 저장된 상태.
