@@ -2,7 +2,7 @@
 id: B000040-review
 title: A000010-plan P5-1 · P5-2 피드백 1회차 — 입력 액션 · IMC · 공격 몽타주
 type: review
-status: 진행
+status: 완료
 created: 2026-12-15
 updated: 2026-12-15
 target: A000010-plan
@@ -13,7 +13,7 @@ tags: [unreal, enhanced-input, montage, character, review, mcp]
 
 # B000040 — A000010-plan P5-1 · P5-2 피드백 1회차 (입력 액션 · IMC · 공격 몽타주)
 
-> **상태** 진행 (고칠 것 1번 반영 대기)
+> **상태** 완료 (고칠 것 1번 반영 확인 — 다음 피드백 [B000050-review](B000050_character_p5-3_p5-4_r1.md))
 > **대상** [A000010-plan](../plan/A000010_template_anim_blueprint_plan.md) P5-1 · P5-2 · **작업** 사용자, 에디터 · **피드백** 2026-12-15
 > **이전 회차** 없음 (P5 첫 피드백. 직전 피드백은 P3-4 · P4 의 [B000030-review](B000030_abp_template_p3-4_p4_r3.md))
 
@@ -82,6 +82,7 @@ tags: [unreal, enhanced-input, montage, character, review, mcp]
    - 마우스를 위로 밀면 `Mouse2D` 의 Y 는 +이다. 여기에 −2.5 가 곱해지면 피치가 내려가 **아래를 보게 된다**(상하 반전).
      Third Person 템플릿이 마우스 줄에 Negate Y 를 두는 것도 이 때문이다.
    - 고치는 방법: `IMC_JUN_Default` → `IA_Look` / `Mouse XY 2D-Axis` 줄을 펼쳐 Modifiers `+` → **Negate** → X 끄고 Y 만 켬 → 저장.
+   - ✅ 2026-12-15 반영 (4장).
    - 반전을 일부러 원한다면 그대로 둬도 된다. 다만 그 경우 P5-3 그래프에서 따로 뒤집지 말고, 한쪽에서만 정한다.
 
 ### 2.3 개선 제안 (급하지 않음)
@@ -99,4 +100,6 @@ P5-8 에서 함께 볼 것:
 
 ## 4. 반영 결과
 
-다음 회차에서 채운다.
+| # | 항목 | 결과 | 확인 회차 |
+|---|------|------|-----------|
+| 1 | `IA_Look` / `Mouse2D` 에 Negate (X ✗ · Y ✅ · Z ✗) | ✅ MCP 로 값 확인. 실제 시점 방향은 P5-8 에서 | [B000050-review](B000050_character_p5-3_p5-4_r1.md) (2026-12-15) |

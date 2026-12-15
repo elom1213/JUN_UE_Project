@@ -4,7 +4,7 @@ title: 템플릿 애님 블푸 + Vivian 자식 애님 블푸 작업 계획서
 type: plan
 status: 계획
 created: 2026-12-10
-updated: 2026-12-14
+updated: 2026-12-15
 engine: UE 5.8.4
 tags: [unreal, animation-blueprint, template, vivian]
 ---
@@ -275,12 +275,13 @@ LocomotionSM
 
 > **피드백 기록**
 > - [B000040-review](../review/B000040_character_p5-1_p5-2_r1.md) — 2026-12-15, P5-1 · P5-2: IA 타입 · IMC 9줄 중 8줄 · 몽타주 계획대로, `IA_Look` 마우스에 Negate Y 없음(상하 반전)
+> - [B000050-review](../review/B000050_character_p5-3_p5-4_r1.md) — 2026-12-15, P5-3 · P5-4: 뼈대는 계획대로 · Vivian 참조 0개, 고칠 것 3개(두 BP 미저장 · Rotation Rate 가 Pitch 칸에 · 공격이 `Triggered`)
 
 **지금 상태 (2026-12-14 MCP 로 확인)**
 
 | 에셋 | 상태 | 할 일 |
 |------|------|-------|
-| `BP_JUN_CharacterBase` · `BP_JUN_GameMode` · `BP_JUN_PlayerController` | 부모 클래스만 맞는 **빈 껍데기**(변수 0 · 그래프 빈 것). 파일 안 경로가 아직 `…/Bluprint/…` | 내용을 채우고 **저장**하면 경로가 고쳐진다 |
+| `BP_JUN_CharacterBase` · `BP_JUN_GameMode` · `BP_JUN_PlayerController` | 부모 클래스만 맞는 **빈 껍데기**(변수 0 · 그래프 빈 것). 파일 안 경로가 아직 `…/Bluprint/…` | 내용을 채우고 **저장**한다. 저장만으로는 옛 경로 문자열이 지워지지 않았다(2026-12-15, B000050-review 고칠 것 1) — 동작에는 영향 없음 |
 | `BP_Vivian` | **부모가 `None`** — 옛 경로 `…/Bluprint/BP_JUN_CharacterBase` 를 찾지 못한다 | 비어 있으므로 **지우고 새로 만든다** (P5-5) |
 | `IA_Move` · `IA_Look` | Value Type 이 **`Boolean`** — 방향 · 마우스 값을 못 담는다 | `Axis2D (Vector2D)` 로 (P5-1) |
 | `IA_Jump` · `IA_Sprint` · `IA_Attack_Combo` · `IA_Attack_Empower` | `Boolean` | 그대로 |
@@ -289,7 +290,7 @@ LocomotionSM
 | `BS_Vivian_Loco_WalkRun` | 축 0~100, 샘플 0 / 50 / 100 | 실제 속도로 (P5-6) |
 | `SK_Vivian_v001` | 키 약 163cm (바운드 Z 0.7~162.8), 루트 본 `Armature` → `Hips` | 캡슐 · 메시 오프셋 계산에 사용 (P5-5) |
 
-##### P5-1. 입력 — `IA_*` 값 타입과 `IMC_JUN_Default` ◐ (`IA_Look` Negate Y 남음 — B000040-review)
+##### P5-1. 입력 — `IA_*` 값 타입과 `IMC_JUN_Default` ✅ (`IA_Look` Negate Y 반영 확인 2026-12-15)
 
 1. `000000_Common/Input/Action/IA_Move` 를 열고 **Value Type = Axis2D (Vector2D)**. `IA_Look` 도 같게. 저장.
 2. `IMC_JUN_Default` 를 열고 **Mappings** 의 `+` 로 액션을 추가, 액션마다 `+` 로 키를 추가한다.
@@ -319,7 +320,7 @@ LocomotionSM
 > 루트모션은 이미 준비돼 있다 — 시퀀스 `EnableRootMotion` ✅, 템플릿 `Root Motion Mode = Root Motion from Montages Only`. 몽타주 재생 중에는 캡슐이 애니메이션의 루트 이동을 따라간다.
 > 재생해도 전진하지 않으면 애니메이션의 전진 값이 루트 본 `Armature` 가 아니라 `Hips` 에 들어 있는 것이다(P0 의 루트 본 확인 항목).
 
-##### P5-3. `BP_JUN_CharacterBase`
+##### P5-3. `BP_JUN_CharacterBase` ◐ (고칠 것 3개 — B000050-review)
 
 **(a) 컴포넌트** — Components 패널 `+ Add`
 
@@ -334,7 +335,7 @@ LocomotionSM
 
 **(c) `CharacterMovement` 컴포넌트 선택 → Details**
 
-- **Orient Rotation to Movement ✅**, Rotation Rate Z(Yaw) `500` — 이동 방향으로 몸이 돈다.
+- **Orient Rotation to Movement ✅**, Rotation Rate Z(Yaw) `500` — 이동 방향으로 몸이 돈다. 칸 순서는 X = Roll · Y = Pitch · **Z = Yaw** 다(Y 칸에 넣지 않는다).
 - `Jump Z Velocity` `500`, `Air Control` `0.35` 로 시작(나중에 조정).
 - `Max Walk Speed` 는 건드리지 않는다 — 아래 그래프가 `WalkSpeed` 로 덮어쓴다.
 
@@ -381,7 +382,7 @@ EnhancedInputAction IA_Attack_Combo   [Started]
 - 이 BP 에는 **Vivian 에셋을 하나도 넣지 않는다** — Mesh 의 Skeletal Mesh Asset · Anim Class 도 비워 둔다. 채우는 것은 `BP_Vivian`.
 - 컴파일 → 저장.
 
-##### P5-4. `BP_JUN_PlayerController`
+##### P5-4. `BP_JUN_PlayerController` ◐ (그래프는 계획대로, 저장만 남음 — B000050-review)
 
 ```
 Event BeginPlay
@@ -436,7 +437,7 @@ Event BeginPlay
 
 | 확인 | 안 되면 |
 |------|---------|
-| WASD 로 걷고 몸이 진행 방향으로 돈다 | 안 움직임 → `IMC` 매핑 · `BP_JUN_PlayerController` 의 Add Mapping Context · World Settings 의 GameMode. 앞뒤 대신 좌우로 감 → `W` · `S` 의 Swizzle |
+| WASD 로 걷고 몸이 진행 방향으로 돈다 | 안 움직임 → **먼저 `BP_Vivian` 의 `WalkSpeed` 가 0 인지**(BeginPlay 가 `MaxWalkSpeed` 를 이 값으로 덮어쓴다), 그다음 `IMC` 매핑 · `BP_JUN_PlayerController` 의 Add Mapping Context · World Settings 의 GameMode. 앞뒤 대신 좌우로 감 → `W` · `S` 의 Swizzle |
 | 계속 Idle 포즈로 미끄러진다 | 템플릿의 Property Access 경로 3개(`MovementComponent.Velocity` · `CurrentAcceleration` · `IsFalling`) |
 | T 포즈 / 메시 안 보임 | `BP_Vivian` Mesh 의 Anim Class · `ABP_Vivian` 의 `AnimSet` 5칸 |
 | Shift 로 뛰고, 걷기 ↔ 뛰기 애니메이션이 바뀐다 | 블렌드스페이스 축(P5-6) · `RunSpeed` 값 |
