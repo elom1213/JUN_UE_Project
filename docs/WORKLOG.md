@@ -25,6 +25,15 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ---
 
+## 2026-12-16
+
+> [!summary] **피직스 질문 — Post Process 없이 하는 길 · 평가 순서** `#physics` `#post-process-anim-blueprint` `#review`
+- 요청: "Post Process 를 안쓰고 같은 피직스 세팅을 할 수 있는지 … ABP_Vivian.uasset 이 작동한 뒤에 해당 애님블푸가 출력하는 애니를 Post Process 가 받아서 처리하는 건지 … 문서로 정리해".
+- 판단: 할 수 있다 — Linked Anim Layer(`LL_Physics` in `ABP_Vivian_Layers`)가 플레이 화면에서 같은 결과. `ABP_Vivian`(자식, 그래프 편집 불가) · 템플릿(스켈레톤 없음)에는 못 넣는다. Post Process 를 유지하는 이유는 템플릿 무변경 · 미리보기와 시퀀서에서도 동작.
+  순서는 엔진 소스(UE 5.7 `SkeletalMeshComponent.cpp`)로 확인 — 메인 평가 → 결과 포즈 · 커브 · 어트리뷰트를 Post Process 의 `Input Pose` 에 복사 → Post Process 평가 → 물리 · 렌더. 메인 커브는 Post Process 로 복사된다.
+- 한 일: [A000020-review](review/A000020_physics_post_process_vs_alternatives_review.md) 작성. A000040-plan 결정 표 아래 링크 한 줄, README 트리 추가.
+- 대기: 5.8 소스 확인, 자식 애님 블푸가 레이어를 덮어쓸 수 있는지(미확인).
+
 ## 2026-12-15
 
 > [!summary] **Vivian 피직스 + 앰비언트 오버레이 계획서** `#physics` `#kawaii-physics` `#additive` `#plan`

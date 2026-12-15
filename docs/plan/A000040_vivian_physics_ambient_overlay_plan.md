@@ -44,6 +44,8 @@ tags: [unreal, physics, kawaii-physics, physics-asset, post-process-anim-bluepri
 | ⑤ | 앰비언트 에셋은 **Additive (Local Space, 기준 = 스켈레톤 레퍼런스 포즈)** 로 임포트한다 | A 포즈(= 레퍼런스 포즈)인 몸 본은 차이가 0 이라 **Idle 을 건드리지 않는다.** additive 가 아닌 채로 겹치면 몸 전체가 A 포즈로 덮인다 (4.2) |
 | ⑥ | 순서는 **앰비언트 → 피직스** (앰비언트가 피직스의 입력이 된다) | Kawaii 는 들어온 포즈를 "쉬는 자세" 로 보고 그 주위로 흔든다. 앰비언트가 만든 모양을 따라가되, 몸이 움직이면 관성이 그 위에 얹힌다. 반대 순서는 F8 비교 과제 |
 
+> **질문 기록** — [A000020-review](../review/A000020_physics_post_process_vs_alternatives_review.md) — 2026-12-16, Post Process 없이 하는 길(Linked Anim Layer) · 메인 → Post Process 평가 순서(엔진 소스 확인). 결정 ① 유지
+
 > **언제 하나** — [A000010-plan](A000010_template_anim_blueprint_plan.md) P5-8 · P6 와 [B000010-plan](B000010_windows_packaging_build_plan.md) 첫 빌드(K0 ~ K4)가 끝난 뒤.
 > [A000020-plan](A000020_foot_ik_control_rig_plan.md)(Foot IK)과는 **서로 독립**이다 — Foot IK 는 메인 애님 블푸의 레이어, 피직스는 그 뒤의 Post Process 라서 어느 쪽을 먼저 해도 다른 쪽을 고치지 않는다.
 > 단 **KawaiiPhysics 를 설치한 뒤에는 빌드를 한 번 다시** 확인한다(5장 위험 1).
