@@ -2,7 +2,7 @@
 id: B000050-review
 title: A000010-plan P5-3 · P5-4 피드백 1회차 — BP_JUN_CharacterBase · BP_JUN_PlayerController
 type: review
-status: 진행
+status: 완료
 created: 2026-12-15
 updated: 2026-12-15
 target: A000010-plan
@@ -13,7 +13,7 @@ tags: [unreal, character, player-controller, enhanced-input, blueprint, review, 
 
 # B000050 — A000010-plan P5-3 · P5-4 피드백 1회차 (BP_JUN_CharacterBase · BP_JUN_PlayerController)
 
-> **상태** 진행 (고칠 것 1 ~ 3번 반영 대기)
+> **상태** 완료 (고칠 것 3개 반영 확인. 단 P5-4 평가에 놓친 것이 있다 — 4장 · 다음 피드백 [B000060-review](B000060_character_p5-5_p5-8_r1.md))
 > **대상** [A000010-plan](../plan/A000010_template_anim_blueprint_plan.md) P5-3 · P5-4 · **작업** 사용자, 에디터 · **피드백** 2026-12-15
 > **이전 회차** 없음 (P5-3 · P5-4 첫 피드백. 직전 피드백은 P5-1 · P5-2 의 [B000040-review](B000040_character_p5-1_p5-2_r1.md))
 
@@ -138,10 +138,11 @@ P5-8 에서 이번 피드백과 함께 볼 것:
 
 ## 4. 반영 결과
 
-다음 회차에서 채운다.
-
 | # | 항목 | 결과 | 확인 회차 |
 |---|------|------|-----------|
-| 1 | 두 BP 컴파일 · 저장, 옛 경로 `Bluprint` 잔재 | ☐ | |
-| 2 | `Rotation Rate` Yaw 500 (Pitch 0) | ☐ | |
-| 3 | `IA_Attack_Combo` → `Started` | ☐ | |
+| 1 | 두 BP 컴파일 · 저장, 옛 경로 `Bluprint` 잔재 | ✅ 저장됨. 문자열은 파일에 남았지만 동작에 영향이 없어 그대로 둔다 | [B000060-review](B000060_character_p5-5_p5-8_r1.md) (2026-12-15) |
+| 2 | `Rotation Rate` Yaw 500 (Pitch 0) | ✅ | B000060-review |
+| 3 | `IA_Attack_Combo` → `Started` | ✅ | B000060-review |
+
+> **이 문서가 놓친 것 (2026-12-15, B000060-review)** — 2.1 에서 P5-4 를 "계획과 같다 ✅" 고 했지만 틀렸다.
+> 서브시스템 노드의 Player Controller 핀이 비어 있었고, 그 때문에 첫 플레이에서 `Accessed None` 오류가 나고 입력이 들어가지 않았다.

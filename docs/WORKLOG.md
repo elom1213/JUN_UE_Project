@@ -27,6 +27,16 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-15
 
+> [!summary] **첫 플레이 피드백 — A 포즈 · 입력 없음 · Accessed None** `#character` `#input` `#anim-blueprint` `#review` `#mcp`
+- 요청: "고칠점을 고쳤어. P5-7 까지 진행 … vivian 아바타는 등장하는데 A 자 포즈로 서있고 움직임을 받지않아" + `Accessed None … AddMappingContext` 로그. "피드백 문서 작성해".
+- 판단: 원인이 둘이다. ① `BP_JUN_PlayerController` 의 서브시스템 노드 Player Controller 핀이 비어 있어 결과가 `None` → IMC 미등록 → 입력 없음 + 오류.
+  ② `ABP_Vivian` 의 `AnimSet` 변수 5칸이 전부 `None`(애니메이션은 Asset Override 쪽에 들어가 있음) → A 포즈.
+  둘 다 앞선 피드백이 놓쳤다 — B000050 은 빈 핀을 "자기 자신이 들어간다" 고 가정했고, B000030 은 P4 를 저장본 참조만 보고 ✅ 했다.
+  추가로 `BP_Vivian.AttackMontage` 가 마네킹 `MM_Pistol_Fire_Montage` 이고, `AM_Vivian_Atk_Combo` 는 이 PC 에 없다(다른 PC 에서 만든 것으로 추정).
+  맞게 된 것 — B000050 고칠 것 3개, `BP_Vivian` 메시 · 캡슐, 속도 294 / 544 와 블렌드스페이스 축 일치, GameMode.
+- 한 일: [B000060-review](review/B000060_character_p5-5_p5-8_r1.md) 작성. [B000050-review](review/B000050_character_p5-3_p5-4_r1.md) 반영 결과를 채우고 `완료` 로(놓친 것 명시). 계획서 P4 ✅ → ◐, P5-3 ✅, P5-4 에 `Self` 연결 줄 추가, P5-8 표 보강. README 트리 추가.
+- 대기: `Self` 연결, `AnimSet` 5칸, 몽타주 재생성 → P5-8 확인표. 고친 뒤의 동작은 아직 확인하지 않음. 에셋(`.uasset`)은 커밋하지 않음.
+
 > [!summary] **P5-3 · P5-4 피드백 (BP_JUN_CharacterBase · BP_JUN_PlayerController)** `#character` `#input` `#review` `#mcp`
 - 요청: "P5-3. , P5-4. 까지 작업을 했어. BP_JUN_CharacterBase, BP_JUN_PlayerController 를 문서와 비교해서 피드백 문서를 만들어줘" + "pc 가 두번이나 크래시가 났어. 크래시난 파일 있는지 확인하고 작업 재개해".
 - 판단: 크래시는 언리얼이 아니라 PC 전체 종료(`Kernel-Power 41`, 16:29 · 16:35)였다. 12월 14일 이후 저장된 `.uasset` 21개의 머리 · 꼬리 태그가 정상이고 복구 대상 패키지도 없어 **손상 파일 없음**.
