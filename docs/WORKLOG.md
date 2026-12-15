@@ -27,6 +27,15 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-15
 
+> [!summary] **Vivian 피직스 + 앰비언트 오버레이 계획서** `#physics` `#kawaii-physics` `#additive` `#plan`
+- 요청: "이제 움직이는 아바타 vivian 에 대한 피직스 세팅을 할거야 … 허브의 A000010_MayaTool, A000020_JUN_Study 을 보고 내 언리얼 피직스 세팅 수준이 어느정도인지 참고해 … 앰비언트 피직스 애니 … ambient 슬롯 … 더 좋은 방법이 있다면 알려주고 계획서에 기록해."
+- 판단: 수준 — 솔버 원리(`JUN_Study` 006000 · 006012 · 006025 · 006075)와 Kawaii 실무 · 마야 툴(`A00080_KWI_creator_V03` · `A00390_WindTool_V03` · `A00410_SecondaryMotion`)은 상급이라 원리는 생략하고, 템플릿 구조에 끼우는 배선을 자세히 썼다.
+  피직스는 메시의 **Post Process 애님 블푸** 에 Kawaii, 치마(15줄 × 11본 원형)는 Bone Constraints 로 가로 연결. `PHY_Vivian_v001` 은 자동 생성(dyn 몸체 22개)이라 충돌체 전용으로 정리.
+  앰비언트는 Slot · 몽타주 대신 **템플릿 `Idle` 상태 안의 `Apply Additive`** 를 추천 — non-additive 면 몸이 A 포즈로 덮이고, 같은 슬롯 그룹이면 공격 몽타주와 서로 끊고, 켜고 끄는 배선이 필요하다. Slot 안은 "돌풍" 같은 이벤트용으로 확장 과제에 남김. 용어는 "앰비언트 피직스 애니" 대신 **앰비언트 오버레이** 를 제안.
+  이 PC 에는 KawaiiPhysics 가 로드되지 않았고(로그), 기존 애니메이션 10개가 `dyn_*` 트랙을 담고 있다 — 키가 움직이는지는 미확인(F0).
+- 한 일: [A000040-plan](plan/A000040_vivian_physics_ambient_overlay_plan.md) 작성 — 용어, 수준 · 초점, 지금 상태(dyn 본 그룹표), 앰비언트 설계 비교(A ~ D 안), 위험, 그룹별 솔버표, F0 ~ F8. README 트리 추가.
+- 대기: A000010-plan P5-8 · B000010-plan 첫 빌드 후 F0 부터. 에셋은 만들지 않음.
+
 > [!summary] **Windows 실행 파일 빌드 계획서** `#packaging` `#build` `#plan` `#mcp`
 - 요청: "피드백대로 에셋을 고쳤고 기대대로 캐릭터가 움직인다 … LVL_JUN_AnimTest 에서 vivian 캐릭터가 움직이는 빌드를 만들고 싶어. 빌드를 하는 법을 안내해주는 plan 문서를 제작해." (Foot IK 계획 전 또는 후)
 - 판단: 먼저 B000060 고칠 것 3개를 MCP 로 확인 — `Self` 연결, `AnimSet` 5칸, `AttackMontage` = `AM_Vivian_Atk_Combo` 전부 반영.
