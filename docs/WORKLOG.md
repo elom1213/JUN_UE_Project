@@ -27,6 +27,15 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-15
 
+> [!summary] **Windows 실행 파일 빌드 계획서** `#packaging` `#build` `#plan` `#mcp`
+- 요청: "피드백대로 에셋을 고쳤고 기대대로 캐릭터가 움직인다 … LVL_JUN_AnimTest 에서 vivian 캐릭터가 움직이는 빌드를 만들고 싶어. 빌드를 하는 법을 안내해주는 plan 문서를 제작해." (Foot IK 계획 전 또는 후)
+- 판단: 먼저 B000060 고칠 것 3개를 MCP 로 확인 — `Self` 연결, `AnimSet` 5칸, `AttackMontage` = `AM_Vivian_Atk_Combo` 전부 반영.
+  빌드는 **Foot IK 전에 한 번** 권장 — 구성이 가장 단순할 때 통과시켜 두면 뒤에 깨졌을 때 원인을 좁힐 수 있다.
+  프로젝트는 블루프린트 전용이고 Game Default Map 이 아직 템플릿 레벨이다. 기본값이 아닌 런타임 플러그인(`GameplayStateTree` · `ModelContextProtocol`) 때문에 임시 컴파일이 필요할 수 있는데, 실제로 일어나는지는 첫 빌드에서야 안다(미확인으로 적음).
+  빌드 계획은 애니메이션 분류가 아니라서 `plan/` 에 `B` 분류(빌드 · 패키징 · 배포)를 새로 열었다.
+- 한 일: [B000010-plan](plan/B000010_windows_packaging_build_plan.md) 작성 — 용어, 지금 상태, K0(사전 · `Esc` 종료) ~ K5(Shipping), 위험, 문제 해결 표, 명령줄 참고. [B000060-review](review/B000060_character_p5-5_p5-8_r1.md) 를 `완료` 로. A000010-plan P4 · P5-4 ✅ 와 P5 현재 상태 메모. README 에 `B` 분류 줄 · 트리 추가.
+- 대기: A000010-plan P5-8 6줄 → B000010-plan K0 ~ K4 → A000020-plan. 에셋(`.uasset`)은 커밋하지 않음.
+
 > [!summary] **첫 플레이 피드백 — A 포즈 · 입력 없음 · Accessed None** `#character` `#input` `#anim-blueprint` `#review` `#mcp`
 - 요청: "고칠점을 고쳤어. P5-7 까지 진행 … vivian 아바타는 등장하는데 A 자 포즈로 서있고 움직임을 받지않아" + `Accessed None … AddMappingContext` 로그. "피드백 문서 작성해".
 - 판단: 원인이 둘이다. ① `BP_JUN_PlayerController` 의 서브시스템 노드 Player Controller 핀이 비어 있어 결과가 `None` → IMC 미등록 → 입력 없음 + 오류.

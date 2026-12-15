@@ -248,12 +248,12 @@ LocomotionSM
 > - [B000020-review](../review/B000020_abp_template_p3-4_r2.md) — 2026-12-14, 2차본: Vivian 에셋 직접 참조 · `Velocity.Y` · 전이 조건 변수화 질문
 > - [B000030-review](../review/B000030_abp_template_p3-4_p4_r3.md) — 2026-12-14, P3 마무리 + P4: **P3-4 완료 조건 충족**, 다듬을 것 3개(끊어진 노드 · 블렌드스페이스 축 · JumpStart 길이)
 
-### P4. 자식 애님 블푸 `ABP_Vivian` (반나절, P2 후) ◐ (`AnimSet` 5칸이 비어 있음 — B000060-review)
+### P4. 자식 애님 블푸 `ABP_Vivian` (반나절, P2 후) ✅ (2026-12-15 `AnimSet` 5칸 값 확인 — B000060-review)
 
 | ☐ | 작업 |
 |---|------|
 | ✅ | 생성 — 부모 `ABP_Template_Humanoid`, Target Skeleton `SKEL_Vivian_v001`, 위치 `JUN/000010_Vivian/Blueprint/` |
-| ☐ | Class Defaults → `AnimSet` 범주 5칸에 P2 의 에셋 지정. **Asset Override Editor 가 아니라 변수 칸에 넣는다** — 템플릿 노드는 변수에서 값을 받는다. (2026-12-14 의 ✅ 는 저장본 참조만 본 것이었고, 2026-12-15 에 변수 값을 읽으니 5칸 모두 `None`) |
+| ✅ | Class Defaults → `AnimSet` 범주 5칸에 P2 의 에셋 지정. **Asset Override Editor 가 아니라 변수 칸에 넣는다** — 템플릿 노드는 변수에서 값을 받는다. (2026-12-14 의 ✅ 는 저장본 참조만 본 것이었고, 2026-12-15 에 변수 값을 읽으니 5칸 모두 `None`) |
 | ✅ | 그래프는 **편집하지 않는다** (자식 애님 블푸는 그래프를 상속만 한다 — 고칠 게 생기면 템플릿을 고친다) |
 | ☐ | 애님 블푸 에디터 프리뷰에서 `GroundSpeed` 등을 수동으로 바꿔 각 상태 재생 확인 |
 
@@ -383,7 +383,7 @@ EnhancedInputAction IA_Attack_Combo   [Started]
 - 이 BP 에는 **Vivian 에셋을 하나도 넣지 않는다** — Mesh 의 Skeletal Mesh Asset · Anim Class 도 비워 둔다. 채우는 것은 `BP_Vivian`.
 - 컴파일 → 저장.
 
-##### P5-4. `BP_JUN_PlayerController` ◐ (Player Controller 핀에 `Self` 연결 남음 — B000060-review)
+##### P5-4. `BP_JUN_PlayerController` ✅ (`Self` 연결 확인 2026-12-15 — B000060-review)
 
 ```
 Event BeginPlay
@@ -448,6 +448,10 @@ Event BeginPlay
 | 좌클릭으로 공격, 끝나면 로코모션 복귀 | `AttackMontage` 값 · 몽타주 슬롯 이름 |
 
 **P5 완료 조건** — 위 6개가 동작하고, `BP_JUN_CharacterBase` 의 Reference Viewer 에 `000010_Vivian` 에셋이 없다.
+
+> **2026-12-15 현재** — P5-5 ~ P5-7 의 값은 MCP 로 확인했고(B000060-review), 사용자가 "기대대로 움직인다" 고 알렸다.
+> 뒤 절반(Vivian 참조 0개)은 충족. **앞 절반은 위 6줄을 하나씩 본 기록이 아직 없다** — 특히 점프 3단계, 공격 후 복귀, 마우스 상하 방향.
+> 6줄을 통과하면 P6 으로 간다. 실행 파일 빌드는 [B000010-plan](B000010_windows_packaging_build_plan.md).
 
 ### P6. 검증 (반나절)
 

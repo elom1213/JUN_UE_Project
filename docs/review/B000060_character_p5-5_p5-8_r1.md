@@ -2,7 +2,7 @@
 id: B000060-review
 title: A000010-plan P5-5 ~ P5-8 피드백 1회차 — 첫 플레이 (A 포즈 · 입력 없음 · Accessed None)
 type: review
-status: 진행
+status: 완료
 created: 2026-12-15
 updated: 2026-12-15
 target: A000010-plan
@@ -13,7 +13,7 @@ tags: [unreal, character, player-controller, enhanced-input, anim-blueprint, pie
 
 # B000060 — A000010-plan P5-5 ~ P5-8 피드백 1회차 (첫 플레이: A 포즈 · 입력 없음 · Accessed None)
 
-> **상태** 진행 (고칠 것 1 ~ 3번 반영 대기)
+> **상태** 완료 (고칠 것 3개 반영 확인 2026-12-15 — 4장)
 > **대상** [A000010-plan](../plan/A000010_template_anim_blueprint_plan.md) P5-5 ~ P5-8 (원인은 P5-4 · P4 에 있다) · **작업** 사용자, 에디터 · **피드백** 2026-12-15
 > **이전 회차** [B000050-review](B000050_character_p5-3_p5-4_r1.md) (P5-3 · P5-4 1회차 — 이번에 반영 확인하고 닫음)
 
@@ -146,10 +146,14 @@ tags: [unreal, character, player-controller, enhanced-input, anim-blueprint, pie
 
 ## 4. 반영 결과
 
-다음 회차에서 채운다.
+2026-12-15 — 사용자가 "피드백대로 에셋을 고쳤고 기대대로 캐릭터가 움직인다" 고 알렸고, 같은 날 `unreal-mcp` 로 값을 읽어 확인했다.
+새 회차 문서는 만들지 않았다(다음 요청이 피드백이 아니라 빌드 계획서 [B000010-plan](../plan/B000010_windows_packaging_build_plan.md) 이었다).
 
-| # | 항목 | 결과 | 확인 회차 |
-|---|------|------|-----------|
-| 1 | `BP_JUN_PlayerController` — Player Controller 핀에 `Self` | ☐ | |
-| 2 | `ABP_Vivian` — `AnimSet` 5칸 | ☐ | |
-| 3 | `AM_Vivian_Atk_Combo` 재생성 · `BP_Vivian.AttackMontage` | ☐ | |
+| # | 항목 | 결과 | 확인 |
+|---|------|------|------|
+| 1 | `BP_JUN_PlayerController` — Player Controller 핀에 `Self` | ✅ 그래프에서 `self` 연결 확인 | MCP, 2026-12-15 |
+| 2 | `ABP_Vivian` — `AnimSet` 5칸 | ✅ 5칸 모두 계획의 에셋 | MCP, 2026-12-15 |
+| 3 | `AM_Vivian_Atk_Combo` 재생성 · `BP_Vivian.AttackMontage` | ✅ `AttackMontage` = `Combat/AM_Vivian_Atk_Combo` | MCP, 2026-12-15 |
+
+- 2.4 질문 1(몽타주를 다른 PC 에서 만들었는가)은 답을 받지 못했다. 열어 둔다.
+- 공격 · 점프 · 시점까지 포함한 P5-8 6줄의 통과 여부는 사용자 보고("움직인다")만으로는 알 수 없다. B000010-plan K0 의 첫 줄로 넘겼다.
