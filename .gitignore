@@ -16,6 +16,10 @@ Project_JUN/Plugins/
 Project_JUN/Content/*
 !Project_JUN/Content/JUN/
 
+# ── 패키징 결과물 (실행 파일 빌드) ──
+# 버전별 폴더 Build/v###_<구성>_<날짜>/ — 규칙: docs/conventions/A000020 5장
+/Build/
+
 # ── 개인 환경 ──
 .obsidian/
 .mcp.json

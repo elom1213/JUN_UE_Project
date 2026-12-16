@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -26,6 +26,77 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 ---
 
 ## 2026-12-16
+
+> [!summary] **Foot IK P2 피드백 1회차 — 레이어 자리 · `FootIKAlpha` 계산** `#foot-ik` `#anim-blueprint` `#anim-layer` `#review` `#mcp`
+- 요청: "A000020_foot_ik_control_rig_plan 작업을 이제 진행하고 있어. 계획서의 P2 의 2) 인 'Blueprint Thread Safe Update Animation 함수에 노드 추가' 까지 작업을 했어. 작업 진행에 관련된 리뷰 문서를 작성해".
+- 진단(`unreal-mcp`): 함수 그래프가 계획과 같다 — `Set bIsFalling` 뒤에 `NOT` → `AND bUseFootIK` → `Select Float`(1.0 / 0.0) → `FInterp To Constant` → `Set FootIKAlpha`. 컴파일 오류 · 경고 없음.
+  요청보다 더 나가 있다 — `ALI_Humanoid_Layers` 의 `LL_SkeletalControls`(입력 5개), 템플릿의 통과 구현, AnimGraph `Slot → LL_SkeletalControls → Inertialization`, 레이어 노드 `FootIKAlpha` 핀 연결까지 됨.
+  계획서의 미확인 항목 두 개("ALI 레이어 입력 핀" · "템플릿이 ALI 구현")가 5.8.4 에서 되는 것으로 확인됐다.
+- 고칠 것: `bUseFootIK` 기본값이 false(계획 true) → `FootIKAlpha` 가 항상 0. `ABP_Template_Humanoid` 미저장.
+- 한 일: [B000080-review](review/B000080_foot_ik_p2_r1.md) 작성. [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P2 표 1 ~ 3번째 줄 ✅ · 4번째 ◐, "확인 수준" 메모 갱신, 피드백 기록 링크, 풀이 2) 에 `Get DeltaTime` / `Get Delta Time` 구분(로그에 남은 16:30 컴파일 오류가 계기)과 Bool 기본값 주의 추가. README 트리 추가.
+- 재확인(같은 날): `bUseFootIK` 기본값 true(자식 `ABP_Vivian` 도 true) · 저장됨 → B000080-review `완료`, 계획서 P2 넷째 줄 ✅.
+- 대기: PIE 에서 값 확인, `ABP_Vivian_Layers` · `AnimLayerClass`. 읽는 도중 MCP 로 컴파일을 한 번 실행했다(저장 · 그래프 수정 없음). 에셋은 커밋하지 않음.
+
+> [!summary] **Foot IK 계획서 P2 풀이 — `FootIKAlpha` 를 Thread Safe Update 에서 계산하는 법** `#foot-ik` `#anim-blueprint` `#thread-safe` `#plan`
+- 요청: "A000020_foot_ik_control_rig_plan 계획대로 작업을 진행중이야. p2 에서 '템플릿 Thread Safe Update 에서 입력 핀 값 계산 — FootIKAlpha = (bUseFootIK AND NOT bIsFalling) 을 0 ↔ 1 로 보간' 라는 부분을 어떻게 구현하면 좋을지 이해를 못했어. 더 자세히 설명한 설명문을 계획서에 추가해줘".
+- 판단: 참 / 거짓을 0 ~ 1 숫자로 바꾸고 `FInterp To Constant` 로 일정 속도 보간(걸리는 시간 = 1 ÷ 속도, 시작값 8 → 0.125초). 변수 3개(`bUseFootIK` · `FootIKBlendSpeed` · `FootIKAlpha`), 노드 5개(`NOT` → `AND` → `Select Float` → `FInterp To Constant` → `Set`)를 `Set bIsFalling` 뒤에 잇는다. 자기 변수만 읽으므로 Property Access 불필요.
+  스위치 `bUseFootIK` 는 지금은 기본값 true 인 변수로 두고, A000030-plan 의 `AnimFeatures.bFootIK` 는 그 계획서를 만들 때 Property Access 로 잇는다.
+  5.8 엔진 소스로 확인 — `KismetMathLibrary` 는 클래스 전체가 `BlueprintThreadSafe`, `BlueprintThreadSafeUpdateAnimation(float DeltaTime)`.
+- 한 일: [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P2 아래 "P2 풀이" 절 추가 (조각별 뜻 · 값의 흐름 · 변수 · 노드 순서 · 프레임별 숫자 예 · 확인표 · 튜닝). P2 표 넷째 줄에 안내 한 줄.
+- 대기: 실행은 사용자. ALI 레이어 입력이 Linked Anim Layer 노드에 핀으로 나오는지는 5.8 에디터에서 미확인(기존 "확인 수준" 항목). 에셋은 고치지 않았다.
+
+> [!summary] **아이들 브레이크 계획서 — 가만히 둘 때 나오는 1회성 대기 모션** `#idle-break` `#montage` `#character-blueprint` `#plan`
+- 요청: "vivian 아바타가 반복되지 않는 idle 모션이 조건을 만족시키면 재생되도록 하고싶어. … 마우스를 제외한 입력 디바이스(키보드, 게임 패드)에 입력을 하지 않으면 … idle 애니 n개 중 하나가 1/n 확률로 재생 … 끝난후 다시 루프인 idle … m 초 이후에 1/n 확률로 … 개선하거나 보완해야할 점이 있다면 개선 시켜. 또 … 어떤 용어로 부르면 좋을지 알려줘. 위 작업에 대한 작업 계획서를 작성해".
+- 판단: 용어는 **아이들 브레이크 (Idle Break)**, 이름 `AS_Vivian_Loco_IdleBreak_##`. 로직은 `BP_JUN_CharacterBase`(Tick), 세트는 `BP_Vivian` 의 배열 `IdleBreakAnims`, 재생은 `Play Slot Animation as Dynamic Montage`(`DefaultSlot`) — 템플릿 애님 블푸는 무수정.
+  "입력 없음" 은 장치를 가리지 않고 한가한 상태(이동 입력 없음 · 속도 0 · 공중 아님 · 몽타주 없음)가 이어진 시간으로 잰다 — 마우스 이동은 자연히 무시된다. 고친 점: 대기 시간은 범위에서 무작위(8 ~ 15초), 첫 번째도 대기 후, 직전 것 제외 뽑기(스위치로 순수 `1/n`), 이동 · 점프 입력 시 즉시 끊기.
+  5.8 엔진 소스로 확인 — 무작위 노드는 `NotBlueprintThreadSafe`(애님 블푸 Thread Safe 함수에서 못 씀 → 캐릭터 BP 에 둔 근거), `Montage Is Playing` 은 칸이 비면 "아무 몽타주" 판정, `Is Any Montage Playing` 은 블렌드 아웃 중에도 참.
+- 한 일: [A000060-plan](plan/A000060_idle_break_plan.md) 작성 (B0 ~ B5, 계약 4줄). README 트리 추가.
+- 대기: 실행은 사용자. `unreal-mcp` 가 연결되지 않아 `BP_JUN_CharacterBase` 의 현재 그래프는 읽지 못했다. 아이들 브레이크 시퀀스는 아직 없다. 에셋은 고치지 않았다.
+
+> [!summary] **`ToeTipIK_L` · `ToeTipIK_R` 의 정체와 용도 — Foot IK 계획서 8장** `#foot-ik` `#skeleton` `#maya` `#plan`
+- 요청: "vivian 아바타에는 발 끝에 위치한 ToeTipIK_L, ToeTipIK_R 본이 있어 … ik_foot_l · ik_foot_r 두 본만 필요하다면 ToeTipIK_L, ToeTipIK_R 은 어떤 용도로 쓸 수 있는지 정리해서 A000020_foot_ik_control_rig_plan 에 정리해줘. … 0010_vivian_rig_04.mb 을 참고해".
+- 조사: 마야 원본을 `mayapy` 로 읽기 전용으로 열었다. `ToeTipIK_*` 는 루트 `Armature` 의 자식 · 자식 없음 · 가중치 없음 · 들어오는 연결 없음, 기준 포즈 위치는 `Left_toe` 와 같다(바닥에서 4.9cm). 컨트롤 리그 파일에도 컨스트레인이 없어 애니메이션에서 키가 들어가지 않는다. `HandTipIK_*` 도 같은 처지.
+  함께 확인된 것 — 가중치 체인 `Left_leg → Left_knee → Left_ankle → Left_toe`, 루트 본 `Armature` 있음, 발목 높이 17.0cm, `AnkleAux_*` 는 무릎의 자식.
+- 판단: 지금은 멈춰 있는 본이라 IK 목표로 못 쓰고, 발목 자리가 아니라 `ik_foot_*` 를 대신하지도 못한다. 발끝을 따라가게 만들면 발의 두 번째 접지점 — 계단 모서리 발끝 보정(7장 3번)에 가장 쓸모 있다. 1단계에서는 쓰지 않고 그대로 둔다.
+- 한 일: [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) 에 8장(조사 · 못 쓰는 이유 · 용도 5개 · 따라가게 만드는 방법 3개 · 결정) 추가, P0 에 마야 확인 결과, P1 A안 확정, 4장 위험 2줄, 5장 본 대응표 갱신.
+- 대기: 언리얼 시퀀스 안에서 `ToeTipIK_*` 가 실제로 멈춰 있는지는 미확인(마야 쪽에서 추론). 마야 파일 · 에셋은 고치지 않았다.
+
+> [!summary] **콤보 공격 계획서 — 몽타주 섹션 · 입력 창 · 선입력** `#montage` `#combo` `#anim-notify` `#plan`
+- 요청: "이제 AM_*_Atk_Combo 에 대한 세팅을 하고싶어. 마우스 좌클릭을 연달아서 클릭하면 콤보공격의 애니인 AS_Vivian_Atk_Combo_01 ~ 03 이 연속으로 애니메이션 되도록 하고싶어. 해당 작업에 대한 계획서를 작성해".
+- 판단: 몽타주 하나에 섹션 3개(`Atk1` ~ `Atk3`, 연결 끊음). 입력 창은 엔진 기본 `Montage Notify Window`(`ComboWindow`)를 `Play Montage` 의 `On Notify Begin` · `End` 로 받는다 — `ANS_JUN_AttackWindow` 는 만들지 않는다. 창 전 클릭은 기억(선입력), 다음 타는 섹션 순서로 찾아 `BP_JUN_CharacterBase` 가 타 수 · 섹션 이름을 모른다. 전환은 `Request Slot Group Inertialization` + `Montage Jump to Section`. 템플릿 애님 블푸는 무수정.
+  MCP 로 읽은 현재 상태 — 시퀀스 1.0 · 1.0 · 1.667초, 몽타주는 `_01` 하나(1.0초), 공격 그래프는 1타용. 5.8 엔진 소스로 블루프린트 함수와 "새 섹션은 앞 섹션에 자동 연결" 을 확인.
+- 한 일: [A000050-plan](plan/A000050_attack_combo_montage_plan.md) 작성 (C0 ~ C6, 계약 4줄). A000010-plan 6장 2번에 링크, README 트리 추가.
+- 대기: 실행은 사용자. 타격 프레임(C0) · 섹션 점프 때 Inertialization 이 실제로 이어 주는지(C5)는 미확인. 에셋은 고치지 않았다.
+
+> [!summary] **빌드 화면 크기 전환 계획서 — 작은 · 중간 · 큰 창** `#packaging` `#window` `#game-user-settings` `#plan`
+- 요청: "프로젝트 빌드시 작은 화면, 중간화면, 큰 화면으로 볼 수 있는 세팅이 필요해. 해당 세팅을 하는 법을 문서에 추가 혹은 문서로 제작해".
+- 판단: 크기는 1280 × 720 · 1600 × 900 · 1920 × 1080 (16:9 창). 방법은 셋 — A 실행 인자 `.bat`(다시 빌드 불필요), B `BP_JUN_PlayerController` 의 `F6` · `F7` · `F8` + Game User Settings, C `Config/DefaultGameUserSettings.ini` 로 첫 실행을 중간 창. B + C 를 채택하고 A 는 바로 쓸 수 있게 적었다. 콘솔 `r.SetRes` 는 Shipping 에 없어 참고로만.
+  5.8 엔진 소스로 확인 — 실행 인자(`GameEngine.cpp`), 블루프린트 함수(`GameUserSettings.h`), 첫 실행 설정은 `Version=5` 가 있어야 읽힌다(`GameUserSettings.cpp`), `F1` ~ `F5` · `F9` 는 디버그 키(`BaseInput.ini`).
+- 한 일: [B000020-plan](plan/B000020_window_size_presets_plan.md) 작성 (W1 ~ W4, 문제 해결, 미확인). B000010-plan K4 에 링크 한 줄, README 트리 추가.
+- 대기: 실행은 사용자. `DefaultGameUserSettings.ini` 가 빌드에 실려 적용되는지는 빌드에서 확인. 에셋 · 설정 파일은 만들지 않았다.
+
+> [!summary] **첫 패키징 실패 진단 — `GameFeatureData` · K1 K2 미반영** `#packaging` `#cook` `#game-features` `#review`
+- 요청: "플랜대로 빌드했는데 아래 오류가 발생해 — `Cook failed` … `ExitCode=25 (Error_UnknownCookFailure)` … 또 다른 로그리포트가 있으면 검사하고 오류 원인 파악해".
+- 판단: 컴파일은 성공(임시 타깃, 34초 — B000010-plan 위험 1 해소), 쿠킹도 584개를 완주했다. 실패 사유는 쿠킹 로그의 유일한 `Error` — `Asset manager settings do not include a rule for assets of type GameFeatureData`. `AllToolsets` → `GameFeaturesToolset` → `GameFeatures` 로 켜진 플러그인이 내는 오류이고 에디터를 켤 때도 난다.
+  별개로 `DefaultEngine.ini` 의 `GameDefaultMap` 이 아직 템플릿 레벨이고 `DefaultGame.ini` 에 패키징 설정이 없어, 쿠킹 결과에 `LVL_JUN_AnimTest` 가 없다.
+- 한 일: [B000070-review](review/B000070_packaging_k3_r1.md) 작성. B000010-plan K3 에 피드백 기록, 6장에 `GameFeatureData` 줄, 4장 위험 1 · 2 에 확인 결과. README 트리 추가.
+- 대기: 사용자가 Asset Manager 항목 추가 · K1 K2 재설정 후 다시 패키징. 설정 파일은 고치지 않았다.
+- 이어서 "빌드 오류에 대한 상황과 해결 과정을 정리한 리뷰 문서를 제작해" → [A000030-review](review/A000030_first_packaging_cook_failure_review.md) 작성 — 시간 순서, 원인을 찾은 순서 · 지운 가설, 플러그인 사슬, 해결 선택지(A 채택 · B C 기각), 해결 진행표(3 ~ 7 미완), 남길 것 6개. 해결은 아직 적용 전이라 `status: 진행`.
+
+> [!summary] **패키징 결과물 폴더 — 저장소 루트 `Build/` 버전 폴더** `#packaging` `#build` `#convention`
+- 요청: "패키지 결과로 나온 파일을 모두 D:\D__2050_Project_JUN 경로에 버전 별로 관리하려고 하는데. 경로 구조를 어떻게 하면 좋을지 추천해줘" → "/Build/ 를 제외대상으로 해. 그리고 B000010-plan의 결정 ④ · K0 · 5장 · 7장을 고치고 A000020_unreal_folder_structure 문서에 방금 말한 폴더 구조를 추가해".
+- 판단: B000010-plan 은 결과물을 저장소 밖에 두라고 했다(안에 두면 추적 대상으로 보인다). `.gitignore` 에 `/Build/` 를 더하면 저장소 안에 둘 수 있다.
+  구조는 `Build/v<3자리>_<구성>_<날짜>/` — 패키징 1회 = 폴더 1개, 번호는 구성과 상관없이 하나로. `Project_JUN/Build/` 는 언리얼이 쓰는 이름이라 피했다.
+- 한 일: `.gitignore` 에 `/Build/` 추가. [B000010-plan](plan/B000010_windows_packaging_build_plan.md) 결정 ④ · K0 · K5 · 5장 · 7장(버전 · 커밋 열) 수정. [A000020-convention](conventions/A000020_unreal_folder_structure.md) 에 5장(트리 · 이름 규칙 · `BuildInfo.txt`) 추가. README 트리 설명 갱신.
+- 대기: 첫 패키징(K0 ~ K4)은 아직 하지 않았다. `Build/` 폴더도 아직 없다.
+
+> [!summary] **끊긴 소프트 참조(자기 옛 경로) 수정 → `JUN_UE` 툴 Asset Doctor** `#asset` `#soft-reference` `#asset-doctor`
+- 요청: "Fix Up Redirectors 해도 아래같은 메시지가 뜬다 — `…/Blueprint/BP_JUN_CharacterBase soft references a missing package: …/Bluprint/BP_JUN_CharacterBase` … 세 파일 백업하고 A 안대로 진행해" → "asset_doctor 라는 이름으로 해당 툴을 만들어 … PC 가 크래시났어. 크래시난 파일 있는지 조사하고 작업 재개해".
+- 원인: 폴더 이름을 `Bluprint` → `Blueprint` 로 고친 뒤에도 옛 경로가 리다이렉터가 아니라 **파일 안의 소프트 경로 목록**에 남아 있었다. 에디터로 다시 저장해도 지워지지 않는다.
+- 한 일: `000000_Common/Blueprint` 의 `BP_JUN_CharacterBase` · `BP_JUN_GameMode` · `BP_JUN_PlayerController` 에서 옛 경로를 가리키는 이름 테이블 인덱스(4 바이트)를 현재 경로의 인덱스로 덮어썼다 (파일 크기 그대로, 파일당 7 ~ 8 바이트 차이). 원본은 `Project_JUN/Saved/JUN_Backup/2026-12-16_stale_soft_path_fix/` (git 제외 폴더).
+  같은 기능을 `JUN_UE` 의 **`A00560_asset_doctor`**(`Tools > JUN > Asset > Asset Doctor...`, UE 5.4+)로 만들었다 — 가이드는 `JUN_UE/Docs/Tools/A00560_AssetDoctor.md`.
+- 크래시 조사: PC 가 두 번 꺼졌다(윈도우 이벤트 Kernel-Power 41, 09:10 · 09:33). `git fsck` 정상, Asset Doctor `cli.py scan` 으로 `/Game` 539개 — **손상된 파일 0**, 고칠 수 있는 옛 경로 0.
+- 남은 것: `Report only` 13건 — `MM_Attack_*` · `MM_WallJump` · `AS_Vivian_Atk_Combo_01~03` 이 없는 패키지(`/Game/Characters/Mannequins/Animations/EditableAnimations/LS_*`, `/Game/Characters/Mannequins/Meshes/SKM_Manny`)를 소프트 참조한다. 자기 옛 경로가 아니라 다른 에셋이라 툴이 고치지 않는다.
 
 > [!summary] **피직스 질문 — Post Process 없이 하는 길 · 평가 순서** `#physics` `#post-process-anim-blueprint` `#review`
 - 요청: "Post Process 를 안쓰고 같은 피직스 세팅을 할 수 있는지 … ABP_Vivian.uasset 이 작동한 뒤에 해당 애님블푸가 출력하는 애니를 Post Process 가 받아서 처리하는 건지 … 문서로 정리해".

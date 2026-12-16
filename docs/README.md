@@ -11,22 +11,28 @@ docs/
 ├── WORKLOG.md                 ← 작업 일지 (현재 월, 최신 날짜가 위). 지난 달은 worklog/YYYY-MM.md 로
 ├── conventions/               ← 오래 유지되는 "규칙". 바뀌면 갱신일을 남긴다
 │   ├── A000010_unreal_naming_convention.md   에셋 이름 규칙
-│   └── A000020_unreal_folder_structure.md    Content 경로 구조 규칙
+│   └── A000020_unreal_folder_structure.md    Content 경로 구조 규칙 · 원본(FBX) · 패키징 결과물(`Build/`) 폴더 규칙
 ├── plan/                      ← 한 번 실행하고 끝나는 "작업 계획서". 번호 = 실행 순서
 │   ├── A000010_template_anim_blueprint_plan.md   템플릿 애님 블푸 + Vivian 자식 애님 블푸
 │   ├── A000020_foot_ik_control_rig_plan.md       발 · 지면 정렬 Control Rig (Foot IK)
 │   ├── A000030_locomotion_warping_compare_plan.md   Distance Matching · Warping ON/OFF 비교 장치
 │   ├── A000040_vivian_physics_ambient_overlay_plan.md   Vivian 피직스(Kawaii · Post Process 애님 블푸) + 앰비언트 오버레이
-│   └── B000010_windows_packaging_build_plan.md   Windows 실행 파일 빌드(패키징) — LVL_JUN_AnimTest
+│   ├── A000050_attack_combo_montage_plan.md      콤보 공격 — `AM_*_Atk_Combo` 섹션 · 입력 창 · 선입력
+│   ├── A000060_idle_break_plan.md                아이들 브레이크 — 가만히 둘 때 나오는 1회성 대기 모션 (무작위 · 대기 시간)
+│   ├── B000010_windows_packaging_build_plan.md   Windows 실행 파일 빌드(패키징) — LVL_JUN_AnimTest
+│   └── B000020_window_size_presets_plan.md       빌드 화면 크기 전환 — 작은 · 중간 · 큰 창 (.bat · 키 · 첫 실행 기본값)
 └── review/                    ← 만든 결과물에 대한 질문 · 검토 기록. 번호 = 검토 순서
     ├── A000010_content_structure_review.md       Content 경로 구조 검토 (6자리 폴더 번호 · 공격 IA)
     ├── A000020_physics_post_process_vs_alternatives_review.md   피직스 — Post Process 없이 하는 길 · 메인 → Post Process 평가 순서
+    ├── A000030_first_packaging_cook_failure_review.md   첫 패키징 빌드 오류 — 상황과 해결 과정 (Cook failed · GameFeatureData)
     ├── B000010_abp_template_p3-4_r1.md           A000010-plan P3-4 피드백 1회차 (1차본)
     ├── B000020_abp_template_p3-4_r2.md           A000010-plan P3-4 피드백 2회차 (2차본 · 변수화 질문)
     ├── B000030_abp_template_p3-4_p4_r3.md        A000010-plan P3-4 · P4 피드백 3회차 (P3 마무리)
     ├── B000040_character_p5-1_p5-2_r1.md         A000010-plan P5-1 · P5-2 피드백 1회차 (입력 · 몽타주)
     ├── B000050_character_p5-3_p5-4_r1.md         A000010-plan P5-3 · P5-4 피드백 1회차 (캐릭터 베이스 · 플레이어 컨트롤러)
-    └── B000060_character_p5-5_p5-8_r1.md         A000010-plan P5-5 ~ P5-8 피드백 1회차 (첫 플레이: A 포즈 · 입력 없음)
+    ├── B000060_character_p5-5_p5-8_r1.md         A000010-plan P5-5 ~ P5-8 피드백 1회차 (첫 플레이: A 포즈 · 입력 없음)
+    ├── B000070_packaging_k3_r1.md                B000010-plan K3 피드백 1회차 (첫 패키징 실패: GameFeatureData · K1 K2 미반영)
+    └── B000080_foot_ik_p2_r1.md                  A000020-plan P2 피드백 1회차 (레이어 자리 · FootIKAlpha 계산: bUseFootIK 기본값)
 ```
 
 **왜 둘로 나누나** — 규칙은 모든 계획서가 참조하는 *기준*이고, 계획서는 *일회성 작업 기록*이다.

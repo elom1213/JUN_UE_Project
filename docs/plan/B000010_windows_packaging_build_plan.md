@@ -4,14 +4,14 @@ title: Windows 실행 파일 빌드(패키징) 계획서 — LVL_JUN_AnimTest �
 type: plan
 status: 계획
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 engine: UE 5.8.4
 tags: [unreal, packaging, build, windows, cook]
 ---
 
 # B000010 — Windows 실행 파일 빌드(패키징) 계획서
 
-> **상태** 계획 · **생성** 2026-12-15 · **엔진** UE 5.8.4
+> **상태** 계획 · **생성** 2026-12-15 · **갱신** 2026-12-16 (결과물 위치 — 저장소 밖 → 저장소 루트 `Build/` 버전 폴더) · **엔진** UE 5.8.4
 > **앞 문서** [A000010-plan](A000010_template_anim_blueprint_plan.md) (조작 가능한 Vivian) · **뒤 문서** [A000020-plan](A000020_foot_ik_control_rig_plan.md) (Foot IK)
 
 ---
@@ -27,7 +27,7 @@ tags: [unreal, packaging, build, windows, cook]
 | ① | 에디터 메뉴 **Platforms → Windows → Package Project** 로 만든다 | 처음 하는 빌드다. 명령줄(8장)은 같은 일을 하는 다른 입구이고, 익숙해진 뒤에 쓴다 |
 | ② | 첫 빌드는 **Development** 구성 | 콘솔(`~`) · 로그 · 화면 디버그 문자가 살아 있어서, 빌드에서만 나는 문제를 볼 수 있다. Shipping 은 그다음(K5) |
 | ③ | **`LVL_JUN_AnimTest` 한 장만** 넣는다 | 템플릿 레벨까지 쿠킹하면 시간 · 용량이 늘고, 실패 원인이 템플릿 쪽에서 나올 수 있다 |
-| ④ | 결과물은 **저장소 밖 폴더**에 둔다. git 에 넣지 않는다 | 수백 MB ~ 수 GB 의 생성물이다 |
+| ④ | 결과물은 **저장소 루트의 `Build/` 아래 버전 폴더**에 둔다 (`Build/v###_<구성>_<날짜>/`). git 에는 넣지 않는다 — `.gitignore` 의 `/Build/` | 수백 MB ~ 수 GB 의 생성물이다. 프로젝트 옆에 두면 버전별로 찾기 쉽다. 폴더 규칙은 [A000020-convention](../conventions/A000020_unreal_folder_structure.md) 5장 (2026-12-16 변경 — 처음 계획은 "저장소 밖 폴더") |
 | ⑤ | **A000020-plan(Foot IK) 전에 한 번** 만든다 | 아래 "언제 만드나" |
 
 **언제 만드나 — Foot IK 전에 한 번, 후에 다시 한 번.**
@@ -88,8 +88,10 @@ tags: [unreal, packaging, build, windows, cook]
 | ☐ | **File → Save All** | 저장되지 않은 변경은 빌드에 들어가지 않는다 |
 | ☐ | **끝내는 방법을 넣는다** (아래) | 빌드는 전체 화면으로 뜨고 마우스가 게임에 잡힌다. 넣지 않으면 `Alt+F4` 로만 끌 수 있다 |
 | ☐ | Platforms 메뉴에서 Windows 항목에 경고 아이콘이 없는지 | SDK 가 없으면 여기에 표시된다. 있으면 6장 |
-| ☐ | 결과물 폴더를 정한다 — **저장소 밖**, 경로가 짧고 한글 · 공백이 없는 곳 (예 `D:\Build\Project_JUN`) | 경로가 길면 Windows 의 260자 제한에 걸려 쿠킹이 실패할 수 있다 |
-| ☐ | 디스크 여유 **10 GB 이상** (프로젝트가 있는 드라이브 + 결과물 폴더 드라이브) | 쿠킹 중간물이 `Project_JUN/Saved/Cooked` 에, 결과물이 지정 폴더에 쌓인다 |
+| ☐ | `.gitignore` 에 `/Build/` 가 있는지 본다 (`git check-ignore Build/x` 가 `Build/x` 를 출력) | 없으면 결과물이 추적 대상으로 보인다 |
+| ☐ | 결과물 폴더를 만든다 — **`<저장소 루트>\Build\v###_<구성>_<날짜>`** (첫 빌드 예 `Build\v001_Dev_20261216`). 번호는 7장 표의 마지막 버전 + 1 | 패키징 1회 = 폴더 1개. 규칙은 [A000020-convention](../conventions/A000020_unreal_folder_structure.md) 5장 |
+| ☐ | 저장소 루트까지의 경로가 짧고 한글 · 공백이 없는지 본다 | 경로가 길면 Windows 의 260자 제한에 걸려 쿠킹이 실패할 수 있다. 버전 폴더 이름이 약 20자를 더한다 |
+| ☐ | 디스크 여유 **10 GB 이상** (저장소가 있는 드라이브) | 쿠킹 중간물이 `Project_JUN/Saved/Cooked` 에, 결과물이 `Build/` 에 쌓인다. 버전마다 결과물 전체 크기가 든다 |
 
 **끝내는 방법 — `Esc` 로 종료** (권장, 5분)
 
@@ -103,7 +105,7 @@ tags: [unreal, packaging, build, windows, cook]
 - 테스트용 임시 장치다. 입력 액션(`IA_*`)으로 만들지 않고 키 이벤트로 둔다 — 메뉴가 생기면 지운다.
 - 에디터 Play 에서 `Esc` 는 원래 "Play 종료" 단축키라 이 노드가 실행되지 않는다. 동작 확인은 빌드에서 한다.
 
-**완료 조건** — P5-8 6줄 통과, 전부 저장, 결과물 폴더 결정.
+**완료 조건** — P5-8 6줄 통과, 전부 저장, `Build/` 아래 이번 버전 폴더 생성.
 
 ### K1. 시작 레벨 지정 (5분)
 
@@ -164,6 +166,9 @@ tags: [unreal, packaging, build, windows, cook]
 
 **완료 조건** — "Packaging complete", 결과물 폴더에 `Windows/` 폴더가 생김.
 
+> **피드백 기록**
+> - [B000070-review](../review/B000070_packaging_k3_r1.md) — 2026-12-16, 첫 패키징 실패: 컴파일 성공(위험 1 해소) · 쿠킹 584개 완주 뒤 `GameFeatureData` 오류로 실패 · K1 K2 가 설정 파일에 없음
+
 ### K4. 실행 · 확인 (15분)
 
 **결과물 구조** (Development · Windows 기준)
@@ -190,6 +195,7 @@ tags: [unreal, packaging, build, windows, cook]
 | ☐ | `Project_JUN/Saved/Logs/Project_JUN.log` 에서 `Error` · `Warning: Accessed None` 검색 | 나오면 그 줄을 그대로 기록 — 다음 피드백의 근거 |
 
 **알아 둘 조작** — `Alt+Enter` 창 모드 전환 · `Alt+F4` 강제 종료 · 콘솔에서 `r.SetRes 1280x720w` 로 창 크기 지정 · `showdebug animation` 은 Development 에서만.
+작은 · 중간 · 큰 창을 `.bat` · 키 · 첫 실행 기본값으로 고르는 장치는 [B000020-plan](B000020_window_size_presets_plan.md).
 
 **완료 조건** — 위 6줄 통과. 결과물 폴더 크기와 빌드에 걸린 시간을 이 문서 7장에 적는다.
 
@@ -200,7 +206,7 @@ K4 가 통과한 뒤에만 한다.
 | ☐ | 작업 |
 |---|------|
 | ☐ | Platforms → Windows → Binary Configuration = **Shipping** (또는 K2 의 Build Configuration) |
-| ☐ | 결과물 폴더를 **Development 와 다른 곳**으로 (섞이지 않게) |
+| ☐ | 결과물 폴더를 **새 버전 폴더**로 (예 `Build\v003_Ship_<날짜>`) — Development 와 섞이지 않게 |
 | ☐ | Package Project → K4 표를 다시 본다 |
 
 - Shipping 에는 **콘솔 · `stat` · 화면 디버그 문자 · 실행 폴더의 로그가 없다.** `Print String` 도 화면에 나오지 않는다.
@@ -213,8 +219,8 @@ K4 가 통과한 뒤에만 한다.
 
 | # | 위험 | 영향 | 대응 |
 |---|------|------|------|
-| 1 | **기본값이 아닌 플러그인 때문에 컴파일이 필요할 수 있다.** 블루프린트 전용 프로젝트는 엔진에 들어 있는 미리 만든 게임 실행 파일을 쓰는데, `.uproject` 가 기본 구성에 없는 런타임 플러그인(`GameplayStateTree` · `ModelContextProtocol`)을 켜면 에디터가 프로젝트 전용 실행 파일을 **임시로 컴파일**하려 한다 | Visual Studio 와 C++ 빌드 도구가 필요하다. 설치돼 있어도 UE 5.8 이 요구하는 버전과 맞지 않으면 K3 의 첫 단계에서 실패한다. **이 프로젝트에서 실제로 컴파일이 일어나는지는 확인하지 못했다** — 첫 빌드 로그로 판가름 난다 | 6장 "컴파일" 줄. 근본 대응은 게임에 필요 없는 플러그인을 게임 타깃에서 빼는 것(아래) |
-| 2 | 에디터 도구 플러그인(`ModelContextProtocol` · `AllToolsets`)이 **게임 빌드에 함께 들어간다** | 용량이 늘고, 실행 중 MCP 서버(포트 8000)를 여는 코드가 게임에 포함될 수 있다 | `.uproject` 에서 두 플러그인에 `"TargetAllowList": ["Editor"]` 를 더한다(`ModelingToolsEditorMode` 에 이미 쓰인 방식). **`.uproject` 는 git 추적 파일이고 MCP 연결에 영향을 줄 수 있으므로**, 첫 빌드가 실패하거나 포트가 열리는 것을 확인한 뒤에 사용자가 정한다 |
+| 1 | **기본값이 아닌 플러그인 때문에 컴파일이 필요할 수 있다.** 블루프린트 전용 프로젝트는 엔진에 들어 있는 미리 만든 게임 실행 파일을 쓰는데, `.uproject` 가 기본 구성에 없는 런타임 플러그인(`GameplayStateTree` · `ModelContextProtocol`)을 켜면 에디터가 프로젝트 전용 실행 파일을 **임시로 컴파일**하려 한다 | Visual Studio 와 C++ 빌드 도구가 필요하다. 설치돼 있어도 UE 5.8 이 요구하는 버전과 맞지 않으면 K3 의 첫 단계에서 실패한다. **이 프로젝트에서 실제로 컴파일이 일어나는지는 확인하지 못했다** — 첫 빌드 로그로 판가름 난다 | 6장 "컴파일" 줄. 근본 대응은 게임에 필요 없는 플러그인을 게임 타깃에서 빼는 것(아래). **2026-12-16 첫 빌드에서 확인 — 컴파일이 일어났고 성공했다** (34초, Visual Studio 2026 의 14.44 툴체인. [B000070-review](../review/B000070_packaging_k3_r1.md) 2.1) |
+| 2 | 에디터 도구 플러그인(`ModelContextProtocol` · `AllToolsets`)이 **게임 빌드에 함께 들어간다** | 용량이 늘고, 실행 중 MCP 서버(포트 8000)를 여는 코드가 게임에 포함될 수 있다 | `.uproject` 에서 두 플러그인에 `"TargetAllowList": ["Editor"]` 를 더한다(`ModelingToolsEditorMode` 에 이미 쓰인 방식). **`.uproject` 는 git 추적 파일이고 MCP 연결에 영향을 줄 수 있으므로**, 첫 빌드가 실패하거나 포트가 열리는 것을 확인한 뒤에 사용자가 정한다. 이 제한은 **쿠킹 오류에는 효과가 없다** — 쿠킹은 에디터 프로세스가 하므로 에디터 전용 플러그인도 로드된다 |
 | 3 | Experimental 플러그인의 쿠킹 오류 | K3 실패 | 오류 줄의 플러그인 이름을 보고 2번 대응 |
 | 4 | **레벨이 `JUN/` 밖의 템플릿 콘텐츠를 참조한다** (`CubeColors` · `Materials` · `ThirdPerson` · `LevelPrototyping`) | 빌드에는 문제없다(참조를 따라 포함된다). 다만 이 폴더들은 git 에 올라가지 않으므로 **다른 PC 에서 레벨을 열면 재질이 빠져 보일 수 있다**. A000010-plan P1 은 `LevelPrototyping` 만 레벨 안에서 허용했다 | 급하지 않다. 정리하려면 `CubeColors` · `Materials` · `ThirdPerson` 재질을 `LevelPrototyping` 재질로 바꾸거나 `000000_Common` 으로 옮긴다 |
 | 5 | 패키징 중 PC 종료 | 빌드 중단 | K3 의 메모 — 다시 실행. 에셋은 안전 |
@@ -229,7 +235,8 @@ K4 가 통과한 뒤에만 한다.
 | `Config/DefaultEngine.ini` (K1) · `Config/DefaultGame.ini` (K2) | **추적** — 커밋한다 | 다른 PC 도 같은 설정으로 빌드한다 |
 | `BP_JUN_PlayerController.uasset` (K0 의 `Esc`) | 에셋 — 이 저장소의 에셋 푸시 규칙을 따른다 | |
 | `Project_JUN/Saved/Cooked` · `Saved/StagedBuilds` · `Intermediate` | 제외됨 (`.gitignore`) | 지워도 다음 빌드에서 다시 만든다 |
-| 결과물 폴더 | **저장소 밖** | 저장소 안에 두면 `.gitignore` 에 걸리지 않아 추적 대상으로 보인다 |
+| `.gitignore` 의 `/Build/` 줄 | **추적** — 커밋한다 | 모든 PC 에서 결과물 폴더가 제외된다 |
+| 결과물 폴더 `Build/` (저장소 루트) | 제외됨 (`.gitignore` 의 `/Build/`) | 버전 폴더 · `BuildInfo.txt` · 로그 사본 전부 git 에 남지 않는다. **버전 이력은 7장 표가 맡는다** — `Build/` 를 지워도 표는 남는다 |
 
 ---
 
@@ -241,7 +248,8 @@ K4 가 통과한 뒤에만 한다.
 | **컴파일** — `requires a temporary target` · `Unable to find a valid toolchain` · `No compatible Visual Studio` · `error C…` · `error MSB…` | 4장 위험 1 | ① VS Installer 에서 **Desktop development with C++** · **Game development with C++** 워크로드 설치. ② 그래도 안 되면 로그가 요구하는 컴파일러 버전을 VS Installer 의 Individual components 에서 설치. ③ 4장 위험 2 의 `TargetAllowList` 로 플러그인을 에디터 전용으로 제한하고 다시 시도 |
 | `Plugin '…' failed to load because module '…' could not be found` (실행할 때) | 런타임 플러그인 모듈이 빌드에 없음 | 위와 같음 (③ 이 가장 빠르다) |
 | `LogCook: Error:` + 에셋 경로 | 그 에셋이 깨졌거나 참조가 끊김 | 에디터에서 그 에셋을 열어 컴파일 · 저장. 쓰지 않는 에셋이면 K2 의 맵 목록이 한 장인지 확인 |
-| `Unknown Cook Failure` · `ExitCode=25` 만 보임 | 결과 요약 줄 | 로그 **위쪽**에서 첫 `Error:` 를 찾는다 |
+| `Unknown Cook Failure` · `ExitCode=25` 만 보임 | 결과 요약 줄 | 로그 **위쪽**에서 첫 `Error:` 를 찾는다. 쿠킹의 원인은 UAT 로그 폴더의 **`Cook-<날짜-시각>.txt`** 에 있다 |
+| `LogGameFeatures: Error: Asset manager settings do not include a rule for assets of type GameFeatureData` (쿠킹은 끝까지 가는데 `Cook failed`) | `AllToolsets` → `GameFeaturesToolset` → `GameFeatures` 플러그인이 켜져 있는데 Asset Manager 에 `GameFeatureData` 항목이 없다. 에디터를 켤 때도 나는 오류이고, 쿠킹에서는 `Error` 하나로 실패가 된다 (2026-12-16 첫 빌드) | Project Settings → Game → Asset Manager → Primary Asset Types to Scan 에 `GameFeatureData` 를 더한다 — [B000070-review](../review/B000070_packaging_k3_r1.md) 고칠 것 1 |
 | 경로가 너무 길다는 오류 (`path too long` · `260`) | 결과물 폴더 경로가 김 | 더 짧은 폴더로 (K0) |
 | 실행하면 템플릿 레벨 · 마네킹 | Game Default Map | K1 |
 | 실행하면 검은 화면 | 시작 레벨이 쿠킹되지 않았거나 Player Start 없음 | K2 의 맵 목록, 레벨의 Player Start |
@@ -253,9 +261,16 @@ K4 가 통과한 뒤에만 한다.
 
 ## 7. 실행 기록 (빌드할 때 채운다)
 
-| 날짜 | 구성 | 걸린 시간 | 결과물 크기 | 컴파일이 일어났나 (위험 1) | 메모 |
-|------|------|-----------|-------------|-----------------------------|------|
-| | Development | | | | |
+패키징이 **성공할 때마다 한 줄**. 이 표가 버전 목록이다 (`Build/` 는 git 에 없다).
+
+| 버전 (폴더 이름) | 날짜 | 구성 | 커밋 | 걸린 시간 | 결과물 크기 | 컴파일이 일어났나 (위험 1) | 메모 |
+|------------------|------|------|------|-----------|-------------|-----------------------------|------|
+| `v001_Dev_<날짜>` | | Development | | | | | |
+
+- **버전** — `Build/` 아래 폴더 이름 그대로. 번호는 구성과 상관없이 하나로 이어 붙인다 (Dev 다음에 Ship 을 만들면 `v002_Ship_…`).
+- **커밋** — 빌드할 때의 `git rev-parse --short HEAD`. 커밋하지 않은 에셋 변경이 있으면 메모에 적는다 (해시만으로는 빌드 내용이 정해지지 않는다).
+- **실패한 빌드는 줄을 만들지 않는다.** 버전 폴더를 비우고 같은 번호로 다시 한다. 실패 원인은 메모나 피드백 문서에.
+- 같은 내용을 버전 폴더의 `BuildInfo.txt` 에도 적고, 패키징 로그(K3 의 `Log.txt`)를 `UAT_Log.txt` 로 복사해 둔다 — 형식은 [A000020-convention](../conventions/A000020_unreal_folder_structure.md) 5.3.
 
 ---
 
