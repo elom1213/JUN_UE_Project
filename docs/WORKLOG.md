@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -26,6 +26,14 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 ---
 
 ## 2026-12-16
+
+> [!summary] **끊긴 소프트 참조(자기 옛 경로) 수정 → `JUN_UE` 툴 Asset Doctor** `#asset` `#soft-reference` `#asset-doctor`
+- 요청: "Fix Up Redirectors 해도 아래같은 메시지가 뜬다 — `…/Blueprint/BP_JUN_CharacterBase soft references a missing package: …/Bluprint/BP_JUN_CharacterBase` … 세 파일 백업하고 A 안대로 진행해" → "asset_doctor 라는 이름으로 해당 툴을 만들어 … PC 가 크래시났어. 크래시난 파일 있는지 조사하고 작업 재개해".
+- 원인: 폴더 이름을 `Bluprint` → `Blueprint` 로 고친 뒤에도 옛 경로가 리다이렉터가 아니라 **파일 안의 소프트 경로 목록**에 남아 있었다. 에디터로 다시 저장해도 지워지지 않는다.
+- 한 일: `000000_Common/Blueprint` 의 `BP_JUN_CharacterBase` · `BP_JUN_GameMode` · `BP_JUN_PlayerController` 에서 옛 경로를 가리키는 이름 테이블 인덱스(4 바이트)를 현재 경로의 인덱스로 덮어썼다 (파일 크기 그대로, 파일당 7 ~ 8 바이트 차이). 원본은 `Project_JUN/Saved/JUN_Backup/2026-12-16_stale_soft_path_fix/` (git 제외 폴더).
+  같은 기능을 `JUN_UE` 의 **`A00560_asset_doctor`**(`Tools > JUN > Asset > Asset Doctor...`, UE 5.4+)로 만들었다 — 가이드는 `JUN_UE/Docs/Tools/A00560_AssetDoctor.md`.
+- 크래시 조사: PC 가 두 번 꺼졌다(윈도우 이벤트 Kernel-Power 41, 09:10 · 09:33). `git fsck` 정상, Asset Doctor `cli.py scan` 으로 `/Game` 539개 — **손상된 파일 0**, 고칠 수 있는 옛 경로 0.
+- 남은 것: `Report only` 13건 — `MM_Attack_*` · `MM_WallJump` · `AS_Vivian_Atk_Combo_01~03` 이 없는 패키지(`/Game/Characters/Mannequins/Animations/EditableAnimations/LS_*`, `/Game/Characters/Mannequins/Meshes/SKM_Manny`)를 소프트 참조한다. 자기 옛 경로가 아니라 다른 에셋이라 툴이 고치지 않는다.
 
 > [!summary] **피직스 질문 — Post Process 없이 하는 길 · 평가 순서** `#physics` `#post-process-anim-blueprint` `#review`
 - 요청: "Post Process 를 안쓰고 같은 피직스 세팅을 할 수 있는지 … ABP_Vivian.uasset 이 작동한 뒤에 해당 애님블푸가 출력하는 애니를 Post Process 가 받아서 처리하는 건지 … 문서로 정리해".
