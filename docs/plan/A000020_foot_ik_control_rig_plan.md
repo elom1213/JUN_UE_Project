@@ -110,15 +110,19 @@ tags: [unreal, control-rig, foot-ik, ik, vivian, anim-layer]
 
 | ☐ | 작업 |
 |---|------|
-| ☐ | `ALI_Humanoid_Layers` 에 레이어 **`LL_SkeletalControls`** 추가 — 입력 포즈 하나를 받아 포즈 하나를 돌려주는 "필터" 레이어. 입력 핀: `FootIKAlpha`(Float) · `bUseStrideWarping` · `bUseOrientationWarping`(Bool) · `StrideScale` · `LocomotionAngle`(Float) |
-| ☐ | `ABP_Template_Humanoid` 가 이 ALI 를 **구현**(Class Settings → Interfaces) — 기본 구현은 **입력 포즈를 그대로 통과**. 아무 레이어도 연결되지 않은 아바타도 정상 동작 |
-| ☐ | 템플릿 AnimGraph 끝단: `… → Slot → [LL_SkeletalControls] → Inertialization → Output` — 몽타주(공격) 위에도 발 IK 가 걸린다 |
-| ☐ | 템플릿 Thread Safe Update 에서 입력 핀 값 계산 — `FootIKAlpha` = (`bUseFootIK` AND NOT `bIsFalling`) 을 0 ↔ 1 로 보간 — **만드는 법은 아래 "P2 풀이"** |
+| ✅ | `ALI_Humanoid_Layers` 에 레이어 **`LL_SkeletalControls`** 추가 — 입력 포즈 하나를 받아 포즈 하나를 돌려주는 "필터" 레이어. 입력 핀: `FootIKAlpha`(Float) · `bUseStrideWarping` · `bUseOrientationWarping`(Bool) · `StrideScale` · `LocomotionAngle`(Float) |
+| ✅ | `ABP_Template_Humanoid` 가 이 ALI 를 **구현**(Class Settings → Interfaces) — 기본 구현은 **입력 포즈를 그대로 통과**. 아무 레이어도 연결되지 않은 아바타도 정상 동작 |
+| ✅ | 템플릿 AnimGraph 끝단: `… → Slot → [LL_SkeletalControls] → Inertialization → Output` — 몽타주(공격) 위에도 발 IK 가 걸린다 |
+| ◐ | 템플릿 Thread Safe Update 에서 입력 핀 값 계산 — `FootIKAlpha` = (`bUseFootIK` AND NOT `bIsFalling`) 을 0 ↔ 1 로 보간 — **만드는 법은 아래 "P2 풀이"** |
 | ☐ | `ABP_Vivian_Layers` 생성 — 위치 `000010_Vivian/Blueprint/`, 스켈레톤 `SKEL_Vivian_v001`, `ALI_Humanoid_Layers` 구현, `LL_SkeletalControls` 안에 Control Rig 노드(P3) |
 | ☐ | `BP_JUN_CharacterBase` 에 변수 `AnimLayerClass`(Anim Instance 클래스, Instance Editable) + BeginPlay → `Mesh.Link Anim Class Layers(AnimLayerClass)` (값이 있을 때만). `BP_Vivian` 이 `ABP_Vivian_Layers` 를 채운다 |
 
-> **확인 수준** — "ALI 레이어에 입력 핀을 둘 수 있다" · "템플릿 애님 블푸가 ALI 를 구현할 수 있다" 는 UE5 레이어 기능 설명을 근거로 한 것이고 **5.8 에디터에서 직접 확인하지 않았다.**
-> 안 되면: 입력 핀 대신 레이어 애님 블푸가 `Get Owning Actor` → `BP_JUN_CharacterBase` 의 플래그를 직접 읽는다(위쪽 Cast — 허용).
+> **확인 수준** — "ALI 레이어에 입력 핀을 둘 수 있다" · "템플릿 애님 블푸가 ALI 를 구현할 수 있다" 는 **2026-12-16 에 5.8.4 에디터에서 확인됐다** (B000080-review).
+> 레이어 입력 다섯 개가 템플릿의 Linked Anim Layer 노드에 핀으로 나오고, `FootIKAlpha` 가 연결돼 있다. 아래 대안은 쓰지 않는다.
+> ~~안 되면: 입력 핀 대신 레이어 애님 블푸가 `Get Owning Actor` → `BP_JUN_CharacterBase` 의 플래그를 직접 읽는다(위쪽 Cast — 허용).~~
+
+> **피드백 기록**
+> - [B000080-review](../review/B000080_foot_ik_p2_r1.md) — 2026-12-16, 1 ~ 4번째 줄 · 풀이 1) ~ 3): 그래프 · 레이어 · 핀 연결 맞음, `bUseFootIK` 기본값 false · 미저장
 
 **완료 조건** — `ABP_Vivian_Layers` 의 레이어가 비어 있는(통과) 상태로 연결돼도 P6 (A000010) 검증표가 그대로 통과한다.
 
@@ -174,7 +178,10 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 - 세 노드(`Select Float` · `FInterp To Constant` · 불리언 연산) 모두 `KismetMathLibrary` 의 함수이고, 이 클래스는 **통째로 `BlueprintThreadSafe`** 로 표시돼 있다
   (5.8 엔진 소스 `Kismet/KismetMathLibrary.h` 의 `UCLASS(meta=(BlueprintThreadSafe …))` 로 확인). Thread Safe 함수 안에서 경고 없이 쓸 수 있다.
 - 읽는 값이 전부 **애님 블푸 자신의 변수**라서 Property Access 가 필요 없다. (Property Access 는 `MovementComponent` 처럼 **다른 객체**의 값을 읽을 때만 필요했다 — [A000010-plan](A000010_template_anim_blueprint_plan.md) P3-3.)
-- `Delta Time` 은 함수 노드(보라색 시작 노드)에 이미 나와 있는 출력 핀이다. `Get World Delta Seconds` 같은 노드는 쓰지 않는다(Thread Safe 가 아니다).
+- `Delta Time` 은 함수 노드(보라색 시작 노드)에 이미 나와 있는 출력 핀이다. 선을 길게 끌기 싫으면 우클릭 검색에서 **`Get DeltaTime`**(붙여 쓴 이름, 핀이 출력 하나뿐인 노드 — 함수 입력을 읽는다)을 쓴다.
+  이름이 비슷한 **`Get Delta Time`**(띄어 쓴 이름, `Context` 입력 핀이 있는 노드)은 다른 것이다 — 쓰면 컴파일 오류 *"'Context' in action 'GetDeltaTime' must have an input wired into it"* 가 난다 (2026-12-16 실제로 겪음, B000080-review).
+  `Get World Delta Seconds` 도 쓰지 않는다(Thread Safe 가 아니다).
+- `bUseFootIK` 의 **기본값 true 는 직접 넣어야 한다** — Bool 변수는 만들면 false 다. 변수 선택 → Details → Default Value (칸이 안 보이면 먼저 Compile).
 
 **3) 템플릿 AnimGraph 에서 핀에 물리기** — `LL_SkeletalControls` 노드(Linked Anim Layer)를 선택하면 P2 첫 줄에서 만든 입력 `FootIKAlpha` 가 **핀으로** 보인다.
 그 핀에 변수 `FootIKAlpha` 를 `Get` 해서 연결한다(또는 디테일 패널에서 핀 바인딩). 이것으로 템플릿 쪽 작업은 끝이고, 받는 쪽은 P4 둘째 줄이다.

@@ -31,7 +31,8 @@ docs/
     ├── B000040_character_p5-1_p5-2_r1.md         A000010-plan P5-1 · P5-2 피드백 1회차 (입력 · 몽타주)
     ├── B000050_character_p5-3_p5-4_r1.md         A000010-plan P5-3 · P5-4 피드백 1회차 (캐릭터 베이스 · 플레이어 컨트롤러)
     ├── B000060_character_p5-5_p5-8_r1.md         A000010-plan P5-5 ~ P5-8 피드백 1회차 (첫 플레이: A 포즈 · 입력 없음)
-    └── B000070_packaging_k3_r1.md                B000010-plan K3 피드백 1회차 (첫 패키징 실패: GameFeatureData · K1 K2 미반영)
+    ├── B000070_packaging_k3_r1.md                B000010-plan K3 피드백 1회차 (첫 패키징 실패: GameFeatureData · K1 K2 미반영)
+    └── B000080_foot_ik_p2_r1.md                  A000020-plan P2 피드백 1회차 (레이어 자리 · FootIKAlpha 계산: bUseFootIK 기본값)
 ```
 
 **왜 둘로 나누나** — 규칙은 모든 계획서가 참조하는 *기준*이고, 계획서는 *일회성 작업 기록*이다.

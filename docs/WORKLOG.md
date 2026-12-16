@@ -27,6 +27,15 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-16
 
+> [!summary] **Foot IK P2 피드백 1회차 — 레이어 자리 · `FootIKAlpha` 계산** `#foot-ik` `#anim-blueprint` `#anim-layer` `#review` `#mcp`
+- 요청: "A000020_foot_ik_control_rig_plan 작업을 이제 진행하고 있어. 계획서의 P2 의 2) 인 'Blueprint Thread Safe Update Animation 함수에 노드 추가' 까지 작업을 했어. 작업 진행에 관련된 리뷰 문서를 작성해".
+- 진단(`unreal-mcp`): 함수 그래프가 계획과 같다 — `Set bIsFalling` 뒤에 `NOT` → `AND bUseFootIK` → `Select Float`(1.0 / 0.0) → `FInterp To Constant` → `Set FootIKAlpha`. 컴파일 오류 · 경고 없음.
+  요청보다 더 나가 있다 — `ALI_Humanoid_Layers` 의 `LL_SkeletalControls`(입력 5개), 템플릿의 통과 구현, AnimGraph `Slot → LL_SkeletalControls → Inertialization`, 레이어 노드 `FootIKAlpha` 핀 연결까지 됨.
+  계획서의 미확인 항목 두 개("ALI 레이어 입력 핀" · "템플릿이 ALI 구현")가 5.8.4 에서 되는 것으로 확인됐다.
+- 고칠 것: `bUseFootIK` 기본값이 false(계획 true) → `FootIKAlpha` 가 항상 0. `ABP_Template_Humanoid` 미저장.
+- 한 일: [B000080-review](review/B000080_foot_ik_p2_r1.md) 작성. [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P2 표 1 ~ 3번째 줄 ✅ · 4번째 ◐, "확인 수준" 메모 갱신, 피드백 기록 링크, 풀이 2) 에 `Get DeltaTime` / `Get Delta Time` 구분(로그에 남은 16:30 컴파일 오류가 계기)과 Bool 기본값 주의 추가. README 트리 추가.
+- 대기: 고칠 것 2개, PIE 에서 값 확인, `ABP_Vivian_Layers` · `AnimLayerClass`. 읽는 도중 MCP 로 컴파일을 한 번 실행했다(저장 · 그래프 수정 없음). 에셋은 커밋하지 않음.
+
 > [!summary] **Foot IK 계획서 P2 풀이 — `FootIKAlpha` 를 Thread Safe Update 에서 계산하는 법** `#foot-ik` `#anim-blueprint` `#thread-safe` `#plan`
 - 요청: "A000020_foot_ik_control_rig_plan 계획대로 작업을 진행중이야. p2 에서 '템플릿 Thread Safe Update 에서 입력 핀 값 계산 — FootIKAlpha = (bUseFootIK AND NOT bIsFalling) 을 0 ↔ 1 로 보간' 라는 부분을 어떻게 구현하면 좋을지 이해를 못했어. 더 자세히 설명한 설명문을 계획서에 추가해줘".
 - 판단: 참 / 거짓을 0 ~ 1 숫자로 바꾸고 `FInterp To Constant` 로 일정 속도 보간(걸리는 시간 = 1 ÷ 속도, 시작값 8 → 0.125초). 변수 3개(`bUseFootIK` · `FootIKBlendSpeed` · `FootIKAlpha`), 노드 5개(`NOT` → `AND` → `Select Float` → `FInterp To Constant` → `Set`)를 `Set bIsFalling` 뒤에 잇는다. 자기 변수만 읽으므로 Property Access 불필요.
