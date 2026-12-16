@@ -3,13 +3,14 @@ id: A000020-convention
 title: 언리얼 Content 경로 구조 규칙 — Project_JUN
 type: convention
 created: 2026-12-10
-updated: 2026-12-11
+updated: 2026-12-13
 tags: [unreal, folder, convention]
 ---
 
 # A000020 — 언리얼 Content 경로 구조 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-11 (문서 ID · frontmatter, `AS_` 접두사, 레벨 폴더 `Map` → `Level`, 레벨 접두사 `LVL_`, 폴더 번호 6자리 · 공격 IA · 레이어 에셋)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-13 (4장 원본 · FBX 관리 규칙 — 원본 루트 미러, FBX 이름 = 에셋 이름, 재임포트 경로)
+> 이전 갱신 2026-12-11 (문서 ID · frontmatter, `AS_` 접두사, 레벨 폴더 `Map` → `Level`, 레벨 접두사 `LVL_`, 폴더 번호 6자리 · 공격 IA · 레이어 에셋)
 > 이름 규칙은 [A000010-convention](A000010_unreal_naming_convention.md).
 
 ---
@@ -100,10 +101,61 @@ BP_Vivian ──▶ BP_JUN_CharacterBase              (000010 → 000000)
 - `/Game/JUN/000000_Common/` · `000010_Vivian/Animation` · `000010_Vivian/Blueprint` 는 계획서 [A000010-plan](../plan/A000010_template_anim_blueprint_plan.md) P1 에서 만든다.
 - 템플릿 레벨 `Lvl_ThirdPerson` 은 참고용으로 남기고, 검증은 `LVL_JUN_AnimTest` 에서 한다.
 
-## 4. 디스크 쪽 (마야 원본)
+## 4. 디스크 쪽 (원본 · FBX)
 
-언리얼 밖의 원본(마야 씬 · FBX)은 이 저장소에 두지 않는다면 최소한 **같은 번호 · 같은 이름**을 쓴다.
+언리얼 밖의 원본(마야 씬 · FBX · 텍스처 이미지)은 이 저장소 밖, **원본 루트**에 두고 `/Game/JUN/` 과 같은 구조로 관리한다.
+목적 — **FBX 경로와 이름만 보고 어느 언리얼 에셋을 만들거나 덮어쓰는 파일인지 바로 안다.**
+
+### 4.1 원본 루트
 
 ```
-<원본 루트>/000010_Vivian/Animation/Locomotion/AS_Vivian_Loco_Walk_Fwd.ma   → 같은 이름 .fbx → 같은 이름 에셋
+E:\011_Project_JUN_Src\          ↔  /Game/JUN/
 ```
+
+- 원본 루트는 언리얼 `Content/` **밖**에 둔다. 안에 두면 에디터 자동 임포트(Auto Reimport)가 FBX 를 건드릴 수 있다.
+- 원본 루트는 git 에 들어가지 않는다 → **백업은 따로** 한다(클라우드 동기화 또는 LFS 저장소 — 미정).
+
+### 4.2 대응 규칙 (한 줄)
+
+```
+<원본 루트>\<번호폴더>\<하위경로>\<에셋이름>.fbx   ↔   /Game/JUN/<번호폴더>/<하위경로>/<에셋이름>
+```
+
+| 원본 | 언리얼 에셋 |
+| --- | --- |
+| `E:\011_Project_JUN_Src\000010_Vivian\Rig\SK_Vivian_v001.fbx` | `/Game/JUN/000010_Vivian/Rig/SK_Vivian_v001` |
+| `E:\011_Project_JUN_Src\000010_Vivian\Animation\Locomotion\AS_Vivian_Loco_Walk_Fwd.fbx` | `/Game/JUN/000010_Vivian/Animation/Locomotion/AS_Vivian_Loco_Walk_Fwd` |
+| `E:\011_Project_JUN_Src\000010_Vivian\Texture\T_Vivian_Body_D.png` | `/Game/JUN/000010_Vivian/Texture/T_Vivian_Body_D` |
+
+- **폴더 이름은 대소문자까지 언리얼과 같게** 쓴다(`Rig`, `RIg` 아님). 윈도우는 대소문자를 가리지 않아 티가 안 나지만, 스크립트 비교 · git 에서는 다른 경로다.
+- **하위 폴더 깊이도 같게** 쓴다. 언리얼이 `Animation/Locomotion/` 이면 원본도 `Animation\Locomotion\`.
+- 마야 씬(`.ma`)은 FBX 와 **같은 폴더 · 같은 이름**에 둔다 — `AS_Vivian_Loco_Walk_Fwd.ma` → `AS_Vivian_Loco_Walk_Fwd.fbx`.
+
+### 4.3 미러는 "임포트로 생기는 에셋"만
+
+원본 루트에는 **파일을 임포트해서 생기는 에셋의 폴더만** 만든다. 에디터에서 만드는 에셋은 원본 파일이 없다.
+
+| 원본이 있음 (원본 루트에 폴더 있음) | 원본이 없음 (원본 루트에 폴더 없음) |
+| --- | --- |
+| `SK_` (스켈레탈 메시) → `Rig\` | `SKEL_` · `PHY_` — `SK_` 임포트 때 자동 생성 |
+| `AS_` (애님 시퀀스) → `Animation\<분류>\` | `CR_` · `ABP_` · `BS_` · `AM_` — 에디터에서 생성 |
+| `T_` (텍스처) → `Texture\` | `M_` · `MI_` → `Material/`, `BP_` → `Blueprint/` |
+
+`000000_Common` 은 지금 임포트 에셋이 없어 원본 루트에 **빈 번호 폴더만** 둔다. 공용 FBX 가 생기면 같은 규칙으로 하위 폴더를 만든다.
+
+### 4.4 FBX 이름 = 덮어쓸 에셋 이름 (버전 번호 포함)
+
+FBX 는 에셋을 **처음 만들 때와 업데이트해서 덮어쓸 때** 둘 다 같은 파일을 쓴다. 그래서 FBX 이름은 **덮어쓸 에셋 이름과 항상 똑같다.**
+
+- 메시를 고쳐도 `SK_Vivian_v001.fbx` 를 **같은 이름으로 덮어쓴다.** `SK_Vivian_v002.fbx` 로 저장하지 않는다 — 이름이 어긋나거나, 새 에셋이 생겨 ABP · BP · 애니메이션의 스켈레톤 참조를 모두 바꿔야 한다.
+- 작업 이력은 **마야 씬 쪽**에서 남긴다 — 예: `_History\SK_Vivian_v001_w003.ma`(작업 회차 `w###`). FBX 는 늘 최신 하나.
+- 에셋 이름의 `v###` 은 **스켈레톤 호환이 깨지는 변경**(본 추가 · 삭제 · 이름 변경, 예: 루트 본 · `ik_foot_*` 추가)일 때만 올린다. 그때는 새 에셋 · 새 FBX 를 함께 만든다.
+
+### 4.5 재임포트 경로를 PC 마다 같게 (권장, 미적용)
+
+언리얼은 에셋 안에 원본 FBX 의 **절대 경로**를 적어 두고 Reimport 때 그 경로를 찾는다. 다른 PC 에서 원본이 다른 드라이브에 있으면 Reimport 가 파일을 못 찾는다.
+→ 모든 PC 에서 같은 경로로 보이게 정션 · `subst` 로 고정하고(예: `C:\JUN\Src`), **임포트는 항상 그 경로로** 한다. PC 셋업 때 정한다.
+
+### 4.6 자동화 (다음 단계)
+
+4.2 가 1:1 이므로 UE Python 으로 경로를 계산할 수 있다 — 폴더 단위 일괄 임포트 · 재임포트, 폴더 종류별 임포트 설정(`Rig\` = 스켈레탈 메시, `Animation\` = 애니메이션 + 스켈레톤 `SKEL_<아바타>_v###` 지정), 짝 없는 FBX · 원본 없는 에셋 리포트.

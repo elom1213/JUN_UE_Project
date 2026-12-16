@@ -25,7 +25,25 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ---
 
+## 2026-12-16
+
+> [!summary] **피직스 질문 — Post Process 없이 하는 길 · 평가 순서** `#physics` `#post-process-anim-blueprint` `#review`
+- 요청: "Post Process 를 안쓰고 같은 피직스 세팅을 할 수 있는지 … ABP_Vivian.uasset 이 작동한 뒤에 해당 애님블푸가 출력하는 애니를 Post Process 가 받아서 처리하는 건지 … 문서로 정리해".
+- 판단: 할 수 있다 — Linked Anim Layer(`LL_Physics` in `ABP_Vivian_Layers`)가 플레이 화면에서 같은 결과. `ABP_Vivian`(자식, 그래프 편집 불가) · 템플릿(스켈레톤 없음)에는 못 넣는다. Post Process 를 유지하는 이유는 템플릿 무변경 · 미리보기와 시퀀서에서도 동작.
+  순서는 엔진 소스(UE 5.7 `SkeletalMeshComponent.cpp`)로 확인 — 메인 평가 → 결과 포즈 · 커브 · 어트리뷰트를 Post Process 의 `Input Pose` 에 복사 → Post Process 평가 → 물리 · 렌더. 메인 커브는 Post Process 로 복사된다.
+- 한 일: [A000020-review](review/A000020_physics_post_process_vs_alternatives_review.md) 작성. A000040-plan 결정 표 아래 링크 한 줄, README 트리 추가.
+- 대기: 5.8 소스 확인, 자식 애님 블푸가 레이어를 덮어쓸 수 있는지(미확인).
+
 ## 2026-12-15
+
+> [!summary] **Vivian 피직스 + 앰비언트 오버레이 계획서** `#physics` `#kawaii-physics` `#additive` `#plan`
+- 요청: "이제 움직이는 아바타 vivian 에 대한 피직스 세팅을 할거야 … 허브의 A000010_MayaTool, A000020_JUN_Study 을 보고 내 언리얼 피직스 세팅 수준이 어느정도인지 참고해 … 앰비언트 피직스 애니 … ambient 슬롯 … 더 좋은 방법이 있다면 알려주고 계획서에 기록해."
+- 판단: 수준 — 솔버 원리(`JUN_Study` 006000 · 006012 · 006025 · 006075)와 Kawaii 실무 · 마야 툴(`A00080_KWI_creator_V03` · `A00390_WindTool_V03` · `A00410_SecondaryMotion`)은 상급이라 원리는 생략하고, 템플릿 구조에 끼우는 배선을 자세히 썼다.
+  피직스는 메시의 **Post Process 애님 블푸** 에 Kawaii, 치마(15줄 × 11본 원형)는 Bone Constraints 로 가로 연결. `PHY_Vivian_v001` 은 자동 생성(dyn 몸체 22개)이라 충돌체 전용으로 정리.
+  앰비언트는 Slot · 몽타주 대신 **템플릿 `Idle` 상태 안의 `Apply Additive`** 를 추천 — non-additive 면 몸이 A 포즈로 덮이고, 같은 슬롯 그룹이면 공격 몽타주와 서로 끊고, 켜고 끄는 배선이 필요하다. Slot 안은 "돌풍" 같은 이벤트용으로 확장 과제에 남김. 용어는 "앰비언트 피직스 애니" 대신 **앰비언트 오버레이** 를 제안.
+  이 PC 에는 KawaiiPhysics 가 로드되지 않았고(로그), 기존 애니메이션 10개가 `dyn_*` 트랙을 담고 있다 — 키가 움직이는지는 미확인(F0).
+- 한 일: [A000040-plan](plan/A000040_vivian_physics_ambient_overlay_plan.md) 작성 — 용어, 수준 · 초점, 지금 상태(dyn 본 그룹표), 앰비언트 설계 비교(A ~ D 안), 위험, 그룹별 솔버표, F0 ~ F8. README 트리 추가.
+- 대기: A000010-plan P5-8 · B000010-plan 첫 빌드 후 F0 부터. 에셋은 만들지 않음.
 
 > [!summary] **Windows 실행 파일 빌드 계획서** `#packaging` `#build` `#plan` `#mcp`
 - 요청: "피드백대로 에셋을 고쳤고 기대대로 캐릭터가 움직인다 … LVL_JUN_AnimTest 에서 vivian 캐릭터가 움직이는 빌드를 만들고 싶어. 빌드를 하는 법을 안내해주는 plan 문서를 제작해." (Foot IK 계획 전 또는 후)
@@ -119,6 +137,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 - 대기: Pelvis(Retarget Root) 지정, 어깨 체인 여부. Python 원격 실행은 켜 둔 상태.
 
 ## 2026-12-13
+
+> [!summary] **원본 · FBX 관리 규칙 + 원본 루트 폴더** `#fbx` `#folder` `#convention`
+- 요청: FBX 도 언리얼 폴더 구조와 같은 구조(`E:\011_Project_JUN_Src`)로 관리하려 함 — 방식 평가 · 개선점. 이어서 "개선안을 4장에 반영하고 원본 경로를 계획대로 만들어".
+- 판단: 1:1 미러는 좋음. 개선 — 폴더 대소문자 일치(`RIg` → `Rig`), FBX 이름 = 덮어쓸 에셋 이름(`v###` 은 스켈레톤 호환이 깨질 때만, 이력은 마야 씬 `w###`), 미러는 임포트 에셋(`SK_` · `AS_` · `T_`)만, 재임포트 절대 경로를 PC 마다 같게(정션 권장, 미적용), 원본 백업 미정.
+- 한 일: [경로 규칙](conventions/A000020_unreal_folder_structure.md) 4장을 4.1 ~ 4.6 으로 다시 씀. 원본 루트에 `000010_Vivian\Texture` · `Animation\{Locomotion, Jump, Combat}` 생성. `Rig` 는 이미 바른 이름이었음(작업 시점 확인).
+- 대기: 원본 백업 방법, 재임포트 경로 고정(PC 셋업).
 
 > [!summary] **템플릿 애님 블푸 P3-4 1차본 평가** `#abp` `#template` `#state-machine` `#review`
 - 요청: 다른 PC 에서 P3-3 까지 진행했고, 이 PC 에는 `ABP_Template_Humanoid.uasset` 만 동기화됨. 이 에셋으로 P3-4 AnimGraph 를 어느 정도 진행했으니 진행 상태를 파악하고 틀린 점과 이유를 평가. 이어서 "평가를 기록해".
