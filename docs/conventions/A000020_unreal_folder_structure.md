@@ -3,14 +3,14 @@ id: A000020-convention
 title: 언리얼 Content 경로 구조 규칙 — Project_JUN
 type: convention
 created: 2026-12-10
-updated: 2026-12-13
-tags: [unreal, folder, convention]
+updated: 2026-12-16
+tags: [unreal, folder, convention, build]
 ---
 
 # A000020 — 언리얼 Content 경로 구조 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-13 (4장 원본 · FBX 관리 규칙 — 원본 루트 미러, FBX 이름 = 에셋 이름, 재임포트 경로)
-> 이전 갱신 2026-12-11 (문서 ID · frontmatter, `AS_` 접두사, 레벨 폴더 `Map` → `Level`, 레벨 접두사 `LVL_`, 폴더 번호 6자리 · 공격 IA · 레이어 에셋)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-16 (5장 패키징 결과물 — 저장소 루트 `Build/` 버전 폴더)
+> 이전 갱신 2026-12-13 (4장 원본 · FBX 관리 규칙 — 원본 루트 미러, FBX 이름 = 에셋 이름, 재임포트 경로) · 2026-12-11 (문서 ID · frontmatter, `AS_` 접두사, 레벨 폴더 `Map` → `Level`, 레벨 접두사 `LVL_`, 폴더 번호 6자리 · 공격 IA · 레이어 에셋)
 > 이름 규칙은 [A000010-convention](A000010_unreal_naming_convention.md).
 
 ---
@@ -159,3 +159,63 @@ FBX 는 에셋을 **처음 만들 때와 업데이트해서 덮어쓸 때** 둘 
 ### 4.6 자동화 (다음 단계)
 
 4.2 가 1:1 이므로 UE Python 으로 경로를 계산할 수 있다 — 폴더 단위 일괄 임포트 · 재임포트, 폴더 종류별 임포트 설정(`Rig\` = 스켈레탈 메시, `Animation\` = 애니메이션 + 스켈레톤 `SKEL_<아바타>_v###` 지정), 짝 없는 FBX · 원본 없는 에셋 리포트.
+
+---
+
+## 5. 디스크 쪽 (패키징 결과물 — `Build/`)
+
+실행 파일 빌드(패키징)의 결과물은 **저장소 루트의 `Build/`** 아래에 **버전 폴더**로 쌓는다. 2026-12-16 결정.
+만드는 절차는 [B000010-plan](../plan/B000010_windows_packaging_build_plan.md), 여기는 폴더 규칙만 적는다.
+
+### 5.1 트리
+
+```
+<저장소 루트>/
+├── Project_JUN/                  언리얼 프로젝트
+├── docs/
+└── Build/                        ← git 제외 (.gitignore 의 /Build/)
+    ├── v001_Dev_20261216/        ← 패키징 1회 = 폴더 1개. Package Project 의 폴더 선택 창에서 이 폴더를 고른다
+    │   ├── Windows/              언리얼이 만드는 그대로 (Project_JUN.exe · Engine/ · Project_JUN/). 손대지 않는다
+    │   ├── BuildInfo.txt         이 빌드의 기록 (5.3)
+    │   └── UAT_Log.txt           패키징 로그 사본
+    ├── v002_Dev_20261220/
+    └── v003_Ship_20261222/
+```
+
+### 5.2 버전 폴더 이름
+
+```
+v<3자리 번호>_<구성>_<날짜 YYYYMMDD>
+```
+
+| 부분 | 값 | 메모 |
+| --- | --- | --- |
+| 번호 | `001` 부터 1씩 | **구성과 상관없이 하나로** 이어 붙인다. 이름순 정렬 = 시간순. 에셋 이름의 `_v001` 과 같은 모양 |
+| 구성 | `Dev` (Development) · `Ship` (Shipping) · `Debug` (DebugGame) | 구성이 다르면 폴더가 달라 결과물이 섞이지 않는다 |
+| 날짜 | 패키징한 날 | 폴더만 보고 언제 것인지 안다 |
+
+### 5.3 규칙과 이유
+
+| 규칙 | 이유 |
+| --- | --- |
+| **저장소 루트의 `Build/`** — `Project_JUN/Build/` 가 아니다 | `Project_JUN/Build/` 는 언리얼이 플랫폼 리소스(아이콘 등)에 쓰는 폴더 이름이다. `Project_JUN/Saved/` 아래는 캐시를 지울 때 함께 지워질 수 있다 |
+| **`Build/` 는 git 에 넣지 않는다** | 수백 MB ~ 수 GB 의 생성물이다. 버전 이력은 B000010-plan 7장 실행 기록 표가 맡는다 — `Build/` 를 지워도 표는 남는다 |
+| **`Windows/` 안은 손대지 않는다.** 기록 파일은 그 옆에 둔다 | 남에게 줄 때 `Windows/` 만 압축하면 된다 |
+| **실패한 빌드는 번호를 쓰지 않는다** | 폴더를 비우고 같은 번호로 다시 한다. 번호 = 실행되는 결과물이 있는 빌드 |
+| **한 번 만든 버전 폴더에 다시 패키징하지 않는다** | 덮어쓰면 그 버전이 무엇이었는지 알 수 없다. 다시 만들면 새 번호 |
+| **오래된 버전 폴더는 지워도 된다** | 증분 쿠킹 캐시는 `Project_JUN/Saved/Cooked` 에 따로 있어서 다음 빌드 속도와 무관하다 |
+| **저장소 루트까지의 경로는 짧게, 한글 · 공백 없이** | 버전 폴더가 약 20자를 더한다. 길면 Windows 260자 제한에 걸려 쿠킹이 실패할 수 있다 |
+
+**`BuildInfo.txt`** — 형식은 자유, 아래 항목은 적는다.
+
+```
+Version   : v001_Dev_20261216
+Date      : 2026-12-16
+Config    : Development
+Engine    : UE 5.8.4
+Commit    : <git rev-parse --short HEAD>  (+ uncommitted asset changes: yes/no)
+Map       : LVL_JUN_AnimTest
+Duration  : <걸린 시간>
+Size      : <Windows/ 폴더 크기>
+Note      : <무엇을 확인하려는 빌드인가>
+```

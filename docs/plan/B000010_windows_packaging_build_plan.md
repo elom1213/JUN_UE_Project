@@ -4,14 +4,14 @@ title: Windows 실행 파일 빌드(패키징) 계획서 — LVL_JUN_AnimTest �
 type: plan
 status: 계획
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 engine: UE 5.8.4
 tags: [unreal, packaging, build, windows, cook]
 ---
 
 # B000010 — Windows 실행 파일 빌드(패키징) 계획서
 
-> **상태** 계획 · **생성** 2026-12-15 · **엔진** UE 5.8.4
+> **상태** 계획 · **생성** 2026-12-15 · **갱신** 2026-12-16 (결과물 위치 — 저장소 밖 → 저장소 루트 `Build/` 버전 폴더) · **엔진** UE 5.8.4
 > **앞 문서** [A000010-plan](A000010_template_anim_blueprint_plan.md) (조작 가능한 Vivian) · **뒤 문서** [A000020-plan](A000020_foot_ik_control_rig_plan.md) (Foot IK)
 
 ---
@@ -27,7 +27,7 @@ tags: [unreal, packaging, build, windows, cook]
 | ① | 에디터 메뉴 **Platforms → Windows → Package Project** 로 만든다 | 처음 하는 빌드다. 명령줄(8장)은 같은 일을 하는 다른 입구이고, 익숙해진 뒤에 쓴다 |
 | ② | 첫 빌드는 **Development** 구성 | 콘솔(`~`) · 로그 · 화면 디버그 문자가 살아 있어서, 빌드에서만 나는 문제를 볼 수 있다. Shipping 은 그다음(K5) |
 | ③ | **`LVL_JUN_AnimTest` 한 장만** 넣는다 | 템플릿 레벨까지 쿠킹하면 시간 · 용량이 늘고, 실패 원인이 템플릿 쪽에서 나올 수 있다 |
-| ④ | 결과물은 **저장소 밖 폴더**에 둔다. git 에 넣지 않는다 | 수백 MB ~ 수 GB 의 생성물이다 |
+| ④ | 결과물은 **저장소 루트의 `Build/` 아래 버전 폴더**에 둔다 (`Build/v###_<구성>_<날짜>/`). git 에는 넣지 않는다 — `.gitignore` 의 `/Build/` | 수백 MB ~ 수 GB 의 생성물이다. 프로젝트 옆에 두면 버전별로 찾기 쉽다. 폴더 규칙은 [A000020-convention](../conventions/A000020_unreal_folder_structure.md) 5장 (2026-12-16 변경 — 처음 계획은 "저장소 밖 폴더") |
 | ⑤ | **A000020-plan(Foot IK) 전에 한 번** 만든다 | 아래 "언제 만드나" |
 
 **언제 만드나 — Foot IK 전에 한 번, 후에 다시 한 번.**
@@ -88,8 +88,10 @@ tags: [unreal, packaging, build, windows, cook]
 | ☐ | **File → Save All** | 저장되지 않은 변경은 빌드에 들어가지 않는다 |
 | ☐ | **끝내는 방법을 넣는다** (아래) | 빌드는 전체 화면으로 뜨고 마우스가 게임에 잡힌다. 넣지 않으면 `Alt+F4` 로만 끌 수 있다 |
 | ☐ | Platforms 메뉴에서 Windows 항목에 경고 아이콘이 없는지 | SDK 가 없으면 여기에 표시된다. 있으면 6장 |
-| ☐ | 결과물 폴더를 정한다 — **저장소 밖**, 경로가 짧고 한글 · 공백이 없는 곳 (예 `D:\Build\Project_JUN`) | 경로가 길면 Windows 의 260자 제한에 걸려 쿠킹이 실패할 수 있다 |
-| ☐ | 디스크 여유 **10 GB 이상** (프로젝트가 있는 드라이브 + 결과물 폴더 드라이브) | 쿠킹 중간물이 `Project_JUN/Saved/Cooked` 에, 결과물이 지정 폴더에 쌓인다 |
+| ☐ | `.gitignore` 에 `/Build/` 가 있는지 본다 (`git check-ignore Build/x` 가 `Build/x` 를 출력) | 없으면 결과물이 추적 대상으로 보인다 |
+| ☐ | 결과물 폴더를 만든다 — **`<저장소 루트>\Build\v###_<구성>_<날짜>`** (첫 빌드 예 `Build\v001_Dev_20261216`). 번호는 7장 표의 마지막 버전 + 1 | 패키징 1회 = 폴더 1개. 규칙은 [A000020-convention](../conventions/A000020_unreal_folder_structure.md) 5장 |
+| ☐ | 저장소 루트까지의 경로가 짧고 한글 · 공백이 없는지 본다 | 경로가 길면 Windows 의 260자 제한에 걸려 쿠킹이 실패할 수 있다. 버전 폴더 이름이 약 20자를 더한다 |
+| ☐ | 디스크 여유 **10 GB 이상** (저장소가 있는 드라이브) | 쿠킹 중간물이 `Project_JUN/Saved/Cooked` 에, 결과물이 `Build/` 에 쌓인다. 버전마다 결과물 전체 크기가 든다 |
 
 **끝내는 방법 — `Esc` 로 종료** (권장, 5분)
 
@@ -103,7 +105,7 @@ tags: [unreal, packaging, build, windows, cook]
 - 테스트용 임시 장치다. 입력 액션(`IA_*`)으로 만들지 않고 키 이벤트로 둔다 — 메뉴가 생기면 지운다.
 - 에디터 Play 에서 `Esc` 는 원래 "Play 종료" 단축키라 이 노드가 실행되지 않는다. 동작 확인은 빌드에서 한다.
 
-**완료 조건** — P5-8 6줄 통과, 전부 저장, 결과물 폴더 결정.
+**완료 조건** — P5-8 6줄 통과, 전부 저장, `Build/` 아래 이번 버전 폴더 생성.
 
 ### K1. 시작 레벨 지정 (5분)
 
@@ -200,7 +202,7 @@ K4 가 통과한 뒤에만 한다.
 | ☐ | 작업 |
 |---|------|
 | ☐ | Platforms → Windows → Binary Configuration = **Shipping** (또는 K2 의 Build Configuration) |
-| ☐ | 결과물 폴더를 **Development 와 다른 곳**으로 (섞이지 않게) |
+| ☐ | 결과물 폴더를 **새 버전 폴더**로 (예 `Build\v003_Ship_<날짜>`) — Development 와 섞이지 않게 |
 | ☐ | Package Project → K4 표를 다시 본다 |
 
 - Shipping 에는 **콘솔 · `stat` · 화면 디버그 문자 · 실행 폴더의 로그가 없다.** `Print String` 도 화면에 나오지 않는다.
@@ -229,7 +231,8 @@ K4 가 통과한 뒤에만 한다.
 | `Config/DefaultEngine.ini` (K1) · `Config/DefaultGame.ini` (K2) | **추적** — 커밋한다 | 다른 PC 도 같은 설정으로 빌드한다 |
 | `BP_JUN_PlayerController.uasset` (K0 의 `Esc`) | 에셋 — 이 저장소의 에셋 푸시 규칙을 따른다 | |
 | `Project_JUN/Saved/Cooked` · `Saved/StagedBuilds` · `Intermediate` | 제외됨 (`.gitignore`) | 지워도 다음 빌드에서 다시 만든다 |
-| 결과물 폴더 | **저장소 밖** | 저장소 안에 두면 `.gitignore` 에 걸리지 않아 추적 대상으로 보인다 |
+| `.gitignore` 의 `/Build/` 줄 | **추적** — 커밋한다 | 모든 PC 에서 결과물 폴더가 제외된다 |
+| 결과물 폴더 `Build/` (저장소 루트) | 제외됨 (`.gitignore` 의 `/Build/`) | 버전 폴더 · `BuildInfo.txt` · 로그 사본 전부 git 에 남지 않는다. **버전 이력은 7장 표가 맡는다** — `Build/` 를 지워도 표는 남는다 |
 
 ---
 
@@ -253,9 +256,16 @@ K4 가 통과한 뒤에만 한다.
 
 ## 7. 실행 기록 (빌드할 때 채운다)
 
-| 날짜 | 구성 | 걸린 시간 | 결과물 크기 | 컴파일이 일어났나 (위험 1) | 메모 |
-|------|------|-----------|-------------|-----------------------------|------|
-| | Development | | | | |
+패키징이 **성공할 때마다 한 줄**. 이 표가 버전 목록이다 (`Build/` 는 git 에 없다).
+
+| 버전 (폴더 이름) | 날짜 | 구성 | 커밋 | 걸린 시간 | 결과물 크기 | 컴파일이 일어났나 (위험 1) | 메모 |
+|------------------|------|------|------|-----------|-------------|-----------------------------|------|
+| `v001_Dev_<날짜>` | | Development | | | | | |
+
+- **버전** — `Build/` 아래 폴더 이름 그대로. 번호는 구성과 상관없이 하나로 이어 붙인다 (Dev 다음에 Ship 을 만들면 `v002_Ship_…`).
+- **커밋** — 빌드할 때의 `git rev-parse --short HEAD`. 커밋하지 않은 에셋 변경이 있으면 메모에 적는다 (해시만으로는 빌드 내용이 정해지지 않는다).
+- **실패한 빌드는 줄을 만들지 않는다.** 버전 폴더를 비우고 같은 번호로 다시 한다. 실패 원인은 메모나 피드백 문서에.
+- 같은 내용을 버전 폴더의 `BuildInfo.txt` 에도 적고, 패키징 로그(K3 의 `Log.txt`)를 `UAT_Log.txt` 로 복사해 둔다 — 형식은 [A000020-convention](../conventions/A000020_unreal_folder_structure.md) 5.3.
 
 ---
 

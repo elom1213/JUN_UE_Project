@@ -27,6 +27,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-16
 
+> [!summary] **패키징 결과물 폴더 — 저장소 루트 `Build/` 버전 폴더** `#packaging` `#build` `#convention`
+- 요청: "패키지 결과로 나온 파일을 모두 D:\D__2050_Project_JUN 경로에 버전 별로 관리하려고 하는데. 경로 구조를 어떻게 하면 좋을지 추천해줘" → "/Build/ 를 제외대상으로 해. 그리고 B000010-plan의 결정 ④ · K0 · 5장 · 7장을 고치고 A000020_unreal_folder_structure 문서에 방금 말한 폴더 구조를 추가해".
+- 판단: B000010-plan 은 결과물을 저장소 밖에 두라고 했다(안에 두면 추적 대상으로 보인다). `.gitignore` 에 `/Build/` 를 더하면 저장소 안에 둘 수 있다.
+  구조는 `Build/v<3자리>_<구성>_<날짜>/` — 패키징 1회 = 폴더 1개, 번호는 구성과 상관없이 하나로. `Project_JUN/Build/` 는 언리얼이 쓰는 이름이라 피했다.
+- 한 일: `.gitignore` 에 `/Build/` 추가. [B000010-plan](plan/B000010_windows_packaging_build_plan.md) 결정 ④ · K0 · K5 · 5장 · 7장(버전 · 커밋 열) 수정. [A000020-convention](conventions/A000020_unreal_folder_structure.md) 에 5장(트리 · 이름 규칙 · `BuildInfo.txt`) 추가. README 트리 설명 갱신.
+- 대기: 첫 패키징(K0 ~ K4)은 아직 하지 않았다. `Build/` 폴더도 아직 없다.
+
 > [!summary] **끊긴 소프트 참조(자기 옛 경로) 수정 → `JUN_UE` 툴 Asset Doctor** `#asset` `#soft-reference` `#asset-doctor`
 - 요청: "Fix Up Redirectors 해도 아래같은 메시지가 뜬다 — `…/Blueprint/BP_JUN_CharacterBase soft references a missing package: …/Bluprint/BP_JUN_CharacterBase` … 세 파일 백업하고 A 안대로 진행해" → "asset_doctor 라는 이름으로 해당 툴을 만들어 … PC 가 크래시났어. 크래시난 파일 있는지 조사하고 작업 재개해".
 - 원인: 폴더 이름을 `Bluprint` → `Blueprint` 로 고친 뒤에도 옛 경로가 리다이렉터가 아니라 **파일 안의 소프트 경로 목록**에 남아 있었다. 에디터로 다시 저장해도 지워지지 않는다.

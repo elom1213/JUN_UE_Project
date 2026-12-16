@@ -11,7 +11,7 @@ docs/
 ├── WORKLOG.md                 ← 작업 일지 (현재 월, 최신 날짜가 위). 지난 달은 worklog/YYYY-MM.md 로
 ├── conventions/               ← 오래 유지되는 "규칙". 바뀌면 갱신일을 남긴다
 │   ├── A000010_unreal_naming_convention.md   에셋 이름 규칙
-│   └── A000020_unreal_folder_structure.md    Content 경로 구조 규칙
+│   └── A000020_unreal_folder_structure.md    Content 경로 구조 규칙 · 원본(FBX) · 패키징 결과물(`Build/`) 폴더 규칙
 ├── plan/                      ← 한 번 실행하고 끝나는 "작업 계획서". 번호 = 실행 순서
 │   ├── A000010_template_anim_blueprint_plan.md   템플릿 애님 블푸 + Vivian 자식 애님 블푸
 │   ├── A000020_foot_ik_control_rig_plan.md       발 · 지면 정렬 Control Rig (Foot IK)
