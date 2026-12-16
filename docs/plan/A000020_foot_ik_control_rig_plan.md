@@ -113,7 +113,7 @@ tags: [unreal, control-rig, foot-ik, ik, vivian, anim-layer]
 | ✅ | `ALI_Humanoid_Layers` 에 레이어 **`LL_SkeletalControls`** 추가 — 입력 포즈 하나를 받아 포즈 하나를 돌려주는 "필터" 레이어. 입력 핀: `FootIKAlpha`(Float) · `bUseStrideWarping` · `bUseOrientationWarping`(Bool) · `StrideScale` · `LocomotionAngle`(Float) |
 | ✅ | `ABP_Template_Humanoid` 가 이 ALI 를 **구현**(Class Settings → Interfaces) — 기본 구현은 **입력 포즈를 그대로 통과**. 아무 레이어도 연결되지 않은 아바타도 정상 동작 |
 | ✅ | 템플릿 AnimGraph 끝단: `… → Slot → [LL_SkeletalControls] → Inertialization → Output` — 몽타주(공격) 위에도 발 IK 가 걸린다 |
-| ◐ | 템플릿 Thread Safe Update 에서 입력 핀 값 계산 — `FootIKAlpha` = (`bUseFootIK` AND NOT `bIsFalling`) 을 0 ↔ 1 로 보간 — **만드는 법은 아래 "P2 풀이"** |
+| ✅ | 템플릿 Thread Safe Update 에서 입력 핀 값 계산 — `FootIKAlpha` = (`bUseFootIK` AND NOT `bIsFalling`) 을 0 ↔ 1 로 보간 — **만드는 법은 아래 "P2 풀이"** |
 | ☐ | `ABP_Vivian_Layers` 생성 — 위치 `000010_Vivian/Blueprint/`, 스켈레톤 `SKEL_Vivian_v001`, `ALI_Humanoid_Layers` 구현, `LL_SkeletalControls` 안에 Control Rig 노드(P3) |
 | ☐ | `BP_JUN_CharacterBase` 에 변수 `AnimLayerClass`(Anim Instance 클래스, Instance Editable) + BeginPlay → `Mesh.Link Anim Class Layers(AnimLayerClass)` (값이 있을 때만). `BP_Vivian` 이 `ABP_Vivian_Layers` 를 채운다 |
 
@@ -122,7 +122,7 @@ tags: [unreal, control-rig, foot-ik, ik, vivian, anim-layer]
 > ~~안 되면: 입력 핀 대신 레이어 애님 블푸가 `Get Owning Actor` → `BP_JUN_CharacterBase` 의 플래그를 직접 읽는다(위쪽 Cast — 허용).~~
 
 > **피드백 기록**
-> - [B000080-review](../review/B000080_foot_ik_p2_r1.md) — 2026-12-16, 1 ~ 4번째 줄 · 풀이 1) ~ 3): 그래프 · 레이어 · 핀 연결 맞음, `bUseFootIK` 기본값 false · 미저장
+> - [B000080-review](../review/B000080_foot_ik_p2_r1.md) — 2026-12-16, 1 ~ 4번째 줄 · 풀이 1) ~ 3): 그래프 · 레이어 · 핀 연결 맞음, `bUseFootIK` 기본값 false · 미저장 → 같은 날 반영 확인(완료). PIE 값 확인은 남음
 
 **완료 조건** — `ABP_Vivian_Layers` 의 레이어가 비어 있는(통과) 상태로 연결돼도 P6 (A000010) 검증표가 그대로 통과한다.
 

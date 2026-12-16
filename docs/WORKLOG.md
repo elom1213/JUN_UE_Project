@@ -34,7 +34,8 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
   계획서의 미확인 항목 두 개("ALI 레이어 입력 핀" · "템플릿이 ALI 구현")가 5.8.4 에서 되는 것으로 확인됐다.
 - 고칠 것: `bUseFootIK` 기본값이 false(계획 true) → `FootIKAlpha` 가 항상 0. `ABP_Template_Humanoid` 미저장.
 - 한 일: [B000080-review](review/B000080_foot_ik_p2_r1.md) 작성. [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P2 표 1 ~ 3번째 줄 ✅ · 4번째 ◐, "확인 수준" 메모 갱신, 피드백 기록 링크, 풀이 2) 에 `Get DeltaTime` / `Get Delta Time` 구분(로그에 남은 16:30 컴파일 오류가 계기)과 Bool 기본값 주의 추가. README 트리 추가.
-- 대기: 고칠 것 2개, PIE 에서 값 확인, `ABP_Vivian_Layers` · `AnimLayerClass`. 읽는 도중 MCP 로 컴파일을 한 번 실행했다(저장 · 그래프 수정 없음). 에셋은 커밋하지 않음.
+- 재확인(같은 날): `bUseFootIK` 기본값 true(자식 `ABP_Vivian` 도 true) · 저장됨 → B000080-review `완료`, 계획서 P2 넷째 줄 ✅.
+- 대기: PIE 에서 값 확인, `ABP_Vivian_Layers` · `AnimLayerClass`. 읽는 도중 MCP 로 컴파일을 한 번 실행했다(저장 · 그래프 수정 없음). 에셋은 커밋하지 않음.
 
 > [!summary] **Foot IK 계획서 P2 풀이 — `FootIKAlpha` 를 Thread Safe Update 에서 계산하는 법** `#foot-ik` `#anim-blueprint` `#thread-safe` `#plan`
 - 요청: "A000020_foot_ik_control_rig_plan 계획대로 작업을 진행중이야. p2 에서 '템플릿 Thread Safe Update 에서 입력 핀 값 계산 — FootIKAlpha = (bUseFootIK AND NOT bIsFalling) 을 0 ↔ 1 로 보간' 라는 부분을 어떻게 구현하면 좋을지 이해를 못했어. 더 자세히 설명한 설명문을 계획서에 추가해줘".

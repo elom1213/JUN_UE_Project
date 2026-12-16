@@ -2,7 +2,7 @@
 id: B000080-review
 title: A000020-plan P2 피드백 1회차 — LL_SkeletalControls 레이어 자리 · FootIKAlpha 계산
 type: review
-status: 진행
+status: 완료
 created: 2026-12-16
 updated: 2026-12-16
 target: A000020-plan
@@ -13,7 +13,7 @@ tags: [unreal, foot-ik, anim-blueprint, anim-layer, thread-safe, review, mcp]
 
 # B000080 — A000020-plan P2 피드백 1회차 (LL_SkeletalControls 레이어 자리 · FootIKAlpha 계산)
 
-> **상태** 진행 (고칠 것 2개 반영 대기)
+> **상태** 완료 (고칠 것 2개 반영 확인 — 2026-12-16 재확인. 실행 중의 값은 아직 PIE 로 보지 않았다)
 > **대상** [A000020-plan](../plan/A000020_foot_ik_control_rig_plan.md) P2 의 1 ~ 4번째 줄 · "P2 풀이" 1) ~ 3) · **작업** 사용자, 에디터 · **피드백** 2026-12-16
 > **이전 회차** 없음 (A000020-plan 의 첫 피드백)
 
@@ -101,14 +101,14 @@ Set FootIKAlpha ← FInterp To Constant(
 
 ### 2.2 고칠 것
 
-1. ☐ **`bUseFootIK` 의 기본값이 false 다 — true 로 바꾼다.**
+1. ✅ **`bUseFootIK` 의 기본값이 false 다 — true 로 바꾼다.**
    - 지금 그래프에서 목표값은 `(NOT bIsFalling) AND bUseFootIK` 이다. 스위치가 꺼져 있으면 땅 위에서도 목표가 0 이라 **`FootIKAlpha` 가 0 에서 움직이지 않는다.**
    - 아직은 이 값을 쓰는 곳이 없어(Control Rig 는 P3 · P4) 겉으로 드러나지 않는다. 그대로 P4 까지 가면 **"Control Rig 를 연결했는데 아무 일도 안 일어난다"** 로 나타나고, 그때는 원인을 Control Rig 쪽에서 찾게 된다.
    - 블루프린트의 Bool 변수는 만들면 false 로 시작한다. 계획서 표의 "기본값 true" 를 따로 넣어야 한다.
    - 고치는 방법: `ABP_Template_Humanoid` → My Blueprint 에서 `bUseFootIK` 선택 → Details 맨 아래 **Default Value** 체크 (칸이 안 보이면 먼저 Compile) → Compile.
    - 계획서 풀이의 확인표 둘째 줄("서 있을 때 1.0")이 이 항목의 확인이다.
 
-2. ☐ **`ABP_Template_Humanoid` 가 미저장 상태다 — 저장한다.** 1번을 고친 뒤 Compile → Save 한 번이면 된다.
+2. ✅ **`ABP_Template_Humanoid` 가 미저장 상태다 — 저장한다.** 1번을 고친 뒤 Compile → Save 한 번이면 된다.
 
 ### 2.3 개선 제안 (급하지 않음)
 
@@ -135,5 +135,5 @@ P0 · P1 (본 대응표 · `ik_foot_*` 가상 본)은 P3 를 시작하기 전에
 
 | # | 항목 | 결과 | 확인 회차 |
 |---|------|------|-----------|
-| 1 | `bUseFootIK` 기본값 true | ☐ | |
-| 2 | `ABP_Template_Humanoid` 저장 | ☐ | |
+| 1 | `bUseFootIK` 기본값 true | ✅ 템플릿 기본값 true. 자식 `ABP_Vivian` 도 true 로 읽힌다 | 2026-12-16 재확인 (`unreal-mcp`, 새 회차 없음) |
+| 2 | `ABP_Template_Humanoid` 저장 | ✅ 16:46:31 저장, 미저장 아님. 함수 그래프는 1회차와 같다 | 2026-12-16 재확인 |
