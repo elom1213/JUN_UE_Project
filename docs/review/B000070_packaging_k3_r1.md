@@ -15,7 +15,7 @@ tags: [unreal, packaging, cook, game-features, asset-manager, review]
 
 > **상태** 진행 (고칠 것 2개 반영 대기 — 4장)
 > **대상** [B000010-plan](../plan/B000010_windows_packaging_build_plan.md) K3 (원인 하나는 K1 · K2 에 있다) · **작업** 사용자, 에디터 · **피드백** 2026-12-16
-> **이전 회차** 없음
+> **이전 회차** 없음 · **짝 문서** [A000030-review](A000030_first_packaging_cook_failure_review.md) (상황 · 원인을 찾은 과정 · 해결 선택지)
 
 ---
 

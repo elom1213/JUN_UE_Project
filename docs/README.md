@@ -21,6 +21,7 @@ docs/
 └── review/                    ← 만든 결과물에 대한 질문 · 검토 기록. 번호 = 검토 순서
     ├── A000010_content_structure_review.md       Content 경로 구조 검토 (6자리 폴더 번호 · 공격 IA)
     ├── A000020_physics_post_process_vs_alternatives_review.md   피직스 — Post Process 없이 하는 길 · 메인 → Post Process 평가 순서
+    ├── A000030_first_packaging_cook_failure_review.md   첫 패키징 빌드 오류 — 상황과 해결 과정 (Cook failed · GameFeatureData)
     ├── B000010_abp_template_p3-4_r1.md           A000010-plan P3-4 피드백 1회차 (1차본)
     ├── B000020_abp_template_p3-4_r2.md           A000010-plan P3-4 피드백 2회차 (2차본 · 변수화 질문)
     ├── B000030_abp_template_p3-4_p4_r3.md        A000010-plan P3-4 · P4 피드백 3회차 (P3 마무리)
