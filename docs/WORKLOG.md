@@ -27,6 +27,14 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-16
 
+> [!summary] **아이들 브레이크 계획서 — 가만히 둘 때 나오는 1회성 대기 모션** `#idle-break` `#montage` `#character-blueprint` `#plan`
+- 요청: "vivian 아바타가 반복되지 않는 idle 모션이 조건을 만족시키면 재생되도록 하고싶어. … 마우스를 제외한 입력 디바이스(키보드, 게임 패드)에 입력을 하지 않으면 … idle 애니 n개 중 하나가 1/n 확률로 재생 … 끝난후 다시 루프인 idle … m 초 이후에 1/n 확률로 … 개선하거나 보완해야할 점이 있다면 개선 시켜. 또 … 어떤 용어로 부르면 좋을지 알려줘. 위 작업에 대한 작업 계획서를 작성해".
+- 판단: 용어는 **아이들 브레이크 (Idle Break)**, 이름 `AS_Vivian_Loco_IdleBreak_##`. 로직은 `BP_JUN_CharacterBase`(Tick), 세트는 `BP_Vivian` 의 배열 `IdleBreakAnims`, 재생은 `Play Slot Animation as Dynamic Montage`(`DefaultSlot`) — 템플릿 애님 블푸는 무수정.
+  "입력 없음" 은 장치를 가리지 않고 한가한 상태(이동 입력 없음 · 속도 0 · 공중 아님 · 몽타주 없음)가 이어진 시간으로 잰다 — 마우스 이동은 자연히 무시된다. 고친 점: 대기 시간은 범위에서 무작위(8 ~ 15초), 첫 번째도 대기 후, 직전 것 제외 뽑기(스위치로 순수 `1/n`), 이동 · 점프 입력 시 즉시 끊기.
+  5.8 엔진 소스로 확인 — 무작위 노드는 `NotBlueprintThreadSafe`(애님 블푸 Thread Safe 함수에서 못 씀 → 캐릭터 BP 에 둔 근거), `Montage Is Playing` 은 칸이 비면 "아무 몽타주" 판정, `Is Any Montage Playing` 은 블렌드 아웃 중에도 참.
+- 한 일: [A000060-plan](plan/A000060_idle_break_plan.md) 작성 (B0 ~ B5, 계약 4줄). README 트리 추가.
+- 대기: 실행은 사용자. `unreal-mcp` 가 연결되지 않아 `BP_JUN_CharacterBase` 의 현재 그래프는 읽지 못했다. 아이들 브레이크 시퀀스는 아직 없다. 에셋은 고치지 않았다.
+
 > [!summary] **`ToeTipIK_L` · `ToeTipIK_R` 의 정체와 용도 — Foot IK 계획서 8장** `#foot-ik` `#skeleton` `#maya` `#plan`
 - 요청: "vivian 아바타에는 발 끝에 위치한 ToeTipIK_L, ToeTipIK_R 본이 있어 … ik_foot_l · ik_foot_r 두 본만 필요하다면 ToeTipIK_L, ToeTipIK_R 은 어떤 용도로 쓸 수 있는지 정리해서 A000020_foot_ik_control_rig_plan 에 정리해줘. … 0010_vivian_rig_04.mb 을 참고해".
 - 조사: 마야 원본을 `mayapy` 로 읽기 전용으로 열었다. `ToeTipIK_*` 는 루트 `Armature` 의 자식 · 자식 없음 · 가중치 없음 · 들어오는 연결 없음, 기준 포즈 위치는 `Left_toe` 와 같다(바닥에서 4.9cm). 컨트롤 리그 파일에도 컨스트레인이 없어 애니메이션에서 키가 들어가지 않는다. `HandTipIK_*` 도 같은 처지.
