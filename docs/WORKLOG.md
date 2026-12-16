@@ -27,6 +27,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-16
 
+> [!summary] **첫 패키징 실패 진단 — `GameFeatureData` · K1 K2 미반영** `#packaging` `#cook` `#game-features` `#review`
+- 요청: "플랜대로 빌드했는데 아래 오류가 발생해 — `Cook failed` … `ExitCode=25 (Error_UnknownCookFailure)` … 또 다른 로그리포트가 있으면 검사하고 오류 원인 파악해".
+- 판단: 컴파일은 성공(임시 타깃, 34초 — B000010-plan 위험 1 해소), 쿠킹도 584개를 완주했다. 실패 사유는 쿠킹 로그의 유일한 `Error` — `Asset manager settings do not include a rule for assets of type GameFeatureData`. `AllToolsets` → `GameFeaturesToolset` → `GameFeatures` 로 켜진 플러그인이 내는 오류이고 에디터를 켤 때도 난다.
+  별개로 `DefaultEngine.ini` 의 `GameDefaultMap` 이 아직 템플릿 레벨이고 `DefaultGame.ini` 에 패키징 설정이 없어, 쿠킹 결과에 `LVL_JUN_AnimTest` 가 없다.
+- 한 일: [B000070-review](review/B000070_packaging_k3_r1.md) 작성. B000010-plan K3 에 피드백 기록, 6장에 `GameFeatureData` 줄, 4장 위험 1 · 2 에 확인 결과. README 트리 추가.
+- 대기: 사용자가 Asset Manager 항목 추가 · K1 K2 재설정 후 다시 패키징. 설정 파일은 고치지 않았다.
+
 > [!summary] **패키징 결과물 폴더 — 저장소 루트 `Build/` 버전 폴더** `#packaging` `#build` `#convention`
 - 요청: "패키지 결과로 나온 파일을 모두 D:\D__2050_Project_JUN 경로에 버전 별로 관리하려고 하는데. 경로 구조를 어떻게 하면 좋을지 추천해줘" → "/Build/ 를 제외대상으로 해. 그리고 B000010-plan의 결정 ④ · K0 · 5장 · 7장을 고치고 A000020_unreal_folder_structure 문서에 방금 말한 폴더 구조를 추가해".
 - 판단: B000010-plan 은 결과물을 저장소 밖에 두라고 했다(안에 두면 추적 대상으로 보인다). `.gitignore` 에 `/Build/` 를 더하면 저장소 안에 둘 수 있다.

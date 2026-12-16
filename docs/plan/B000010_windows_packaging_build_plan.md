@@ -166,6 +166,9 @@ tags: [unreal, packaging, build, windows, cook]
 
 **완료 조건** — "Packaging complete", 결과물 폴더에 `Windows/` 폴더가 생김.
 
+> **피드백 기록**
+> - [B000070-review](../review/B000070_packaging_k3_r1.md) — 2026-12-16, 첫 패키징 실패: 컴파일 성공(위험 1 해소) · 쿠킹 584개 완주 뒤 `GameFeatureData` 오류로 실패 · K1 K2 가 설정 파일에 없음
+
 ### K4. 실행 · 확인 (15분)
 
 **결과물 구조** (Development · Windows 기준)
@@ -215,8 +218,8 @@ K4 가 통과한 뒤에만 한다.
 
 | # | 위험 | 영향 | 대응 |
 |---|------|------|------|
-| 1 | **기본값이 아닌 플러그인 때문에 컴파일이 필요할 수 있다.** 블루프린트 전용 프로젝트는 엔진에 들어 있는 미리 만든 게임 실행 파일을 쓰는데, `.uproject` 가 기본 구성에 없는 런타임 플러그인(`GameplayStateTree` · `ModelContextProtocol`)을 켜면 에디터가 프로젝트 전용 실행 파일을 **임시로 컴파일**하려 한다 | Visual Studio 와 C++ 빌드 도구가 필요하다. 설치돼 있어도 UE 5.8 이 요구하는 버전과 맞지 않으면 K3 의 첫 단계에서 실패한다. **이 프로젝트에서 실제로 컴파일이 일어나는지는 확인하지 못했다** — 첫 빌드 로그로 판가름 난다 | 6장 "컴파일" 줄. 근본 대응은 게임에 필요 없는 플러그인을 게임 타깃에서 빼는 것(아래) |
-| 2 | 에디터 도구 플러그인(`ModelContextProtocol` · `AllToolsets`)이 **게임 빌드에 함께 들어간다** | 용량이 늘고, 실행 중 MCP 서버(포트 8000)를 여는 코드가 게임에 포함될 수 있다 | `.uproject` 에서 두 플러그인에 `"TargetAllowList": ["Editor"]` 를 더한다(`ModelingToolsEditorMode` 에 이미 쓰인 방식). **`.uproject` 는 git 추적 파일이고 MCP 연결에 영향을 줄 수 있으므로**, 첫 빌드가 실패하거나 포트가 열리는 것을 확인한 뒤에 사용자가 정한다 |
+| 1 | **기본값이 아닌 플러그인 때문에 컴파일이 필요할 수 있다.** 블루프린트 전용 프로젝트는 엔진에 들어 있는 미리 만든 게임 실행 파일을 쓰는데, `.uproject` 가 기본 구성에 없는 런타임 플러그인(`GameplayStateTree` · `ModelContextProtocol`)을 켜면 에디터가 프로젝트 전용 실행 파일을 **임시로 컴파일**하려 한다 | Visual Studio 와 C++ 빌드 도구가 필요하다. 설치돼 있어도 UE 5.8 이 요구하는 버전과 맞지 않으면 K3 의 첫 단계에서 실패한다. **이 프로젝트에서 실제로 컴파일이 일어나는지는 확인하지 못했다** — 첫 빌드 로그로 판가름 난다 | 6장 "컴파일" 줄. 근본 대응은 게임에 필요 없는 플러그인을 게임 타깃에서 빼는 것(아래). **2026-12-16 첫 빌드에서 확인 — 컴파일이 일어났고 성공했다** (34초, Visual Studio 2026 의 14.44 툴체인. [B000070-review](../review/B000070_packaging_k3_r1.md) 2.1) |
+| 2 | 에디터 도구 플러그인(`ModelContextProtocol` · `AllToolsets`)이 **게임 빌드에 함께 들어간다** | 용량이 늘고, 실행 중 MCP 서버(포트 8000)를 여는 코드가 게임에 포함될 수 있다 | `.uproject` 에서 두 플러그인에 `"TargetAllowList": ["Editor"]` 를 더한다(`ModelingToolsEditorMode` 에 이미 쓰인 방식). **`.uproject` 는 git 추적 파일이고 MCP 연결에 영향을 줄 수 있으므로**, 첫 빌드가 실패하거나 포트가 열리는 것을 확인한 뒤에 사용자가 정한다. 이 제한은 **쿠킹 오류에는 효과가 없다** — 쿠킹은 에디터 프로세스가 하므로 에디터 전용 플러그인도 로드된다 |
 | 3 | Experimental 플러그인의 쿠킹 오류 | K3 실패 | 오류 줄의 플러그인 이름을 보고 2번 대응 |
 | 4 | **레벨이 `JUN/` 밖의 템플릿 콘텐츠를 참조한다** (`CubeColors` · `Materials` · `ThirdPerson` · `LevelPrototyping`) | 빌드에는 문제없다(참조를 따라 포함된다). 다만 이 폴더들은 git 에 올라가지 않으므로 **다른 PC 에서 레벨을 열면 재질이 빠져 보일 수 있다**. A000010-plan P1 은 `LevelPrototyping` 만 레벨 안에서 허용했다 | 급하지 않다. 정리하려면 `CubeColors` · `Materials` · `ThirdPerson` 재질을 `LevelPrototyping` 재질로 바꾸거나 `000000_Common` 으로 옮긴다 |
 | 5 | 패키징 중 PC 종료 | 빌드 중단 | K3 의 메모 — 다시 실행. 에셋은 안전 |
@@ -244,7 +247,8 @@ K4 가 통과한 뒤에만 한다.
 | **컴파일** — `requires a temporary target` · `Unable to find a valid toolchain` · `No compatible Visual Studio` · `error C…` · `error MSB…` | 4장 위험 1 | ① VS Installer 에서 **Desktop development with C++** · **Game development with C++** 워크로드 설치. ② 그래도 안 되면 로그가 요구하는 컴파일러 버전을 VS Installer 의 Individual components 에서 설치. ③ 4장 위험 2 의 `TargetAllowList` 로 플러그인을 에디터 전용으로 제한하고 다시 시도 |
 | `Plugin '…' failed to load because module '…' could not be found` (실행할 때) | 런타임 플러그인 모듈이 빌드에 없음 | 위와 같음 (③ 이 가장 빠르다) |
 | `LogCook: Error:` + 에셋 경로 | 그 에셋이 깨졌거나 참조가 끊김 | 에디터에서 그 에셋을 열어 컴파일 · 저장. 쓰지 않는 에셋이면 K2 의 맵 목록이 한 장인지 확인 |
-| `Unknown Cook Failure` · `ExitCode=25` 만 보임 | 결과 요약 줄 | 로그 **위쪽**에서 첫 `Error:` 를 찾는다 |
+| `Unknown Cook Failure` · `ExitCode=25` 만 보임 | 결과 요약 줄 | 로그 **위쪽**에서 첫 `Error:` 를 찾는다. 쿠킹의 원인은 UAT 로그 폴더의 **`Cook-<날짜-시각>.txt`** 에 있다 |
+| `LogGameFeatures: Error: Asset manager settings do not include a rule for assets of type GameFeatureData` (쿠킹은 끝까지 가는데 `Cook failed`) | `AllToolsets` → `GameFeaturesToolset` → `GameFeatures` 플러그인이 켜져 있는데 Asset Manager 에 `GameFeatureData` 항목이 없다. 에디터를 켤 때도 나는 오류이고, 쿠킹에서는 `Error` 하나로 실패가 된다 (2026-12-16 첫 빌드) | Project Settings → Game → Asset Manager → Primary Asset Types to Scan 에 `GameFeatureData` 를 더한다 — [B000070-review](../review/B000070_packaging_k3_r1.md) 고칠 것 1 |
 | 경로가 너무 길다는 오류 (`path too long` · `260`) | 결과물 폴더 경로가 김 | 더 짧은 폴더로 (K0) |
 | 실행하면 템플릿 레벨 · 마네킹 | Game Default Map | K1 |
 | 실행하면 검은 화면 | 시작 레벨이 쿠킹되지 않았거나 Player Start 없음 | K2 의 맵 목록, 레벨의 Player Start |
