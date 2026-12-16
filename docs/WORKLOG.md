@@ -27,6 +27,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-16
 
+> [!summary] **빌드 화면 크기 전환 계획서 — 작은 · 중간 · 큰 창** `#packaging` `#window` `#game-user-settings` `#plan`
+- 요청: "프로젝트 빌드시 작은 화면, 중간화면, 큰 화면으로 볼 수 있는 세팅이 필요해. 해당 세팅을 하는 법을 문서에 추가 혹은 문서로 제작해".
+- 판단: 크기는 1280 × 720 · 1600 × 900 · 1920 × 1080 (16:9 창). 방법은 셋 — A 실행 인자 `.bat`(다시 빌드 불필요), B `BP_JUN_PlayerController` 의 `F6` · `F7` · `F8` + Game User Settings, C `Config/DefaultGameUserSettings.ini` 로 첫 실행을 중간 창. B + C 를 채택하고 A 는 바로 쓸 수 있게 적었다. 콘솔 `r.SetRes` 는 Shipping 에 없어 참고로만.
+  5.8 엔진 소스로 확인 — 실행 인자(`GameEngine.cpp`), 블루프린트 함수(`GameUserSettings.h`), 첫 실행 설정은 `Version=5` 가 있어야 읽힌다(`GameUserSettings.cpp`), `F1` ~ `F5` · `F9` 는 디버그 키(`BaseInput.ini`).
+- 한 일: [B000020-plan](plan/B000020_window_size_presets_plan.md) 작성 (W1 ~ W4, 문제 해결, 미확인). B000010-plan K4 에 링크 한 줄, README 트리 추가.
+- 대기: 실행은 사용자. `DefaultGameUserSettings.ini` 가 빌드에 실려 적용되는지는 빌드에서 확인. 에셋 · 설정 파일은 만들지 않았다.
+
 > [!summary] **첫 패키징 실패 진단 — `GameFeatureData` · K1 K2 미반영** `#packaging` `#cook` `#game-features` `#review`
 - 요청: "플랜대로 빌드했는데 아래 오류가 발생해 — `Cook failed` … `ExitCode=25 (Error_UnknownCookFailure)` … 또 다른 로그리포트가 있으면 검사하고 오류 원인 파악해".
 - 판단: 컴파일은 성공(임시 타깃, 34초 — B000010-plan 위험 1 해소), 쿠킹도 584개를 완주했다. 실패 사유는 쿠킹 로그의 유일한 `Error` — `Asset manager settings do not include a rule for assets of type GameFeatureData`. `AllToolsets` → `GameFeaturesToolset` → `GameFeatures` 로 켜진 플러그인이 내는 오류이고 에디터를 켤 때도 난다.

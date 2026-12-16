@@ -195,6 +195,7 @@ tags: [unreal, packaging, build, windows, cook]
 | ☐ | `Project_JUN/Saved/Logs/Project_JUN.log` 에서 `Error` · `Warning: Accessed None` 검색 | 나오면 그 줄을 그대로 기록 — 다음 피드백의 근거 |
 
 **알아 둘 조작** — `Alt+Enter` 창 모드 전환 · `Alt+F4` 강제 종료 · 콘솔에서 `r.SetRes 1280x720w` 로 창 크기 지정 · `showdebug animation` 은 Development 에서만.
+작은 · 중간 · 큰 창을 `.bat` · 키 · 첫 실행 기본값으로 고르는 장치는 [B000020-plan](B000020_window_size_presets_plan.md).
 
 **완료 조건** — 위 6줄 통과. 결과물 폴더 크기와 빌드에 걸린 시간을 이 문서 7장에 적는다.
 

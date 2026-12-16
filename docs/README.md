@@ -17,7 +17,8 @@ docs/
 │   ├── A000020_foot_ik_control_rig_plan.md       발 · 지면 정렬 Control Rig (Foot IK)
 │   ├── A000030_locomotion_warping_compare_plan.md   Distance Matching · Warping ON/OFF 비교 장치
 │   ├── A000040_vivian_physics_ambient_overlay_plan.md   Vivian 피직스(Kawaii · Post Process 애님 블푸) + 앰비언트 오버레이
-│   └── B000010_windows_packaging_build_plan.md   Windows 실행 파일 빌드(패키징) — LVL_JUN_AnimTest
+│   ├── B000010_windows_packaging_build_plan.md   Windows 실행 파일 빌드(패키징) — LVL_JUN_AnimTest
+│   └── B000020_window_size_presets_plan.md       빌드 화면 크기 전환 — 작은 · 중간 · 큰 창 (.bat · 키 · 첫 실행 기본값)
 └── review/                    ← 만든 결과물에 대한 질문 · 검토 기록. 번호 = 검토 순서
     ├── A000010_content_structure_review.md       Content 경로 구조 검토 (6자리 폴더 번호 · 공격 IA)
     ├── A000020_physics_post_process_vs_alternatives_review.md   피직스 — Post Process 없이 하는 길 · 메인 → Post Process 평가 순서
