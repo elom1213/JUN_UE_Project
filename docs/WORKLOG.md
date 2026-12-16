@@ -27,6 +27,14 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-16
 
+> [!summary] **`ToeTipIK_L` · `ToeTipIK_R` 의 정체와 용도 — Foot IK 계획서 8장** `#foot-ik` `#skeleton` `#maya` `#plan`
+- 요청: "vivian 아바타에는 발 끝에 위치한 ToeTipIK_L, ToeTipIK_R 본이 있어 … ik_foot_l · ik_foot_r 두 본만 필요하다면 ToeTipIK_L, ToeTipIK_R 은 어떤 용도로 쓸 수 있는지 정리해서 A000020_foot_ik_control_rig_plan 에 정리해줘. … 0010_vivian_rig_04.mb 을 참고해".
+- 조사: 마야 원본을 `mayapy` 로 읽기 전용으로 열었다. `ToeTipIK_*` 는 루트 `Armature` 의 자식 · 자식 없음 · 가중치 없음 · 들어오는 연결 없음, 기준 포즈 위치는 `Left_toe` 와 같다(바닥에서 4.9cm). 컨트롤 리그 파일에도 컨스트레인이 없어 애니메이션에서 키가 들어가지 않는다. `HandTipIK_*` 도 같은 처지.
+  함께 확인된 것 — 가중치 체인 `Left_leg → Left_knee → Left_ankle → Left_toe`, 루트 본 `Armature` 있음, 발목 높이 17.0cm, `AnkleAux_*` 는 무릎의 자식.
+- 판단: 지금은 멈춰 있는 본이라 IK 목표로 못 쓰고, 발목 자리가 아니라 `ik_foot_*` 를 대신하지도 못한다. 발끝을 따라가게 만들면 발의 두 번째 접지점 — 계단 모서리 발끝 보정(7장 3번)에 가장 쓸모 있다. 1단계에서는 쓰지 않고 그대로 둔다.
+- 한 일: [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) 에 8장(조사 · 못 쓰는 이유 · 용도 5개 · 따라가게 만드는 방법 3개 · 결정) 추가, P0 에 마야 확인 결과, P1 A안 확정, 4장 위험 2줄, 5장 본 대응표 갱신.
+- 대기: 언리얼 시퀀스 안에서 `ToeTipIK_*` 가 실제로 멈춰 있는지는 미확인(마야 쪽에서 추론). 마야 파일 · 에셋은 고치지 않았다.
+
 > [!summary] **콤보 공격 계획서 — 몽타주 섹션 · 입력 창 · 선입력** `#montage` `#combo` `#anim-notify` `#plan`
 - 요청: "이제 AM_*_Atk_Combo 에 대한 세팅을 하고싶어. 마우스 좌클릭을 연달아서 클릭하면 콤보공격의 애니인 AS_Vivian_Atk_Combo_01 ~ 03 이 연속으로 애니메이션 되도록 하고싶어. 해당 작업에 대한 계획서를 작성해".
 - 판단: 몽타주 하나에 섹션 3개(`Atk1` ~ `Atk3`, 연결 끊음). 입력 창은 엔진 기본 `Montage Notify Window`(`ComboWindow`)를 `Play Montage` 의 `On Notify Begin` · `End` 로 받는다 — `ANS_JUN_AttackWindow` 는 만들지 않는다. 창 전 클릭은 기억(선입력), 다음 타는 섹션 순서로 찾아 `BP_JUN_CharacterBase` 가 타 수 · 섹션 이름을 모른다. 전환은 `Request Slot Group Inertialization` + `Montage Jump to Section`. 템플릿 애님 블푸는 무수정.
