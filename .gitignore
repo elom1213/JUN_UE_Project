@@ -24,3 +24,6 @@ Project_JUN/Content/*
 .obsidian/
 .mcp.json
 _Claude_Session.bat
+
+# Claude Code - PC 별 개인 설정
+.claude/settings.local.json
