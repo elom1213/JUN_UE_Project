@@ -4,7 +4,7 @@ title: 템플릿 애님 블푸 + Vivian 자식 애님 블푸 작업 계획서
 type: plan
 status: 계획
 created: 2026-12-10
-updated: 2026-12-15
+updated: 2026-12-16
 engine: UE 5.8.4
 tags: [unreal, animation-blueprint, template, vivian]
 ---
@@ -511,7 +511,7 @@ Event BeginPlay
 
 1. **상하체 분리 · 풋 IK** — 풋 IK 는 [A000020-plan](A000020_foot_ik_control_rig_plan.md) (Control Rig + `LL_SkeletalControls` 레이어). `ALI_Humanoid_Layers` 를 만들고, 템플릿에 `Linked Anim Layer` 노드(`UpperBodyBlend` · `SkeletalControls` 등, 입력 포즈를 받는 "필터" 레이어 — 005212 3.1)를 둔다. 본 이름이 필요한 노드는 **아바타별 레이어 애님 블푸**에서 구현.
    → 템플릿은 여전히 스켈레톤을 모르고, 본 의존 부분만 아바타 쪽으로 간다.
-2. **콤보** — `AM_*_Atk_Combo` 섹션 + 입력 창(Notify State `ANS_JUN_AttackWindow` 또는 Branching Point).
+2. **콤보** — [A000050-plan](A000050_attack_combo_montage_plan.md) (`AM_*_Atk_Combo` 섹션 3개 + 입력 창 `Montage Notify Window` + 선입력. `ANS_JUN_AttackWindow` 는 만들지 않기로 했다).
 3. **Distance Matching · Stride / Orientation Warping** — [A000030-plan](A000030_locomotion_warping_compare_plan.md) (ON / OFF 비교 장치 포함, M2).
 4. **C++ `UJUNAnimInstance`** — 템플릿의 부모를 `AnimInstance` 에서 바꾸고 속도 계산을 `NativeThreadSafeUpdateAnimation` 으로 (커리큘럼 5.3 과제 2).
 5. **계약 검증** — 자식 애님 블푸의 `AnimSet` 칸이 전부 찼는지 · 스켈레톤이 맞는지 · 루프 · 루트 규칙을 UE Python 으로 검사 (커리큘럼 M5). P2 표가 그 "계약 정의" 의 첫 판이다.

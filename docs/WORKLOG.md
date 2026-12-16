@@ -27,6 +27,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-16
 
+> [!summary] **콤보 공격 계획서 — 몽타주 섹션 · 입력 창 · 선입력** `#montage` `#combo` `#anim-notify` `#plan`
+- 요청: "이제 AM_*_Atk_Combo 에 대한 세팅을 하고싶어. 마우스 좌클릭을 연달아서 클릭하면 콤보공격의 애니인 AS_Vivian_Atk_Combo_01 ~ 03 이 연속으로 애니메이션 되도록 하고싶어. 해당 작업에 대한 계획서를 작성해".
+- 판단: 몽타주 하나에 섹션 3개(`Atk1` ~ `Atk3`, 연결 끊음). 입력 창은 엔진 기본 `Montage Notify Window`(`ComboWindow`)를 `Play Montage` 의 `On Notify Begin` · `End` 로 받는다 — `ANS_JUN_AttackWindow` 는 만들지 않는다. 창 전 클릭은 기억(선입력), 다음 타는 섹션 순서로 찾아 `BP_JUN_CharacterBase` 가 타 수 · 섹션 이름을 모른다. 전환은 `Request Slot Group Inertialization` + `Montage Jump to Section`. 템플릿 애님 블푸는 무수정.
+  MCP 로 읽은 현재 상태 — 시퀀스 1.0 · 1.0 · 1.667초, 몽타주는 `_01` 하나(1.0초), 공격 그래프는 1타용. 5.8 엔진 소스로 블루프린트 함수와 "새 섹션은 앞 섹션에 자동 연결" 을 확인.
+- 한 일: [A000050-plan](plan/A000050_attack_combo_montage_plan.md) 작성 (C0 ~ C6, 계약 4줄). A000010-plan 6장 2번에 링크, README 트리 추가.
+- 대기: 실행은 사용자. 타격 프레임(C0) · 섹션 점프 때 Inertialization 이 실제로 이어 주는지(C5)는 미확인. 에셋은 고치지 않았다.
+
 > [!summary] **빌드 화면 크기 전환 계획서 — 작은 · 중간 · 큰 창** `#packaging` `#window` `#game-user-settings` `#plan`
 - 요청: "프로젝트 빌드시 작은 화면, 중간화면, 큰 화면으로 볼 수 있는 세팅이 필요해. 해당 세팅을 하는 법을 문서에 추가 혹은 문서로 제작해".
 - 판단: 크기는 1280 × 720 · 1600 × 900 · 1920 × 1080 (16:9 창). 방법은 셋 — A 실행 인자 `.bat`(다시 빌드 불필요), B `BP_JUN_PlayerController` 의 `F6` · `F7` · `F8` + Game User Settings, C `Config/DefaultGameUserSettings.ini` 로 첫 실행을 중간 창. B + C 를 채택하고 A 는 바로 쓸 수 있게 적었다. 콘솔 `r.SetRes` 는 Shipping 에 없어 참고로만.
