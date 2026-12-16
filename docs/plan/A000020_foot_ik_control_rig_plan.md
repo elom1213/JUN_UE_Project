@@ -113,7 +113,7 @@ tags: [unreal, control-rig, foot-ik, ik, vivian, anim-layer]
 | ☐ | `ALI_Humanoid_Layers` 에 레이어 **`LL_SkeletalControls`** 추가 — 입력 포즈 하나를 받아 포즈 하나를 돌려주는 "필터" 레이어. 입력 핀: `FootIKAlpha`(Float) · `bUseStrideWarping` · `bUseOrientationWarping`(Bool) · `StrideScale` · `LocomotionAngle`(Float) |
 | ☐ | `ABP_Template_Humanoid` 가 이 ALI 를 **구현**(Class Settings → Interfaces) — 기본 구현은 **입력 포즈를 그대로 통과**. 아무 레이어도 연결되지 않은 아바타도 정상 동작 |
 | ☐ | 템플릿 AnimGraph 끝단: `… → Slot → [LL_SkeletalControls] → Inertialization → Output` — 몽타주(공격) 위에도 발 IK 가 걸린다 |
-| ☐ | 템플릿 Thread Safe Update 에서 입력 핀 값 계산 — `FootIKAlpha` = (`bUseFootIK` AND NOT `bIsFalling`) 을 0 ↔ 1 로 보간 |
+| ☐ | 템플릿 Thread Safe Update 에서 입력 핀 값 계산 — `FootIKAlpha` = (`bUseFootIK` AND NOT `bIsFalling`) 을 0 ↔ 1 로 보간 — **만드는 법은 아래 "P2 풀이"** |
 | ☐ | `ABP_Vivian_Layers` 생성 — 위치 `000010_Vivian/Blueprint/`, 스켈레톤 `SKEL_Vivian_v001`, `ALI_Humanoid_Layers` 구현, `LL_SkeletalControls` 안에 Control Rig 노드(P3) |
 | ☐ | `BP_JUN_CharacterBase` 에 변수 `AnimLayerClass`(Anim Instance 클래스, Instance Editable) + BeginPlay → `Mesh.Link Anim Class Layers(AnimLayerClass)` (값이 있을 때만). `BP_Vivian` 이 `ABP_Vivian_Layers` 를 채운다 |
 
@@ -121,6 +121,108 @@ tags: [unreal, control-rig, foot-ik, ik, vivian, anim-layer]
 > 안 되면: 입력 핀 대신 레이어 애님 블푸가 `Get Owning Actor` → `BP_JUN_CharacterBase` 의 플래그를 직접 읽는다(위쪽 Cast — 허용).
 
 **완료 조건** — `ABP_Vivian_Layers` 의 레이어가 비어 있는(통과) 상태로 연결돼도 P6 (A000010) 검증표가 그대로 통과한다.
+
+#### P2 풀이 — `FootIKAlpha` 를 Thread Safe Update 에서 계산하기 (2026-12-16)
+
+위 표 네 번째 줄 *"`FootIKAlpha` = (`bUseFootIK` AND NOT `bIsFalling`) 을 0 ↔ 1 로 보간"* 을 풀어 쓴 것이다.
+
+**한 문장으로** — "지금 발 IK 를 켜야 하는가" 라는 **참 / 거짓**을 **0.0 ~ 1.0 사이의 숫자**로 바꾸되,
+참 ↔ 거짓이 바뀌는 순간 숫자가 한 프레임에 0 → 1 로 뛰지 않고 **0.1 ~ 0.2초에 걸쳐 미끄러지듯** 바뀌게 한다.
+그 숫자가 레이어 입력 핀을 거쳐 Control Rig 의 `Alpha`(P3) 로 들어간다.
+
+**문장을 세 조각으로 나누면**
+
+| 조각 | 뜻 | 왜 필요한가 |
+|------|----|-------------|
+| `bUseFootIK` | 발 IK 를 쓰겠다는 **스위치** (사람이 켜고 끈다) | ON / OFF 비교([A000030-plan](A000030_locomotion_warping_compare_plan.md))를 하려면 끌 수 있어야 한다 |
+| `NOT bIsFalling` | **공중이 아닐 때만** | 점프 · 낙하 중에는 발이 붙을 바닥이 없다. 켜 두면 발 아래 `TraceDown` 안에 바닥이 잡히는 순간 다리가 바닥 쪽으로 끌려 내려가 늘어난다 |
+| 0 ↔ 1 로 보간 | 목표값(0 또는 1)으로 **매 프레임 조금씩** 다가간다 | 착지하는 프레임에 0 → 1 로 뛰면 골반 · 발이 한 프레임에 보정량만큼 순간 이동한다(팝). 점프하는 프레임도 같다 |
+
+**값이 흐르는 길**
+
+```
+bUseFootIK ─┐
+            AND ──► 목표값 (참 → 1.0 / 거짓 → 0.0) ──► FInterp To Constant ──► FootIKAlpha (템플릿 변수)
+bIsFalling ─NOT                                          ▲ Current = 지난 프레임의 FootIKAlpha
+                                                         ▲ Delta Time = 함수 입력 핀
+                                                         ▲ Interp Speed = FootIKBlendSpeed
+                                                                                │
+                템플릿 AnimGraph 의 [LL_SkeletalControls] 노드 입력 핀 FootIKAlpha ◄┘
+                                                                                │
+                ABP_Vivian_Layers 의 Control Rig 노드 핀 Alpha  (P4)            ◄┘
+```
+
+**1) 템플릿 `ABP_Template_Humanoid` 에 변수 3개 추가**
+
+| 범주 | 이름 | 타입 | 기본값 | 설명 |
+|------|------|------|--------|------|
+| `Features` | `bUseFootIK` | Bool | **true** | 스위치. 지금은 값을 직접 넣어 두는 변수 (아래 "스위치 값은 어디서 오나") |
+| `Features` | `FootIKBlendSpeed` | Float | 8 | 1초에 Alpha 가 얼마나 변하는가. **0 → 1 에 걸리는 시간 = 1 ÷ 값** (8 이면 0.125초) |
+| `State` | `FootIKAlpha` | Float | 0 | 계산 결과. 다음 프레임에는 이 값이 "지난 프레임 값" 이 된다 — 그래서 지역 변수가 아니라 **멤버 변수**여야 한다 |
+
+**2) `Blueprint Thread Safe Update Animation` 함수에 노드 추가** — 기존 `Set bIsFalling` **뒤에** 실행 핀을 이어 붙인다
+(앞에 두면 한 프레임 전의 `bIsFalling` 을 읽는다).
+
+| 순서 | 노드 | 연결 |
+|------|------|------|
+| ① | `Get bIsFalling` → **NOT Boolean** | |
+| ② | `Get bUseFootIK` · ① → **AND Boolean** | 결과 = "지금 발 IK 를 켜야 하는가" |
+| ③ | **Select Float** | `Pick A` ← ②, `A` = **1.0**, `B` = **0.0** → 결과 = 목표값 |
+| ④ | **FInterp To Constant** | `Current` ← `Get FootIKAlpha`, `Target` ← ③, `Delta Time` ← 함수 입력 핀 `Delta Time`, `Interp Speed` ← `Get FootIKBlendSpeed` |
+| ⑤ | **Set FootIKAlpha** ← ④ | 실행 핀: `Set bIsFalling` → `Set FootIKAlpha` |
+
+- 세 노드(`Select Float` · `FInterp To Constant` · 불리언 연산) 모두 `KismetMathLibrary` 의 함수이고, 이 클래스는 **통째로 `BlueprintThreadSafe`** 로 표시돼 있다
+  (5.8 엔진 소스 `Kismet/KismetMathLibrary.h` 의 `UCLASS(meta=(BlueprintThreadSafe …))` 로 확인). Thread Safe 함수 안에서 경고 없이 쓸 수 있다.
+- 읽는 값이 전부 **애님 블푸 자신의 변수**라서 Property Access 가 필요 없다. (Property Access 는 `MovementComponent` 처럼 **다른 객체**의 값을 읽을 때만 필요했다 — [A000010-plan](A000010_template_anim_blueprint_plan.md) P3-3.)
+- `Delta Time` 은 함수 노드(보라색 시작 노드)에 이미 나와 있는 출력 핀이다. `Get World Delta Seconds` 같은 노드는 쓰지 않는다(Thread Safe 가 아니다).
+
+**3) 템플릿 AnimGraph 에서 핀에 물리기** — `LL_SkeletalControls` 노드(Linked Anim Layer)를 선택하면 P2 첫 줄에서 만든 입력 `FootIKAlpha` 가 **핀으로** 보인다.
+그 핀에 변수 `FootIKAlpha` 를 `Get` 해서 연결한다(또는 디테일 패널에서 핀 바인딩). 이것으로 템플릿 쪽 작업은 끝이고, 받는 쪽은 P4 둘째 줄이다.
+
+**숫자로 따라가 보기** — `FootIKBlendSpeed` = 8, 60fps (`Delta Time` ≈ 0.0167초). 한 프레임에 움직일 수 있는 양 = 8 × 0.0167 ≈ **0.133**.
+
+| 프레임 | 상황 | 목표값 | `FootIKAlpha` |
+|--------|------|--------|---------------|
+| 0 | 서 있음 | 1 | 1.00 |
+| 1 | **점프** (`bIsFalling` = true) | 0 | 0.87 |
+| 2 ~ 7 | 공중 | 0 | 0.73 → 0.60 → 0.47 → 0.33 → 0.20 → 0.07 |
+| 8 | 공중 | 0 | **0.00** (목표에 닿으면 멈춘다) |
+| … | **착지** (`bIsFalling` = false) | 1 | 0.13 → 0.27 → … → 1.00 (8프레임) |
+
+`FInterp To Constant` 는 **일정한 속도**로 다가가고 목표를 넘지 않는다 — `Current + Clamp(Target − Current, −Speed×Δt, +Speed×Δt)`.
+프레임 속도가 달라져도 `Delta Time` 을 곱하므로 **걸리는 시간은 같다**(30fps 면 4프레임에 0.125초).
+
+**왜 `FInterp To` 가 아니라 `FInterp To Constant` 인가**
+
+| 노드 | 움직임 | 이 자리에서 |
+|------|--------|-------------|
+| **`FInterp To Constant`** (추천) | 일정한 속도 — 직선 | 켜지고 꺼지는 시간이 `1 ÷ Speed` 로 **딱 정해진다.** 튜닝할 때 "0.125초" 처럼 말할 수 있다 |
+| `FInterp To` | 남은 거리에 비례 — 처음 빠르고 끝이 느림 | 끝이 길게 늘어져서 "언제 다 켜졌나" 가 흐릿하다. 스위치 같은 on / off 값보다는 **계속 변하는 목표**(P3 의 `dZ` · 골반 보정)에 어울린다 |
+
+**스위치 값(`bUseFootIK`)은 어디서 오나** — 두 단계로 나눈다.
+
+| 단계 | 방법 |
+|------|------|
+| **지금 (이 계획서)** | 템플릿의 변수 `bUseFootIK` 기본값 **true** 그대로 둔다. 끄고 싶으면 `ABP_Vivian` 의 Class Defaults 에서 끄거나, PIE 중 애님 블푸 디버거에서 값을 본다. 이것만으로 P5 까지 갈 수 있다 |
+| **[A000030-plan](A000030_locomotion_warping_compare_plan.md) 1.1 을 만들 때** | 같은 함수 맨 앞에 `Set bUseFootIK` ← **Property Access** `Character.AnimFeatures.bFootIK` 를 더한다. 그 뒤의 노드 ① ~ ⑤ 는 고치지 않는다 |
+
+> **이름이 두 가지다** — 이 계획서는 `bUseFootIK`, A000030-plan 의 구조체 필드는 `bFootIK` 이다. **같은 스위치**이고, 애님 블푸 변수는 `bUseFootIK`, 구조체 필드는 `bFootIK` 로 둔다(A000030 의 다른 필드 `bStrideWarping` 등과 맞춤).
+> A000030 단계에서 `Property Access` 가 `AnimFeatures` 까지 닿으려면 템플릿의 `Character` 변수 타입이 엔진 `Character` 가 아니라 `BP_JUN_CharacterBase` 여야 한다 — 그 변경은 A000030 에서 다룬다.
+
+**확인하는 법**
+
+| ☐ | 확인 | 기대 |
+|---|------|------|
+| ☐ | 컴파일 | 경고 0 (*"… is not thread safe"* 없음) |
+| ☐ | PIE 에서 애님 블푸 디버그 대상을 캐릭터로 잡고 `FootIKAlpha` 값 보기 (또는 `Set FootIKAlpha` 에 Watch) | 서 있을 때 1.0, 점프하면 약 0.1초에 0.0, 착지하면 다시 1.0 |
+| ☐ | `bUseFootIK` 를 끄기 | 땅 위에서도 0.0 에 머문다 |
+| ☐ | (P4 뒤) 계단 위에서 점프 · 착지 | 발 · 골반이 **튀지 않고** 붙는다. 튀면 `FootIKBlendSpeed` 를 낮춘다(5 = 0.2초) |
+
+**튜닝 · 바꿔 볼 것**
+
+- 켜질 때와 꺼질 때의 속도를 다르게 — 점프는 빨리 풀고(10) 착지는 천천히 붙이고(5) 싶으면 `Interp Speed` 앞에 `Select Float` 하나를 더 둔다(`Pick A` ← ② 의 결과).
+- `FootIKAlpha` 기본값을 0 으로 두면 스폰 직후 0.125초 동안 IK 가 서서히 켜진다. 첫 프레임부터 켜져 있어야 하면 기본값을 1 로.
+- **확인하지 못한 것** — "ALI 레이어 입력이 Linked Anim Layer 노드에 핀으로 나온다"(3번)는 위 "확인 수준" 과 같은 미확인 항목이다. 핀이 안 나오면 그 대안(레이어 애님 블푸가 소유 캐릭터에서 직접 읽기)으로 가고, 이때 ① ~ ⑤ 는 **`ABP_Vivian_Layers` 의 Thread Safe Update 로 그대로 옮긴다.**
 
 ### P3. `CR_Vivian_FootIK` 만들기 (1~2일) ☐
 

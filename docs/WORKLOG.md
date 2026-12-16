@@ -27,6 +27,14 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-16
 
+> [!summary] **Foot IK 계획서 P2 풀이 — `FootIKAlpha` 를 Thread Safe Update 에서 계산하는 법** `#foot-ik` `#anim-blueprint` `#thread-safe` `#plan`
+- 요청: "A000020_foot_ik_control_rig_plan 계획대로 작업을 진행중이야. p2 에서 '템플릿 Thread Safe Update 에서 입력 핀 값 계산 — FootIKAlpha = (bUseFootIK AND NOT bIsFalling) 을 0 ↔ 1 로 보간' 라는 부분을 어떻게 구현하면 좋을지 이해를 못했어. 더 자세히 설명한 설명문을 계획서에 추가해줘".
+- 판단: 참 / 거짓을 0 ~ 1 숫자로 바꾸고 `FInterp To Constant` 로 일정 속도 보간(걸리는 시간 = 1 ÷ 속도, 시작값 8 → 0.125초). 변수 3개(`bUseFootIK` · `FootIKBlendSpeed` · `FootIKAlpha`), 노드 5개(`NOT` → `AND` → `Select Float` → `FInterp To Constant` → `Set`)를 `Set bIsFalling` 뒤에 잇는다. 자기 변수만 읽으므로 Property Access 불필요.
+  스위치 `bUseFootIK` 는 지금은 기본값 true 인 변수로 두고, A000030-plan 의 `AnimFeatures.bFootIK` 는 그 계획서를 만들 때 Property Access 로 잇는다.
+  5.8 엔진 소스로 확인 — `KismetMathLibrary` 는 클래스 전체가 `BlueprintThreadSafe`, `BlueprintThreadSafeUpdateAnimation(float DeltaTime)`.
+- 한 일: [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P2 아래 "P2 풀이" 절 추가 (조각별 뜻 · 값의 흐름 · 변수 · 노드 순서 · 프레임별 숫자 예 · 확인표 · 튜닝). P2 표 넷째 줄에 안내 한 줄.
+- 대기: 실행은 사용자. ALI 레이어 입력이 Linked Anim Layer 노드에 핀으로 나오는지는 5.8 에디터에서 미확인(기존 "확인 수준" 항목). 에셋은 고치지 않았다.
+
 > [!summary] **아이들 브레이크 계획서 — 가만히 둘 때 나오는 1회성 대기 모션** `#idle-break` `#montage` `#character-blueprint` `#plan`
 - 요청: "vivian 아바타가 반복되지 않는 idle 모션이 조건을 만족시키면 재생되도록 하고싶어. … 마우스를 제외한 입력 디바이스(키보드, 게임 패드)에 입력을 하지 않으면 … idle 애니 n개 중 하나가 1/n 확률로 재생 … 끝난후 다시 루프인 idle … m 초 이후에 1/n 확률로 … 개선하거나 보완해야할 점이 있다면 개선 시켜. 또 … 어떤 용어로 부르면 좋을지 알려줘. 위 작업에 대한 작업 계획서를 작성해".
 - 판단: 용어는 **아이들 브레이크 (Idle Break)**, 이름 `AS_Vivian_Loco_IdleBreak_##`. 로직은 `BP_JUN_CharacterBase`(Tick), 세트는 `BP_Vivian` 의 배열 `IdleBreakAnims`, 재생은 `Play Slot Animation as Dynamic Montage`(`DefaultSlot`) — 템플릿 애님 블푸는 무수정.
