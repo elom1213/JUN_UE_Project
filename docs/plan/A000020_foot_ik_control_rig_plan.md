@@ -4,7 +4,7 @@ title: 발 · 지면 정렬 Control Rig (Foot IK) 작업 계획서
 type: plan
 status: 계획
 created: 2026-12-11
-updated: 2026-12-16
+updated: 2026-12-17
 engine: UE 5.8.4
 tags: [unreal, control-rig, foot-ik, ik, vivian, anim-layer]
 ---
@@ -78,7 +78,7 @@ tags: [unreal, control-rig, foot-ik, ik, vivian, anim-layer]
 | ☐ | **루트 본** ([A000010-plan](A000010_template_anim_blueprint_plan.md) P0 와 같은 항목) | `ik_foot_*` 의 부모가 루트여야 한다 | 아래 P1 의 B안(메시 `_v002`)과 묶어서 처리 |
 | ☐ | **발바닥 높이** — 기준 포즈에서 `Left_ankle` 이 바닥에서 몇 cm 위인가 | 트레이스 결과(바닥)와 발목 목표 사이의 오프셋 `FootSoleOffset` | — (값만 기록) |
 | ☐ | 플러그인 — `ControlRig` · `FullBodyIK` · `IKRig` | 2026-12-11 에디터 로그에서 **세 개 모두 로드됨** 확인 | — |
-| ☐ | Control Rig 의 **트레이스 노드** 이름 · 좌표계 (`Sphere Trace By Trace Channel` 계열, 입력이 리그 공간인지 월드 공간인지) | 트레이스 좌표계를 잘못 넣으면 바닥을 엉뚱한 곳에서 찾는다 | 5.8 에디터에서 노드를 직접 확인하고 이 칸에 기록 — **이 계획서 작성 시점에는 미확인** |
+| ☐ | Control Rig 의 **트레이스 노드** 이름 · 좌표계 (`Sphere Trace By Trace Channel` 계열, 입력이 리그 공간인지 월드 공간인지) | 트레이스 좌표계를 잘못 넣으면 바닥을 엉뚱한 곳에서 찾는다 | **2026-12-17 엔진 소스로 확인** — 노드 `Sphere Trace By Trace Channel`, 입력 · 출력 모두 **리그 공간**(노드가 월드로 바꿔 쏜다), 자기 액터 자동 무시. 자세히는 "P3 풀이" |
 | ☐ | Control Rig **계층 가져오기에 가상 본(VB)이 포함되는지** | P1 A안이 이것에 걸려 있다 | P1 B안 |
 
 **완료 조건** — 5장 "본 대응표" 의 모든 칸이 채워진다.
@@ -88,7 +88,7 @@ tags: [unreal, control-rig, foot-ik, ik, vivian, anim-layer]
 > - **가중치가 있는 보조 본** — `Leg2_L`(125, 부모 `Left_leg`) · `AnkleAux_L`(457, 부모 **`Left_knee`**, 위치는 발목과 같음). `Shadow_AnkleD_L` 은 가중치 없음.
 >   `AnkleAux_L` 은 무릎의 자식이라 **발목을 돌려도 따라 돌지 않는다** — 경사에 맞춰 발목을 돌릴 때 발목 둘레 스킨이 어떻게 보이는지 P5 에서 본다(4장).
 > - **루트 본** = `Armature` (원점, 조인트 중 유일한 최상위). 자식은 `Hips` · `ToeTipIK_L` · `ToeTipIK_R` · `HandTipIK_L` · `HandTipIK_R`. → P1 은 **A안**으로 시작한다.
-> - **발 높이** (기준 포즈, 바닥 = 0) — `Left_ankle` 약 **17.0cm**, `Left_toe` 약 **4.9cm**. `Left_toe` 는 발목보다 앞으로 5.2cm · 아래로 12.0cm (굽 있는 신발이라 발이 서 있다). `FootSoleOffset` 의 시작값은 17.
+> - **발 높이** (기준 포즈, 바닥 = 0) — `Left_ankle` 약 **17.0cm**, `Left_toe` 약 **4.9cm**. `Left_toe` 는 발목보다 앞으로 5.2cm · 아래로 12.0cm (굽 있는 신발이라 발이 서 있다). ~~`FootSoleOffset` 의 시작값은 17.~~ → 시작값 0 (2026-12-17 정정 — P3 변수 표).
 > - `ToeTipIK_*` 가 무엇인지는 **8장**.
 
 ### P1. 발 IK 본 `ik_foot_l` · `ik_foot_r` 마련 ☐
@@ -243,7 +243,7 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 | `TraceUp` | Float | 50 | 발 위 몇 cm 에서 트레이스를 시작할지 (계단 한 칸보다 크게) |
 | `TraceDown` | Float | 60 | 캡슐 바닥 아래로 몇 cm 까지 찾을지 (`MaxStepHeight` 45 + 여유) |
 | `TraceRadius` | Float | 4 | 구 트레이스 반지름 — 계단 모서리에서 선 트레이스보다 덜 떨린다 |
-| `FootSoleOffset` | Float | (P0 값) | 발목 ~ 발바닥 높이 |
+| `FootSoleOffset` | Float | **0** | 보정량 `dZ` 에 더하는 미세 조정값 (발이 묻히면 +, 뜨면 −). 발목 ~ 발바닥 높이(17cm)는 애니메이션의 발목 위치에 이미 들어 있어 따로 더하지 않는다 — 2026-12-17 정정, "P3 풀이" |
 | `MaxPelvisDrop` | Float | 40 | 골반을 최대 몇 cm 내릴지 |
 | `MaxFootAngle` | Float | 30 | 바닥 법선에 맞출 최대 각(도) |
 | `FootInterpSpeed` · `PelvisInterpSpeed` | Float | 15 · 8 | 보간 속도. 골반을 더 느리게 — 몸이 출렁이지 않게 |
@@ -253,13 +253,13 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 
 | 순서 | 블록 | 노드 (계열) |
 |------|------|-------------|
-| 1 | 입력 위치 읽기 | `Get Transform`(`ik_foot_l`, Global) |
-| 2 | 트레이스 | 구 트레이스 (Visibility 채널) — 시작 = 발 XY + 캡슐 바닥 Z + `TraceUp`, 끝 = 캡슐 바닥 Z − `TraceDown` |
-| 3 | 보정량 | 맞음 → `dZ = Hit.Z + FootSoleOffset − 발 Z`, 안 맞음 → 0. 법선 → `Quat from Two Vectors(Up, Normal)` → 각 `MaxFootAngle` 로 제한 |
+| 1 | 입력 위치 읽기 | `Get Transform`(발목 `Left_ankle`, Global) — Warping 을 붙일 때 `ik_foot_l` 로 바꾼다 |
+| 2 | 트레이스 | `Sphere Trace By Trace Channel` (Visibility) — 리그 공간에서 시작 = (발 X, 발 Y, `TraceUp`), 끝 = (발 X, 발 Y, −`TraceDown`). 리그 공간 Z = 0 이 캡슐 바닥이다 |
+| 3 | 보정량 | 맞음 → `dZ = Hit.Z` (+ `FootSoleOffset`), 안 맞음 → 0. 법선 → `From Two Vectors(Up, Normal)` → 각 `MaxFootAngle` 로 제한 |
 | 4 | 골반 | `P = Clamp(min(dZ_L, dZ_R), −MaxPelvisDrop, 0)` |
-| 5 | 보간 | 지난 프레임 값(리그 변수)에서 목표로 `Interpolate`/`Spring` — 발 · 골반 따로 |
-| 6 | 적용 | `Hips` 를 Z 로 `P` 만큼 이동(Offset Transform) → 발목 목표 = 발 위치 + (0,0,dZ), 회전 = 법선 회전 × 원래 회전 |
-| 7 | IK | **Two-Bone IK**(Basic IK): 루트 `Left_leg`, 끝 `Left_ankle`, 폴 벡터 = 무릎 앞쪽(P0 축 정보) |
+| 5 | 보간 | `Accumulate Lerp` (지난 프레임 값을 노드가 기억한다) — 발 · 골반 따로 |
+| 6 | 적용 | `Hips` 를 Z 로 `P` 만큼 이동(`Set Translation`, Global) → 발목 목표 = 발 위치 + (0,0,dZ), 회전 = 법선 회전 × 원래 회전 |
+| 7 | IK | **Two-Bone IK**(`Basic IK`): `Left_leg` → `Left_knee` → `Left_ankle`, Primary Axis +X · Secondary Axis +Z · 폴 벡터 = 앞(+Y) 방향 |
 | 8 | 강도 | 위 결과와 입력 포즈를 `Alpha` 로 블렌드 (또는 각 보정량에 `Alpha` 를 곱한다) |
 | 9 | 디버그 | `bDebugDraw` 일 때 선 · 구 · 법선 그리기 |
 
@@ -268,12 +268,215 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 
 **완료 조건** — 컴파일 경고 0, Control Rig 에디터 프리뷰에서 `Alpha` 0 ↔ 1 전환 시 포즈가 바뀐다.
 
+> 위 표는 "무엇을 하는가" 까지만 적혀 있다. **어떤 노드를 어떤 핀에 잇는지는 아래 "P3 풀이"** 를 따른다.
+
+#### P3 풀이 — `CR_Vivian_FootIK` 노드를 하나씩 만드는 순서 (2026-12-17)
+
+위 표 9줄을 **노드 이름 · 핀 · 값**까지 풀어 쓴 것이다. 한 번에 다 만들지 않고 **5단계로 나눠, 단계마다 눈으로 확인**한다
+(다 이어 놓고 안 움직이면 어디가 틀렸는지 찾기 어렵다).
+
+**무엇으로 확인했나**
+
+| 확인한 것 | 근거 |
+|-----------|------|
+| 노드 이름 · 핀 이름 · 기본값 | 5.8 엔진 소스 — `ControlRig/…/Units/Collision/RigUnit_WorldCollision.h` · `…/Highlevel/Hierarchy/RigUnit_TwoBoneIKSimple.h` · `…/Hierarchy/RigUnit_SetTransform.h`, `RigVM/…/RigVMFunctions/Simulation/RigVMFunction_Accumulate.h` · `…/Math/*` · `…/Debug/RigVMFunction_DebugLine.h` |
+| 트레이스의 좌표계 | 같은 소스의 `.cpp` — 입력 `Start` · `End` 는 **리그 공간**, 노드가 월드로 바꿔 쏘고 결과(`HitLocation` · `HitNormal`)를 다시 리그 공간으로 돌려준다. **P0 의 미확인 항목이 이것으로 풀렸다** |
+| 다리 본의 축 | 마야 원본 `0010_vivian_rig_05.mb` 를 `mayapy` 로 읽기 전용으로 열어 조인트 행렬을 읽음 (아래 "본 축") |
+| **확인하지 못한 것** | 지금 `CR_Vivian_FootIK` 안에 무엇이 만들어져 있는지. 5.8 에서 새로 만든 Control Rig 는 에셋 클래스가 `ControlRigRuntimeAsset` 이고, `unreal-mcp` 의 Control Rig 툴은 예전 클래스(`ControlRigBlueprint`)만 받아서 **그래프를 읽지 못했다.** 에셋 태그로 본 것은 프리뷰 메시 `SK_Vivian_v001` · 계층 출처 `SKEL_Vivian_v001` · 이벤트 `Forwards Solve` 까지다 |
+
+**먼저 알아 둘 것 세 가지**
+
+1. **리그 공간 = 메시 컴포넌트 공간.** 이 그래프의 모든 위치는 "메시 컴포넌트 원점에서 본" 값이다. 캐릭터의 메시 컴포넌트는 발바닥이 캡슐 바닥에 오도록 내려 놓으므로
+   (Z = −캡슐 반높이), **리그 공간의 Z = 0 이 곧 "애니메이션이 바닥이라고 믿는 높이 = 캡슐 바닥"** 이다.
+   그래서 트레이스가 돌려준 `HitLocation.Z` 가 **그대로** 1장의 `dZ`(바닥이 캡슐 바닥보다 얼마나 높은가)다. 월드 좌표를 꺼내 빼고 더할 필요가 없다.
+2. **보정은 "더하기" 다.** 발목 목표 = 애니메이션의 발목 위치 **+ (0, 0, dZ)**. 발을 바닥에 "갖다 붙이는" 것이 아니다 —
+   걷는 중에 발을 들어 올린 높이는 애니메이션에 들어 있고, 그 위에 바닥 높이 차이만 얹는다. 평지에서는 dZ = 0 이라 애니메이션이 그대로 나온다.
+3. **이 노드들은 실행 선(흰 선)이 있는 것과 없는 것으로 나뉜다.** `Set …` · `Basic IK` · `Draw Line` 은 실행 선으로 이어야 실행되고,
+   `Get Transform` · 수학 노드 · 트레이스 · `Accumulate Lerp` 는 값 선만 이으면 된다(쓰는 노드가 있을 때 계산된다).
+
+**본 축** — `Basic IK` 에 넣을 값. 마야 원본에서 읽었고 좌우가 **같다**(미러가 아니다).
+
+| 본 | 자식 쪽을 향하는 로컬 축 | 캐릭터 앞쪽을 향하는 로컬 축 | 길이 |
+|----|--------------------------|------------------------------|------|
+| `Left_leg` · `Right_leg` | **+X** (내적 1.000) | **+Z** (0.988) | 37.1cm |
+| `Left_knee` · `Right_knee` | **+X** (1.000) | **+Z** (0.985) | 38.5cm |
+| `Left_ankle` · `Right_ankle` | +X (발끝 쪽) | +Z (0.908) | 13.1cm (발목 → 발끝) |
+
+- 기준 포즈에서 무릎은 골반 – 발목 직선보다 **앞으로 2.6cm** 나와 있다(살짝 굽은 상태) — IK 가 무릎 방향을 잃지 않는다.
+- 마야의 앞(+Z)은 FBX 임포트 뒤 언리얼 메시 공간에서 **+Y** 가 된다(캐릭터 메시가 −90° 돌려져 캡슐에 붙는 이유).
+  이 변환은 **에디터에서 직접 보지는 않았다** — C 단계에서 무릎이 뒤로 꺾이면 `Pole Vector` 의 Y 부호를 뒤집는다.
+
+##### A. 준비 — 계층 · 변수
+
+| ☐ | 작업 |
+|---|------|
+| ☐ | **Rig Hierarchy** 패널에 `Hips` · `Left_leg` · `Left_knee` · `Left_ankle` (오른쪽 포함)이 보이는가. 비어 있으면 패널 우클릭 → **Import Hierarchy** → `SK_Vivian_v001` |
+| ☐ | 위 "변수" 표의 변수를 만든다 — **My Blueprint → Variables → +**. 이름 옆 **눈 아이콘을 켜야** 애님 그래프의 Control Rig 노드에 핀으로 나온다(P4) |
+| ☐ | **내부용 변수 2개**(눈 아이콘 끔) — `AnkleAnim_L` · `AnkleAnim_R`, 타입 **Transform**. 골반을 내리기 **전의** 발목 트랜스폼을 담아 둔다 |
+
+- `ik_foot_l` · `ik_foot_r` (P1 의 가상 본)이 계층에 **없어도 P3 는 끝까지 갈 수 있다.** 아래는 발목 본 `Left_ankle` 을 직접 읽는다 —
+  Warping 이 없는 지금은 `ik_foot_l` 의 위치가 발목과 같기 때문이다. 가상 본이 Control Rig 계층에 들어오는지는 P0 의 미확인 항목 그대로이고,
+  [A000030-plan](A000030_locomotion_warping_compare_plan.md) 의 Warping 을 붙일 때 B 단계 ①의 `Item` 하나만 `ik_foot_l` 로 바꾼다.
+
+##### B. 한 발의 바닥 찾기 (왼발) — 트레이스 + 디버그 선
+
+`Forwards Solve` 노드에서 실행 선을 뽑아 순서대로 잇는다. 그래프 빈 곳 우클릭 → 이름으로 검색.
+
+| 순서 | 노드 | 핀 |
+|------|------|----|
+| ① | **Get Transform** | `Item` = Bone `Left_ankle` · `Space` = **Global Space** · `Initial` = 끔 |
+| ② | **Set AnkleAnim_L** (변수를 그래프로 끌어 Set) | 값 ← ①. 실행 선: `Forwards Solve` → 이 노드. **맨 앞에 둔다** |
+| ③ | **Sphere Trace By Trace Channel** | `Start` · `End` 핀을 펼쳐(▸) X · Y · Z 를 따로 잇는다 — 아래 표 · `Trace Channel` = **Visibility** · `Radius` ← `TraceRadius` |
+| ④ | **Draw Line** | `A` ← ③ 의 `Start` 에 넣은 값, `B` ← ③ 의 `End` 에 넣은 값 · `Enabled` ← `bDebugDraw` · 실행 선: ② → 이 노드 |
+
+③ 의 `Start` · `End` — `Get AnkleAnim_L` 의 `Translation` 을 펼쳐서 쓴다.
+
+| 핀 | X | Y | Z |
+|----|---|---|---|
+| `Start` | `AnkleAnim_L.Translation.X` | `AnkleAnim_L.Translation.Y` | `TraceUp` (= 캡슐 바닥 위 50cm) |
+| `End` | 〃 | 〃 | `TraceDown` → **Negate** (= 캡슐 바닥 아래 60cm) |
+
+- 트레이스는 **자기 캐릭터를 자동으로 무시**하고(소유 액터를 무시 목록에 넣는다) **Complex 콜리전**으로 쏜다 — 따로 설정할 핀이 없다.
+- 결과 핀 — `Hit`(Bool) · `Hit Location`(Vector, 리그 공간) · `Hit Normal`(Vector, 리그 공간). `Hit Location` 은 구의 중심이 아니라 **닿은 점**이라 반지름을 뺄 필요가 없다.
+- **확인** — `bDebugDraw` 를 켜고 컴파일 → 프리뷰에서 왼발을 지나는 세로선이 보인다. 선이 발에서 벗어나 있으면 ① 의 `Space` 가 Local 이다.
+- Control Rig 에디터의 프리뷰 장면에서 트레이스가 바닥을 맞히는지는 **확인하지 못했다.** 안 맞으면 보정량이 0 이라 포즈가 안 변한다 — 그래서 C 단계는 **가짜 값**으로 먼저 확인한다.
+
+##### C. 다리를 푼다 — `Basic IK` (왼발, 보간 없이)
+
+| 순서 | 노드 | 핀 |
+|------|------|----|
+| ⑤ | **If** (Float) | `Condition` ← ③ `Hit` · `True` ← ③ `Hit Location.Z` · `False` = 0 → 결과 = **dZ 목표값** |
+| ⑥ | **Add** (Vector) | `A` ← `AnkleAnim_L.Translation` · `B` = (0, 0, **⑤**) → 결과 = 발목 목표 위치 |
+| ⑦ | **Basic IK** | 아래 표. 실행 선: ④ → 이 노드 |
+
+⑦ `Basic IK` 의 핀
+
+| 핀 | 값 | 설명 |
+|----|----|------|
+| `Item A` | Bone `Left_leg` | 체인의 첫 본 (허벅지) |
+| `Item B` | Bone `Left_knee` | 둘째 본 (정강이) |
+| `Effector Item` | Bone `Left_ankle` | 체인 끝. 이 본이 `Effector` 트랜스폼으로 간다 |
+| `Effector` | `Translation` ← ⑥ · `Rotation` ← `AnkleAnim_L.Rotation` · `Scale` ← `AnkleAnim_L.Scale` | 핀을 펼쳐 따로 잇는다. 회전은 E 단계에서 바꾼다 |
+| `Primary Axis` | **(1, 0, 0)** | 본이 자식을 향하는 축 — "본 축" 표 |
+| `Secondary Axis` | **(0, 0, 1)** | 폴 벡터 쪽을 보는 축 = 앞쪽 |
+| `Secondary Axis Weight` | 1 | |
+| `Pole Vector` | **(0, 1, 0)** | 무릎이 향할 방향 = 리그 공간의 앞 |
+| `Pole Vector Kind` | **Direction** | 위치가 아니라 방향으로 준다 |
+| `Pole Vector Space` | None | 비워 두면 리그 공간 |
+| `Enable Stretch` | 끔 | 켜면 닿지 않는 발까지 다리가 늘어난다 |
+| `Weight` | ← `Alpha` | 0 이면 입력 포즈 그대로 |
+| `Propagate to Children` | 켬 | `Leg2_L` · `AnkleAux_L` · `Left_toe` 가 따라온다 |
+
+**확인 (가짜 값으로)** — ⑥ 의 `B.Z` 에 ⑤ 대신 숫자 **10** 을 직접 넣고 컴파일.
+
+| 보이는 것 | 뜻 |
+|-----------|----|
+| 왼발이 10cm 올라가고 무릎이 **앞으로** 굽는다 | 정상. ⑤ 를 다시 잇는다 |
+| 무릎이 **뒤로** 꺾인다 | `Pole Vector` 를 (0, **−1**, 0) 으로 |
+| 무릎은 맞는데 허벅지 · 정강이가 **비틀려** 보인다 | `Secondary Axis` 를 (0, 0, **−1**) 로 (안 되면 `Secondary Axis Weight` 를 0 으로 두고 비교) |
+| 다리가 엉뚱한 방향으로 뻗는다 | `Primary Axis` 가 틀림 — (−1, 0, 0) 을 시험 |
+| 아무 변화 없음 | 실행 선이 `Basic IK` 까지 안 이어졌거나 `Alpha` 가 0 |
+
+##### D. 오른발 · 골반 · 보간
+
+**오른발** — ① ~ ⑦ 을 통째로 복사해 본 이름만 `Right_*`, 변수만 `AnkleAnim_R` 로 바꾼다. 축 값은 **왼쪽과 같다**(위 "본 축" — 미러가 아니다).
+처음에는 함수로 묶지 말고 복사한다. 보간 노드가 **노드마다 지난 프레임 값을 기억**하므로, 좌우가 각자 자기 노드를 갖는 편이 헷갈리지 않는다.
+
+**실행 순서를 이렇게 다시 잇는다** — 발목을 **둘 다 읽어 둔 뒤** 골반을 내리고, 그 다음에 IK 를 푼다.
+
+```
+Forwards Solve → Set AnkleAnim_L → Set AnkleAnim_R → Set Translation(Hips) → Basic IK (L) → Basic IK (R) → Draw Line …
+```
+
+> **왜 변수에 담아 두나** — 골반(`Hips`)을 내리면 자식인 다리 · 발목이 같이 내려간다. 그 뒤에 `Get Transform(Left_ankle)` 을 읽으면 **이미 내려간 위치**가 나와
+> 발목 목표가 골반만큼 따라 내려가 버린다. 값 선으로만 이어진 노드가 정확히 언제 계산되는지에 기대지 않으려고, 골반을 건드리기 전에 `Set` 으로 못 박아 둔다.
+
+**보간 노드** — **Accumulate Lerp (Float)** 세 개. 지난 프레임 값을 노드가 스스로 들고 있어서 리그 변수를 따로 만들 필요가 없다.
+
+| 노드 | `Target Value` | `Blend` | `Integrate Delta Time` | `Initial Value` |
+|------|----------------|---------|------------------------|-----------------|
+| 왼발 | ⑤ (왼발 dZ 목표값) | `FootInterpSpeed` | **켬** | 0 |
+| 오른발 | ⑤′ (오른발 dZ 목표값) | `FootInterpSpeed` | **켬** | 0 |
+| 골반 | 아래 ⑧ | `PelvisInterpSpeed` | **켬** | 0 |
+
+- 계산식은 `결과 = Lerp(지난 값, 목표, Clamp(Δt × Blend, 0, 1))` 이다 (엔진 소스). 블루프린트의 `FInterp To` 와 같은 모양 — 남은 거리에 비례해 다가간다.
+  `Integrate Delta Time` 을 **끄면** `Blend` 가 그대로 비율이 되어, 15 를 넣으면 보간 없이 한 프레임에 목표로 간다.
+- ⑥ 의 `B.Z` 는 이제 ⑤ 가 아니라 **왼발 보간 노드의 `Result`** 를 받는다.
+
+**골반**
+
+| 순서 | 노드 | 핀 |
+|------|------|----|
+| ⑧ | **Minimum** (Float) → **Clamp** (Float) | `Minimum`: A ← ⑤, B ← ⑤′ · `Clamp`: Value ← 그 결과, Minimum ← `MaxPelvisDrop` → **Negate**, Maximum = **0** → 결과 = 골반 목표값 `P` |
+| ⑨ | 골반 보간 노드의 `Result` → **Multiply** (Float) × `Alpha` | 비교 스위치가 꺼지면 골반도 원래 자리 |
+| ⑩ | **Get Transform** (`Hips`, Global Space) → `Translation` → **Add** (Vector) `B` = (0, 0, ⑨) | |
+| ⑪ | **Set Translation** | `Item` = Bone `Hips` · `Space` = **Global Space** · `Value` ← ⑩ · `Propagate to Children` = 켬 · 실행 선: `Set AnkleAnim_R` → 이 노드 → `Basic IK (L)` |
+
+- `Clamp` 의 `Maximum` 이 0 이라 **골반은 내려가기만 한다**(1장 — 높은 쪽 발은 무릎을 굽혀 푼다).
+- 골반 이동에 **`Offset Transform` 을 쓰지 않는다.** 그 노드는 본의 **로컬 축**으로 민다. `Hips` 의 로컬 축은 월드와 어긋나 있어서(로컬 Y 가 위 · 앞으로 기울어 있다)
+  Z 로 내리라고 해도 비스듬히 움직인다. `Set Translation` + Global Space 는 축과 무관하다.
+
+**확인** — 프리뷰에서는 양발 dZ 가 0 이라 변화가 없다. 가짜 값으로 본다: 왼발 `Target Value` 에 **−15** 를 직접 넣으면(왼발 아래 바닥이 15cm 낮다)
+골반이 15cm 내려가고, 왼다리는 거의 펴진 채 발이 15cm 아래에, 오른다리는 무릎이 굽은 채 발이 제자리에 있어야 한다. 값을 넣는 순간 **툭 튀지 않고 미끄러지듯** 움직이면 보간이 맞다.
+
+##### E. 발바닥을 경사에 맞춘다 — 회전 (한 발 기준, 좌우 각각)
+
+| 순서 | 노드 | 핀 |
+|------|------|----|
+| ⑫ | **From Two Vectors** (Quaternion) | `A` = **(0, 0, 1)** · `B` ← ③ `Hit Normal` → "위를 보던 것을 바닥 법선 쪽으로 돌리는 회전" |
+| ⑬ | **To Axis And Angle** → **Clamp** (Float) → **From Axis And Angle** | `Clamp`: Value ← `Angle`, Minimum = 0, Maximum ← `MaxFootAngle` → **Radians** · `From Axis And Angle`: `Axis` ← ⑬ 의 `Axis`, `Angle` ← Clamp 결과 |
+| ⑭ | **If** (Quaternion) | `Condition` ← ③ `Hit` · `True` ← ⑬ · `False` = 기본값(회전 없음) |
+| ⑮ | **Accumulate Lerp (Quaternion)** | `Target Value` ← ⑭ · `Blend` ← `FootInterpSpeed` · `Integrate Delta Time` = 켬 |
+| ⑯ | **Multiply** (Quaternion) | `A` ← ⑮ `Result` · `B` ← `AnkleAnim_L.Rotation` → ⑦ `Effector.Rotation` 에 잇는다(C 단계에서 이었던 선을 바꾼다) |
+
+- 각도 핀은 **라디안**이다. `MaxFootAngle`(도)을 그대로 넣으면 30 라디안이 되어 제한이 없는 것과 같다 — 반드시 `Radians` 를 거친다.
+- ⑯ 은 "애니메이션 회전을 먼저, 그 위에 경사 회전" 순서다. 경사에서 발이 **반대로** 기울면 `A` 와 `B` 를 바꾼다(곱하는 순서는 에디터에서 직접 보지 않았다).
+- 평지에서는 법선이 (0, 0, 1) 이라 ⑫ 가 "회전 없음" 이 되고 발은 애니메이션 그대로다.
+- **확인** — 프리뷰에서는 볼 수 없다(트레이스가 필요). P5 의 경사 장면에서 본다. 이 단계는 **C · D 가 PIE 에서 동작하는 것을 본 뒤에** 붙여도 된다.
+
+##### 한눈에 — 완성된 그래프의 뼈대
+
+```
+[실행 선]
+Forwards Solve ─► Set AnkleAnim_L ─► Set AnkleAnim_R ─► Set Translation(Hips) ─► Basic IK(L) ─► Basic IK(R) ─► Draw Line(L) ─► Draw Line(R)
+
+[값 선 — 왼발. 오른발은 같은 모양]
+AnkleAnim_L.Translation ─(X, Y)─► Sphere Trace ──Hit / Hit Location.Z──► If ──► Accumulate Lerp ──► Add(0, 0, dZ) ──► Basic IK.Effector.Translation
+                                        └─Hit Normal──► From Two Vectors ─► 각 제한 ─► If ─► Accumulate Lerp(Quat) ─► Multiply × AnkleAnim_L.Rotation ──► Basic IK.Effector.Rotation
+
+[값 선 — 골반]
+If(L) ─┐
+       Minimum ─► Clamp(−MaxPelvisDrop, 0) ─► Accumulate Lerp ─► × Alpha ─► Add 에 (0, 0, P) ─► Set Translation(Hips).Value
+If(R) ─┘                                                     Get Transform(Hips).Translation ─┘
+```
+
+##### 자주 막히는 곳
+
+| 증상 | 원인 | 고칠 곳 |
+|------|------|---------|
+| PIE 에서 평지인데 발이 묻히거나 뜬다 | 리그 공간의 Z = 0 이 캡슐 바닥이 아니다 | `BP_Vivian` 메시 컴포넌트의 Z 가 **−캡슐 반높이**인지 본다. 미세한 차이는 `FootSoleOffset` 을 ⑤ 의 `True` 값에 **더해서** 맞춘다 |
+| 계단에서 발을 못 찾는다(보정이 0) | 트레이스 범위 밖 | `TraceDown` 을 키운다. `bDebugDraw` 로 선이 바닥까지 닿는지 본다 |
+| 낮은 천장 · 계단 아래에서 발이 튄다 | 트레이스 시작점(`TraceUp`)이 다른 지형 안에서 출발 | `TraceUp` 을 줄인다 |
+| 골반을 내렸는데 발도 같이 내려간다 | 발목을 골반 **뒤에** 읽고 있다 | 실행 순서 — `Set AnkleAnim_*` 가 `Set Translation(Hips)` 앞에 있는가 |
+| 다리가 완전히 펴져 "쭉" 뻗는다 | 골반이 덜 내려갔다 | `MaxPelvisDrop` 을 키우거나 골반 보간 속도를 올린다 |
+| 보간이 없는 것처럼 툭 튄다 | `Integrate Delta Time` 이 꺼져 있다 | 세 보간 노드 모두 켠다 |
+| `Alpha` 를 0 으로 해도 포즈가 바뀐다 | 골반 쪽에 `Alpha` 를 안 곱했다 | ⑨ |
+
+##### `Alpha` 는 두 곳에 있다
+
+| 어디 | 무엇 | 이 계획에서 |
+|------|------|-------------|
+| 리그 변수 `Alpha` (위 변수 표) | `Basic IK` 의 `Weight` 와 골반 보정량에 곱한다 | **이것을 쓴다.** Control Rig 에디터 프리뷰에서 0 ↔ 1 을 바꿔 볼 수 있어 P3 완료 조건을 여기서 확인할 수 있다 |
+| 애님 그래프 Control Rig 노드의 `Alpha` 핀 (엔진 `FAnimNode_ControlRig`) | 노드 전체 결과를 입력 포즈와 섞는다 | 쓰지 않고 1 로 둔다. 둘 다에 `FootIKAlpha` 를 이으면 **두 번 곱해진다** |
+
+P4 둘째 줄 *"Control Rig 노드 핀 `Alpha` ← `FootIKAlpha`"* 의 `Alpha` 는 **리그 변수 쪽**이다(눈 아이콘을 켠 변수가 노드 디테일의 Input 목록에 나온다 → **Use Pin**).
+
 ### P4. 레이어에 연결 (반나절) ☐
 
 | ☐ | 작업 |
 |---|------|
 | ☐ | `ABP_Vivian_Layers` 의 `LL_SkeletalControls`: `Input Pose → (A000030 의 Warping 자리) → Control Rig(CR_Vivian_FootIK) → Output` |
-| ☐ | Control Rig 노드 핀 `Alpha` ← 레이어 입력 `FootIKAlpha` |
+| ☐ | Control Rig 노드 핀 `Alpha` ← 레이어 입력 `FootIKAlpha` — 노드 자체의 `Alpha` 가 아니라 **리그 변수 `Alpha`** 를 핀으로 꺼낸 것 ("P3 풀이" 끝) |
 | ☐ | 계단 · 경사에서 **캡슐 위치가 아니라 메시가** 내려가는지 — Control Rig 는 메시 포즈만 바꾸고 캡슐은 그대로다 |
 
 ### P5. 검증 · 튜닝 (반나절) ☐
@@ -318,7 +521,8 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 | 가상 본을 Control Rig / Warping 이 못 읽음 | P1 A안 불가 | B안 (메시 `_v002` + 실제 IK 본) |
 | 계단에서 캡슐이 한 프레임에 올라섬 | 골반 · 발이 튐 | 보간(P3-5). 그래도 남으면 캐릭터 BP 에서 메시 Z 를 따로 보간하는 방법 검토 |
 | 트레이스가 캐릭터 자신 · 다른 캐릭터를 맞음 | 발이 남의 몸 위에 올라감 | 트레이스 채널 · 무시 목록 확인. 비교용 쌍둥이 캐릭터(A000030)끼리도 서로 무시 |
-| Control Rig 트레이스 노드의 좌표계 · 이름 (5.8) | 바닥을 엉뚱한 곳에서 찾음 | P0 에서 직접 확인 후 이 계획서에 기록 |
+| Control Rig 트레이스 노드의 좌표계 · 이름 (5.8) | 바닥을 엉뚱한 곳에서 찾음 | 2026-12-17 엔진 소스로 확인 — 리그 공간 입력 · 출력 ("P3 풀이"). PIE 에서의 실제 동작은 P5 |
+| 5.8 의 새 Control Rig 에셋(`ControlRigRuntimeAsset`)을 `unreal-mcp` Control Rig 툴이 읽지 못함 | `CR_Vivian_FootIK` 그래프를 MCP 로 점검 · 피드백할 수 없다 | 피드백을 요청할 때 그래프 스크린샷을 함께 준다 |
 | 이 계획서의 UE 동작 서술 중 에디터에서 직접 확인하지 않은 것 | — | `unreal-mcp` 가 연결되면 P0 항목을 MCP 로 점검 |
 
 ---

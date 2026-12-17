@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -24,6 +24,17 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 > 에셋 없는 변경은 `origin/main` 기반 임시 브랜치로 푸시한 뒤 로컬 `main` 에 병합한다.
 
 ---
+
+## 2026-12-17
+
+> [!summary] **Foot IK 계획서 P3 풀이 — `CR_Vivian_FootIK` 노드를 하나씩 만드는 순서** `#foot-ik` `#control-rig` `#plan`
+- 요청: "A000020_foot_ik_control_rig_plan 에서 P3. CR_Vivian_FootIK 만 보고 컨트롤릭 CR_Vivian_FootIK 의 노드를 어떻게 만들지 잘 모르겠어. 컨트롤릭의 노드를 어떻게 만들지 구체적으로 알려주는 내용을 A000020_foot_ik_control_rig_plan 에 추가해".
+- 확인(5.8 엔진 소스): `Sphere Trace By Trace Channel` 은 입력 · 출력이 리그 공간이고 자기 액터를 자동으로 무시한다(P0 미확인 항목 해소). `Basic IK` 핀 · 기본값, `Accumulate Lerp` 계산식(`Lerp(지난 값, 목표, Clamp(Δt × Blend))`), `Set Translation` · `Draw Line` 핀.
+  확인(마야 `0010_vivian_rig_05.mb`, `mayapy` 읽기 전용): 다리 본은 자식 쪽 +X · 앞쪽 +Z, 좌우 같음 → `Primary Axis` (1,0,0) · `Secondary Axis` (0,0,1).
+- 판단: 리그 공간 Z = 0 이 캡슐 바닥이라 `dZ = Hit.Z` 로 끝난다. 5단계(준비 → 트레이스 → `Basic IK` → 오른발 · 골반 · 보간 → 경사 회전)로 나눠 단계마다 가짜 값으로 프리뷰에서 확인.
+  `ik_foot_*` 가상 본 없이도 P3 를 끝낼 수 있게 발목 본을 직접 읽는다(Warping 때 `Item` 하나만 교체).
+- 한 일: [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P3 아래 "P3 풀이" 절 추가. **계획의 빈틈 3개 정정** — 보정량 공식(`Hit.Z + FootSoleOffset − 발 Z` 는 걷는 중 발 들림을 지운다 → `dZ = Hit.Z`), `FootSoleOffset` 시작값 17 → 0, 골반 이동 `Offset Transform`(로컬 축) → `Set Translation`(Global). P0 트레이스 칸 · 4장 위험 · P4 `Alpha` 줄 갱신.
+- 대기: 실행은 사용자. `CR_Vivian_FootIK` 의 현재 그래프는 읽지 못했다 — 5.8 의 새 에셋 클래스 `ControlRigRuntimeAsset` 을 `unreal-mcp` Control Rig 툴이 받지 않는다. 폴 벡터 방향(+Y) · 쿼터니언 곱 순서 · 프리뷰 장면의 트레이스는 에디터 미확인(풀이에 표시). 에셋은 고치지 않았다.
 
 ## 2026-12-16
 
