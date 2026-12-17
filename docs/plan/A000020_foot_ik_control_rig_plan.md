@@ -260,7 +260,7 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 | 4 | 골반 | `P = Clamp(min(dZ_L, dZ_R), −MaxPelvisDrop, 0)` |
 | 5 | 보간 | `Accumulate Lerp` (지난 프레임 값을 노드가 기억한다) — 발 · 골반 따로 |
 | 6 | 적용 | `Hips` 를 Z 로 `P` 만큼 이동(`Set Translation`, Global) → 발목 목표 = 발 위치 + (0,0,dZ), 회전 = 법선 회전 × 원래 회전 |
-| 7 | IK | **Two-Bone IK**(`Basic IK`): `Left_leg` → `Left_knee` → `Left_ankle`, Primary Axis +X · Secondary Axis +Z · 폴 벡터 = 앞(+Y) 방향 |
+| 7 | IK | **Two-Bone IK**(`Basic IK`): `Left_leg` → `Left_knee` → `Left_ankle`, Primary Axis +X · Secondary Axis +Z · 폴 벡터 = **무릎 본 앞의 점**(`Location`, "P3 풀이" ⑦) |
 | 8 | 강도 | 위 결과와 입력 포즈를 `Alpha` 로 블렌드 (또는 각 보정량에 `Alpha` 를 곱한다) |
 | 9 | 디버그 | `bDebugDraw` 일 때 선 · 구 · 법선 그리기 |
 
@@ -273,6 +273,7 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 
 > **피드백 기록**
 > - [B000090-review](../review/B000090_foot_ik_p2_p3_p4_r1.md) — 2026-12-17, 풀이 A ~ C: 변수 12개 · 노드 종류는 있음(에셋 문자열 수준 확인, 선 연결 · 핀 값은 못 읽음). `Negate` · 리그 변수 `Alpha` 기본값 확인 요청. 가짜 값 확인은 Control Rig 에디터 프리뷰에서 한다
+> - [B000100-review](../review/B000100_foot_ik_p3_r2.md) — 2026-12-17, 풀이 B · C: 발이 앞에 있을 때 무릎이 꺾임 = 폴 벡터가 방향이 아니라 원점 근처의 점으로 쓰임(**계획서 오류**, ⑦ 정정) · `Start.Z` 연결 오류
 
 #### P3 풀이 — `CR_Vivian_FootIK` 노드를 하나씩 만드는 순서 (2026-12-17)
 
@@ -308,7 +309,7 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 
 - 기준 포즈에서 무릎은 골반 – 발목 직선보다 **앞으로 2.6cm** 나와 있다(살짝 굽은 상태) — IK 가 무릎 방향을 잃지 않는다.
 - 마야의 앞(+Z)은 FBX 임포트 뒤 언리얼 메시 공간에서 **+Y** 가 된다(캐릭터 메시가 −90° 돌려져 캡슐에 붙는 이유).
-  이 변환은 **에디터에서 직접 보지는 않았다** — C 단계에서 무릎이 뒤로 꺾이면 `Pole Vector` 의 Y 부호를 뒤집는다.
+  2026-12-17 애니메이션 본 위치로 확인 — 걷기의 루트가 +Y 로 나아간다.
 
 ##### A. 준비 — 계층 · 변수
 
@@ -364,12 +365,16 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 | `Primary Axis` | **(1, 0, 0)** | 본이 자식을 향하는 축 — "본 축" 표 |
 | `Secondary Axis` | **(0, 0, 1)** | 폴 벡터 쪽을 보는 축 = 앞쪽 |
 | `Secondary Axis Weight` | 1 | |
-| `Pole Vector` | **(0, 1, 0)** | 무릎이 향할 방향 = 리그 공간의 앞 |
-| `Pole Vector Kind` | **Direction** | 위치가 아니라 방향으로 준다 |
-| `Pole Vector Space` | None | 비워 두면 리그 공간 |
+| `Pole Vector` | **(0, 0, 50)** | 무릎 본의 앞쪽 축(+Z)으로 50cm — 무릎이 향할 **점** |
+| `Pole Vector Kind` | **Location** | `Direction` 은 쓰지 않는다 (아래 정정) |
+| `Pole Vector Space` | Bone **`Left_knee`** | 폴이 무릎을 따라다닌다 → 발이 앞에 있든 뒤에 있든 늘 무릎 앞 |
 | `Enable Stretch` | 끔 | 켜면 닿지 않는 발까지 다리가 늘어난다 |
 | `Weight` | ← `Alpha` | 0 이면 입력 포즈 그대로 |
 | `Propagate to Children` | 켬 | `Leg2_L` · `AnkleAux_L` · `Left_toe` 가 따라온다 |
+
+> **2026-12-17 정정 — 폴 벡터.** 처음에는 `(0, 1, 0)` · `Direction` · Space None ("비워 두면 리그 공간의 앞 방향") 이라고 적었다. **틀린 설명이었다.**
+> 엔진은 Space 가 None 이면 `Kind` 를 보지 않고 값을 **리그 공간의 점**으로 쓴다 — 원점에서 1cm 앞, 두 발 사이 바닥이다. 그래서 발이 몸 앞으로 나가면 무릎이 뒤로 꺾였다.
+> 기준 포즈에서는 발목이 그 점보다 뒤에 있어 **프리뷰로는 드러나지 않는다.** 근거와 계산은 [B000100-review](../review/B000100_foot_ik_p3_r2.md).
 
 **확인 (가짜 값으로)** — ⑥ 의 `B.Z` 에 ⑤ 대신 숫자 **10** 을 직접 넣고 컴파일.
 **Control Rig 에디터의 프리뷰 뷰포트에서 본다 — P4(레이어 연결)를 하지 않아도 된다.** 리그 변수 `Alpha` 의 기본값이 1 이어야 한다(Float 는 0 으로 만들어진다).
@@ -377,7 +382,7 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 | 보이는 것 | 뜻 |
 |-----------|----|
 | 왼발이 10cm 올라가고 무릎이 **앞으로** 굽는다 | 정상. ⑤ 를 다시 잇는다 |
-| 무릎이 **뒤로** 꺾인다 | `Pole Vector` 를 (0, **−1**, 0) 으로 |
+| 무릎이 **뒤로** 꺾인다 | `Pole Vector Kind` 가 `Location` 인지, `Pole Vector Space` 가 `Left_knee` 인지 본다 |
 | 무릎은 맞는데 허벅지 · 정강이가 **비틀려** 보인다 | `Secondary Axis` 를 (0, 0, **−1**) 로 (안 되면 `Secondary Axis Weight` 를 0 으로 두고 비교) |
 | 다리가 엉뚱한 방향으로 뻗는다 | `Primary Axis` 가 틀림 — (−1, 0, 0) 을 시험 |
 | 아무 변화 없음 | 실행 선이 `Basic IK` 까지 안 이어졌거나 `Alpha` 가 0 |
@@ -385,6 +390,7 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 ##### D. 오른발 · 골반 · 보간
 
 **오른발** — ① ~ ⑦ 을 통째로 복사해 본 이름만 `Right_*`, 변수만 `AnkleAnim_R` 로 바꾼다. 축 값은 **왼쪽과 같다**(위 "본 축" — 미러가 아니다).
+`Pole Vector Space` 도 본 이름이므로 **`Right_knee`** 로 바꾼다. `Pole Vector` (0, 0, 50) 은 그대로.
 처음에는 함수로 묶지 말고 복사한다. 보간 노드가 **노드마다 지난 프레임 값을 기억**하므로, 좌우가 각자 자기 노드를 갖는 편이 헷갈리지 않는다.
 
 **실행 순서를 이렇게 다시 잇는다** — 발목을 **둘 다 읽어 둔 뒤** 골반을 내리고, 그 다음에 IK 를 푼다.
@@ -460,7 +466,8 @@ If(R) ─┘                                                     Get Transform(H
 | 증상 | 원인 | 고칠 곳 |
 |------|------|---------|
 | PIE 에서 평지인데 발이 묻히거나 뜬다 | 리그 공간의 Z = 0 이 캡슐 바닥이 아니다 | `BP_Vivian` 메시 컴포넌트의 Z 가 **−캡슐 반높이**인지 본다. 미세한 차이는 `FootSoleOffset` 을 ⑤ 의 `True` 값에 **더해서** 맞춘다 |
-| 계단에서 발을 못 찾는다(보정이 0) | 트레이스 범위 밖 | `TraceDown` 을 키운다. `bDebugDraw` 로 선이 바닥까지 닿는지 본다 |
+| 걸을 때 **발이 앞으로 나가면** 무릎이 뒤로 꺾인다 | 폴 벡터가 원점 근처의 점이다 (`Kind` = Direction 이거나 Space = None) | ⑦ — `Location` + `Left_knee` + (0, 0, 50) |
+| 계단에서 발을 못 찾는다(보정이 0) | `Start.Z` 에 `TraceUp` 이 아니라 `Negate(TraceDown)` 이 들어가 시작점 = 끝점이거나, 트레이스 범위 밖 | ③ 의 `Start.Z` 연결부터 본다(디버그 선은 따로 이은 값이라 멀쩡해 보일 수 있다). 맞으면 `TraceDown` 을 키운다 |
 | 낮은 천장 · 계단 아래에서 발이 튄다 | 트레이스 시작점(`TraceUp`)이 다른 지형 안에서 출발 | `TraceUp` 을 줄인다 |
 | 골반을 내렸는데 발도 같이 내려간다 | 발목을 골반 **뒤에** 읽고 있다 | 실행 순서 — `Set AnkleAnim_*` 가 `Set Translation(Hips)` 앞에 있는가 |
 | 다리가 완전히 펴져 "쭉" 뻗는다 | 골반이 덜 내려갔다 | `MaxPelvisDrop` 을 키우거나 골반 보간 속도를 올린다 |
@@ -634,7 +641,7 @@ ABP_Vivian (템플릿의 자식, 메인)                          ABP_Vivian_Lay
 | 계단에서 캡슐이 한 프레임에 올라섬 | 골반 · 발이 튐 | 보간(P3-5). 그래도 남으면 캐릭터 BP 에서 메시 Z 를 따로 보간하는 방법 검토 |
 | 트레이스가 캐릭터 자신 · 다른 캐릭터를 맞음 | 발이 남의 몸 위에 올라감 | 트레이스 채널 · 무시 목록 확인. 비교용 쌍둥이 캐릭터(A000030)끼리도 서로 무시 |
 | Control Rig 트레이스 노드의 좌표계 · 이름 (5.8) | 바닥을 엉뚱한 곳에서 찾음 | 2026-12-17 엔진 소스로 확인 — 리그 공간 입력 · 출력 ("P3 풀이"). PIE 에서의 실제 동작은 P5 |
-| 5.8 의 새 Control Rig 에셋(`ControlRigRuntimeAsset`)을 `unreal-mcp` Control Rig 툴이 읽지 못함 | `CR_Vivian_FootIK` 그래프를 MCP 로 점검 · 피드백할 수 없다 | 피드백을 요청할 때 그래프 스크린샷을 함께 준다 |
+| 5.8 의 새 Control Rig 에셋(`ControlRigRuntimeAsset`)을 `unreal-mcp` Control Rig 툴이 읽지 못함 | `CR_Vivian_FootIK` 그래프를 MCP 로 점검 · 피드백할 수 없다 | **저장한** `.uasset` 에서 핀 값과 연결 목록을 읽을 수 있다(2026-12-17, B000100-review). 그래프 스크린샷도 도움이 된다 |
 | 이 계획서의 UE 동작 서술 중 에디터에서 직접 확인하지 않은 것 | — | `unreal-mcp` 가 연결되면 P0 항목을 MCP 로 점검 |
 
 ---

@@ -27,6 +27,14 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-17
 
+> [!summary] **Foot IK P3 피드백 2회차 — 발이 앞으로 나가면 무릎이 꺾이는 원인 = 폴 벡터** `#foot-ik` `#control-rig` `#two-bone-ik` `#review`
+- 요청: "wasd 키를 눌러서 아바타를 걷게 할 때 왼발이 몸의 뒤쪽에 있으면 무릎이 기대하는 각도로 회전하는데 몸의 앞쪽에 있을때는 꺾여보여. 해당 원인이 뭔지 파악하고 개선을 위한 방법을 알려줘. 개선 방법에 대한 문서가 필요하면 문서도 작성해".
+- 원인: `Basic IK` 는 `Pole Vector Space` 가 None 이면 `Kind`(Direction)를 보지 않고 `Pole Vector` (0, 1, 0) 을 **리그 공간의 점**으로 쓴다(5.8.4 소스). 원점 1cm 앞의 점이라 발목이 그보다 앞이면 무릎이 뒤로 굽는다. **계획서 풀이 C 의 값이 틀렸던 것.**
+- 확인: 저장된 `.uasset` 에서 핀 값 · 연결 목록을 읽음. Walk · Run · Idle 의 다리 본을 별도 프로세스(`UnrealEditor-Cmd`, 읽기 전용)로 40프레임씩 뽑아 엔진 풀이식으로 계산 — 왼다리 뒤집힌 프레임 Walk 17/40 · Run 11/40 · Idle 40/40 → 고친 값에서 전부 0.
+- 해결(안내): `Pole Vector` (0, 0, 50) · `Location` · Space = `Left_knee`. 별도로 `Sphere Trace` 의 `Start.Z` 에 `TraceUp` 대신 `Negate(TraceDown)` 이 이어진 것을 발견 — 평지에서는 안 보이고 계단에서 발이 안 올라간다.
+- 한 일: [B000100-review](review/B000100_foot_ik_p3_r2.md) 작성, [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) ⑦ 핀 표 · 확인표 · 풀이 D · "자주 막히는 곳" 정정, README 트리 추가.
+- 대기: 고칠 것 2개 반영(사용자). 에셋은 고치지 않았고, 고친 값의 PIE 확인은 아직이다.
+
 > [!summary] **Foot IK P2 · P3 · P4 피드백 1회차 — `ABP_Vivian_Layers` 가 템플릿의 자식 · P4 풀이** `#foot-ik` `#anim-layer` `#control-rig` `#review` `#mcp`
 - 요청: "'P3 풀이' 의 '확인 (가짜 값으로)' 단계 전까지 하고 … 'P2. 레이어 구조' 의 표에 체크 안 된 마지막 두 항목 또한 하려고 했어. … 'ABP_Vivian_Layers 의 LL_SkeletalControls: Input Pose → (A000030 의 Warping 자리) → Control Rig(CR_Vivian_FootIK) → Output' 이 단계를 어떻게 해야하는지 잘 모르겠어. 내가 작업한 내용중에 틀린 내용이 있는지 알려주고 리뷰문서를 작성해. 그리고 위 단계를 어떻게 해야하는지 자세히 알려줘".
 - 진단(`unreal-mcp`): 막힌 원인 = `ABP_Vivian_Layers` 의 부모가 `ABP_Template_Humanoid`(자식 애님 블푸) → 그래프가 `EventGraph` 뿐이라 레이어 그래프를 열 수 없다. 미저장(디스크에 파일 없음).
