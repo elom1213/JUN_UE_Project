@@ -15,7 +15,7 @@ tags: [unreal, foot-ik, control-rig, anim-blueprint, anim-layer, review, mcp]
 
 > **상태** 완료 (고칠 것 4개 반영 확인 — 2026-12-17 재확인, 맨 아래 "재확인". PIE 화면은 직접 보지 못했다)
 > **대상** [A000020-plan](../plan/A000020_foot_ik_control_rig_plan.md) P2 의 5 · 6번째 줄 · "P3 풀이" A ~ C · P4 첫째 줄 · **작업** 사용자, 에디터 · **피드백** 2026-12-17
-> **이전 회차** [B000080-review](B000080_foot_ik_p2_r1.md) (P2 의 1 ~ 4번째 줄, 완료)
+> **이전 회차** [B000080-review](B000080_foot_ik_p2_r1.md) (P2 의 1 ~ 4번째 줄, 완료) · **다음 회차** [B000100-review](B000100_foot_ik_p3_r2.md) (P3 — 무릎 꺾임 · `Start.Z`)
 
 ---
 
