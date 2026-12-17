@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -24,6 +24,30 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 > 에셋 없는 변경은 `origin/main` 기반 임시 브랜치로 푸시한 뒤 로컬 `main` 에 병합한다.
 
 ---
+
+## 2026-12-17
+
+> [!summary] **Foot IK P2 · P3 · P4 피드백 1회차 — `ABP_Vivian_Layers` 가 템플릿의 자식 · P4 풀이** `#foot-ik` `#anim-layer` `#control-rig` `#review` `#mcp`
+- 요청: "'P3 풀이' 의 '확인 (가짜 값으로)' 단계 전까지 하고 … 'P2. 레이어 구조' 의 표에 체크 안 된 마지막 두 항목 또한 하려고 했어. … 'ABP_Vivian_Layers 의 LL_SkeletalControls: Input Pose → (A000030 의 Warping 자리) → Control Rig(CR_Vivian_FootIK) → Output' 이 단계를 어떻게 해야하는지 잘 모르겠어. 내가 작업한 내용중에 틀린 내용이 있는지 알려주고 리뷰문서를 작성해. 그리고 위 단계를 어떻게 해야하는지 자세히 알려줘".
+- 진단(`unreal-mcp`): 막힌 원인 = `ABP_Vivian_Layers` 의 부모가 `ABP_Template_Humanoid`(자식 애님 블푸) → 그래프가 `EventGraph` 뿐이라 레이어 그래프를 열 수 없다. 미저장(디스크에 파일 없음).
+  `BP_JUN_CharacterBase` 의 `AnimLayerClass` 가 Object Reference + `Get Class` → 늘 None 이라 연결 안 됨. `Is Valid Class` 없음. `BP_Vivian` 의 값 None.
+  `CR_Vivian_FootIK` 는 MCP 로 못 읽어 `.uasset` 문자열로 확인 — 변수 12개 · 노드 종류(`Get Transform` · `Sphere Trace` · `If` · `Add` · `Basic IK` · `Draw Line`)는 있음, `Negate` 흔적 없음. 선 연결 · 핀 값은 미확인.
+- 판단: 가짜 값 확인은 P4 없이 Control Rig 에디터 프리뷰에서 한다. 레이어 애님 블푸는 독립(부모 `AnimInstance`)으로 다시 만든다. 계획서가 "템플릿의 자식이 아니다" 를 적지 않은 것은 계획의 빈틈.
+  **정정** — `FootIKAlpha` 는 리그 변수가 아니라 Control Rig 애님 노드의 기본 `Alpha` 핀에 잇는다(5.8 소스: 기본으로 핀이 보이는 속성. 오전의 "P3 풀이" 표가 반대로 적혀 있었다).
+- 한 일: [B000090-review](review/B000090_foot_ik_p2_p3_p4_r1.md) 작성. [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) 에 "P4 풀이"(독립 애님 블푸 만들기 → ALI 구현 → Control Rig 노드 연결 → 캐릭터 연결 → 확인표) 추가, P2 5 · 6번째 줄 · P4 둘째 줄 · "P3 풀이" `Alpha` 표 수정, 피드백 기록 링크 3곳. README 트리 추가.
+- 대기: 고칠 것 4개 반영(사용자). 에셋은 읽기만 했고 고치지 않았다 — 컴파일 · 저장도 실행하지 않음.
+- 재확인(같은 날): 요청 "… '가짜 값 10 을 넣은 채로 돌리면 걷는 중에도 왼발이 10cm 떠 있어야 한다' 까지 진행을 했어. Negate 로 TraceDown 값 또한 - 로 만들었어. 상태를 확인하고 문서를 업데이트 해".
+  `ABP_Vivian_Layers` 부모 = `AnimInstance` · `LL_SkeletalControls` 그래프 있음(`Input Pose → Control Rig(CR_Vivian_FootIK) → Output`, `FootIKAlpha → Alpha`). `BP_JUN_CharacterBase` 는 `Is Valid Class → Branch → Link Anim Class Layers`, `Get Class` 제거. `BP_Vivian.AnimLayerClass` = `ABP_Vivian_Layers`. 에셋에 `Negate` 노드 생김. 전부 저장됨, 컴파일 오류 기록 없음.
+  → B000090-review `완료`, 계획서 P2 5 · 6번째 줄 · P4 1 · 2번째 줄 ✅. PIE 화면과 Control Rig 내부 연결은 직접 보지 못함. 다음은 가짜 값 제거 → 턱에 왼발 올려 보기 → 풀이 D.
+
+> [!summary] **Foot IK 계획서 P3 풀이 — `CR_Vivian_FootIK` 노드를 하나씩 만드는 순서** `#foot-ik` `#control-rig` `#plan`
+- 요청: "A000020_foot_ik_control_rig_plan 에서 P3. CR_Vivian_FootIK 만 보고 컨트롤릭 CR_Vivian_FootIK 의 노드를 어떻게 만들지 잘 모르겠어. 컨트롤릭의 노드를 어떻게 만들지 구체적으로 알려주는 내용을 A000020_foot_ik_control_rig_plan 에 추가해".
+- 확인(5.8 엔진 소스): `Sphere Trace By Trace Channel` 은 입력 · 출력이 리그 공간이고 자기 액터를 자동으로 무시한다(P0 미확인 항목 해소). `Basic IK` 핀 · 기본값, `Accumulate Lerp` 계산식(`Lerp(지난 값, 목표, Clamp(Δt × Blend))`), `Set Translation` · `Draw Line` 핀.
+  확인(마야 `0010_vivian_rig_05.mb`, `mayapy` 읽기 전용): 다리 본은 자식 쪽 +X · 앞쪽 +Z, 좌우 같음 → `Primary Axis` (1,0,0) · `Secondary Axis` (0,0,1).
+- 판단: 리그 공간 Z = 0 이 캡슐 바닥이라 `dZ = Hit.Z` 로 끝난다. 5단계(준비 → 트레이스 → `Basic IK` → 오른발 · 골반 · 보간 → 경사 회전)로 나눠 단계마다 가짜 값으로 프리뷰에서 확인.
+  `ik_foot_*` 가상 본 없이도 P3 를 끝낼 수 있게 발목 본을 직접 읽는다(Warping 때 `Item` 하나만 교체).
+- 한 일: [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P3 아래 "P3 풀이" 절 추가. **계획의 빈틈 3개 정정** — 보정량 공식(`Hit.Z + FootSoleOffset − 발 Z` 는 걷는 중 발 들림을 지운다 → `dZ = Hit.Z`), `FootSoleOffset` 시작값 17 → 0, 골반 이동 `Offset Transform`(로컬 축) → `Set Translation`(Global). P0 트레이스 칸 · 4장 위험 · P4 `Alpha` 줄 갱신.
+- 대기: 실행은 사용자. `CR_Vivian_FootIK` 의 현재 그래프는 읽지 못했다 — 5.8 의 새 에셋 클래스 `ControlRigRuntimeAsset` 을 `unreal-mcp` Control Rig 툴이 받지 않는다. 폴 벡터 방향(+Y) · 쿼터니언 곱 순서 · 프리뷰 장면의 트레이스는 에디터 미확인(풀이에 표시). 에셋은 고치지 않았다.
 
 ## 2026-12-16
 

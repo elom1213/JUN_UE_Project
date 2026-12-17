@@ -33,6 +33,7 @@ docs/
     ├── B000060_character_p5-5_p5-8_r1.md         A000010-plan P5-5 ~ P5-8 피드백 1회차 (첫 플레이: A 포즈 · 입력 없음)
     ├── B000070_packaging_k3_r1.md                B000010-plan K3 피드백 1회차 (첫 패키징 실패: GameFeatureData · K1 K2 미반영)
     └── B000080_foot_ik_p2_r1.md                  A000020-plan P2 피드백 1회차 (레이어 자리 · FootIKAlpha 계산: bUseFootIK 기본값)
+    └── B000090_foot_ik_p2_p3_p4_r1.md            A000020-plan P2 · P3 · P4 피드백 1회차 (ABP_Vivian_Layers 가 템플릿의 자식 · AnimLayerClass 타입)
 ```
 
 **왜 둘로 나누나** — 규칙은 모든 계획서가 참조하는 *기준*이고, 계획서는 *일회성 작업 기록*이다.
