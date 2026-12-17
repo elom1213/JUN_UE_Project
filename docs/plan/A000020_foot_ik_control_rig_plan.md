@@ -114,8 +114,8 @@ tags: [unreal, control-rig, foot-ik, ik, vivian, anim-layer]
 | ✅ | `ABP_Template_Humanoid` 가 이 ALI 를 **구현**(Class Settings → Interfaces) — 기본 구현은 **입력 포즈를 그대로 통과**. 아무 레이어도 연결되지 않은 아바타도 정상 동작 |
 | ✅ | 템플릿 AnimGraph 끝단: `… → Slot → [LL_SkeletalControls] → Inertialization → Output` — 몽타주(공격) 위에도 발 IK 가 걸린다 |
 | ✅ | 템플릿 Thread Safe Update 에서 입력 핀 값 계산 — `FootIKAlpha` = (`bUseFootIK` AND NOT `bIsFalling`) 을 0 ↔ 1 로 보간 — **만드는 법은 아래 "P2 풀이"** |
-| ☐ | `ABP_Vivian_Layers` 생성 — 위치 `000010_Vivian/Blueprint/`, **템플릿의 자식이 아닌 독립 애님 블푸**(부모 `AnimInstance`), 스켈레톤 `SKEL_Vivian_v001`, `ALI_Humanoid_Layers` 구현, `LL_SkeletalControls` 안에 Control Rig 노드(P3) — 만드는 법은 "P4 풀이" 1) ~ 3) |
-| ☐ | `BP_JUN_CharacterBase` 에 변수 `AnimLayerClass`(Anim Instance **Class Reference**, Instance Editable) + BeginPlay → `Mesh.Link Anim Class Layers(AnimLayerClass)` (값이 있을 때만 — `Is Valid Class`). `BP_Vivian` 이 `ABP_Vivian_Layers` 를 채운다 — "P4 풀이" 4) |
+| ✅ | `ABP_Vivian_Layers` 생성 — 위치 `000010_Vivian/Blueprint/`, **템플릿의 자식이 아닌 독립 애님 블푸**(부모 `AnimInstance`), 스켈레톤 `SKEL_Vivian_v001`, `ALI_Humanoid_Layers` 구현, `LL_SkeletalControls` 안에 Control Rig 노드(P3) — 만드는 법은 "P4 풀이" 1) ~ 3) |
+| ✅ | `BP_JUN_CharacterBase` 에 변수 `AnimLayerClass`(Anim Instance **Class Reference**, Instance Editable) + BeginPlay → `Mesh.Link Anim Class Layers(AnimLayerClass)` (값이 있을 때만 — `Is Valid Class`). `BP_Vivian` 이 `ABP_Vivian_Layers` 를 채운다 — "P4 풀이" 4) |
 
 > **확인 수준** — "ALI 레이어에 입력 핀을 둘 수 있다" · "템플릿 애님 블푸가 ALI 를 구현할 수 있다" 는 **2026-12-16 에 5.8.4 에디터에서 확인됐다** (B000080-review).
 > 레이어 입력 다섯 개가 템플릿의 Linked Anim Layer 노드에 핀으로 나오고, `FootIKAlpha` 가 연결돼 있다. 아래 대안은 쓰지 않는다.
@@ -123,7 +123,7 @@ tags: [unreal, control-rig, foot-ik, ik, vivian, anim-layer]
 
 > **피드백 기록**
 > - [B000080-review](../review/B000080_foot_ik_p2_r1.md) — 2026-12-16, 1 ~ 4번째 줄 · 풀이 1) ~ 3): 그래프 · 레이어 · 핀 연결 맞음, `bUseFootIK` 기본값 false · 미저장 → 같은 날 반영 확인(완료). PIE 값 확인은 남음
-> - [B000090-review](../review/B000090_foot_ik_p2_p3_p4_r1.md) — 2026-12-17, 5 · 6번째 줄: `ABP_Vivian_Layers` 가 템플릿의 자식(레이어 그래프 없음) · `AnimLayerClass` 가 Object Reference · `BP_Vivian` 값 비어 있음 → 반영 대기
+> - [B000090-review](../review/B000090_foot_ik_p2_p3_p4_r1.md) — 2026-12-17, 5 · 6번째 줄: `ABP_Vivian_Layers` 가 템플릿의 자식(레이어 그래프 없음) · `AnimLayerClass` 가 Object Reference · `BP_Vivian` 값 비어 있음 → 같은 날 반영 확인(완료)
 
 **완료 조건** — `ABP_Vivian_Layers` 의 레이어가 비어 있는(통과) 상태로 연결돼도 P6 (A000010) 검증표가 그대로 통과한다.
 
@@ -482,12 +482,12 @@ If(R) ─┘                                                     Get Transform(H
 
 | ☐ | 작업 |
 |---|------|
-| ☐ | `ABP_Vivian_Layers` 의 `LL_SkeletalControls`: `Input Pose → (A000030 의 Warping 자리) → Control Rig(CR_Vivian_FootIK) → Output` |
-| ☐ | Control Rig 노드 핀 `Alpha` ← 레이어 입력 `FootIKAlpha` — **노드에 처음부터 나와 있는 `Alpha` 핀**이다 (아래 "P4 풀이" 3)) |
+| ✅ | `ABP_Vivian_Layers` 의 `LL_SkeletalControls`: `Input Pose → (A000030 의 Warping 자리) → Control Rig(CR_Vivian_FootIK) → Output` |
+| ✅ | Control Rig 노드 핀 `Alpha` ← 레이어 입력 `FootIKAlpha` — **노드에 처음부터 나와 있는 `Alpha` 핀**이다 (아래 "P4 풀이" 3)) |
 | ☐ | 계단 · 경사에서 **캡슐 위치가 아니라 메시가** 내려가는지 — Control Rig 는 메시 포즈만 바꾸고 캡슐은 그대로다 |
 
 > **피드백 기록**
-> - [B000090-review](../review/B000090_foot_ik_p2_p3_p4_r1.md) — 2026-12-17, 첫째 줄에서 막힘: `ABP_Vivian_Layers` 가 템플릿의 자식이라 레이어 그래프가 없음 → 아래 "P4 풀이" 추가
+> - [B000090-review](../review/B000090_foot_ik_p2_p3_p4_r1.md) — 2026-12-17, 첫째 줄에서 막힘: `ABP_Vivian_Layers` 가 템플릿의 자식이라 레이어 그래프가 없음 → 아래 "P4 풀이" 추가. 같은 날 재확인 — 독립 애님 블푸로 다시 만들어 첫째 · 둘째 줄 연결됨(완료). 셋째 줄(계단 · 경사)은 P3 풀이 D 뒤
 
 #### P4 풀이 — 레이어 그래프에 Control Rig 노드를 놓는 순서 (2026-12-17)
 
@@ -557,7 +557,8 @@ ABP_Vivian (템플릿의 자식, 메인)                          ABP_Vivian_Lay
 
 - `Alpha` 핀은 노드에 **처음부터 나와 있다**(엔진 `FAnimNode_ControlRig` 의 `Alpha` 가 기본으로 핀이 보이는 속성 — 5.8 소스 확인). 리그 변수 `Alpha` 를 따로 핀으로 꺼내지 않는다.
 - 리그 변수(`TraceUp` · `FootInterpSpeed` 등)를 애님 블푸에서 바꾸고 싶으면 Details 의 **Input** 목록에서 해당 변수의 **Use Pin** 을 켠다. 지금은 Control Rig 안의 기본값을 쓰므로 켜지 않는다.
-- ② 의 칸 이름은 소스의 속성 `ControlRigAssetReference` 로 확인했고, 에디터에 표시되는 글자는 직접 보지 못했다(범주는 `Control Rig`). 5.8 에서 새로 만든 Control Rig 는 블루프린트 클래스가 아니라 **에셋**으로 고른다.
+- ② 의 칸 이름은 소스의 속성 `ControlRigAssetReference` 로 확인했고, 에디터에 표시되는 글자는 직접 보지 못했다(범주는 `Control Rig`). 5.8 에서 새로 만든 Control Rig 는 블루프린트 클래스가 아니라 **에셋**으로 고른다
+  (2026-12-17 만든 노드에서 확인 — 클래스 칸은 None, 에셋 칸에 `CR_Vivian_FootIK`).
 - 나머지 입력 4개(`bUseStrideWarping` 등)는 비워 둔다 — A000030-plan 의 자리다.
 
 **4) 캐릭터가 레이어 클래스를 연결하게 한다** — P2 여섯째 줄

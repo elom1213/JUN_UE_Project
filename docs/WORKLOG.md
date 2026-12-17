@@ -36,6 +36,9 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
   **정정** — `FootIKAlpha` 는 리그 변수가 아니라 Control Rig 애님 노드의 기본 `Alpha` 핀에 잇는다(5.8 소스: 기본으로 핀이 보이는 속성. 오전의 "P3 풀이" 표가 반대로 적혀 있었다).
 - 한 일: [B000090-review](review/B000090_foot_ik_p2_p3_p4_r1.md) 작성. [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) 에 "P4 풀이"(독립 애님 블푸 만들기 → ALI 구현 → Control Rig 노드 연결 → 캐릭터 연결 → 확인표) 추가, P2 5 · 6번째 줄 · P4 둘째 줄 · "P3 풀이" `Alpha` 표 수정, 피드백 기록 링크 3곳. README 트리 추가.
 - 대기: 고칠 것 4개 반영(사용자). 에셋은 읽기만 했고 고치지 않았다 — 컴파일 · 저장도 실행하지 않음.
+- 재확인(같은 날): 요청 "… '가짜 값 10 을 넣은 채로 돌리면 걷는 중에도 왼발이 10cm 떠 있어야 한다' 까지 진행을 했어. Negate 로 TraceDown 값 또한 - 로 만들었어. 상태를 확인하고 문서를 업데이트 해".
+  `ABP_Vivian_Layers` 부모 = `AnimInstance` · `LL_SkeletalControls` 그래프 있음(`Input Pose → Control Rig(CR_Vivian_FootIK) → Output`, `FootIKAlpha → Alpha`). `BP_JUN_CharacterBase` 는 `Is Valid Class → Branch → Link Anim Class Layers`, `Get Class` 제거. `BP_Vivian.AnimLayerClass` = `ABP_Vivian_Layers`. 에셋에 `Negate` 노드 생김. 전부 저장됨, 컴파일 오류 기록 없음.
+  → B000090-review `완료`, 계획서 P2 5 · 6번째 줄 · P4 1 · 2번째 줄 ✅. PIE 화면과 Control Rig 내부 연결은 직접 보지 못함. 다음은 가짜 값 제거 → 턱에 왼발 올려 보기 → 풀이 D.
 
 > [!summary] **Foot IK 계획서 P3 풀이 — `CR_Vivian_FootIK` 노드를 하나씩 만드는 순서** `#foot-ik` `#control-rig` `#plan`
 - 요청: "A000020_foot_ik_control_rig_plan 에서 P3. CR_Vivian_FootIK 만 보고 컨트롤릭 CR_Vivian_FootIK 의 노드를 어떻게 만들지 잘 모르겠어. 컨트롤릭의 노드를 어떻게 만들지 구체적으로 알려주는 내용을 A000020_foot_ik_control_rig_plan 에 추가해".

@@ -2,7 +2,7 @@
 id: B000090-review
 title: A000020-plan P2 · P3 · P4 피드백 1회차 — ABP_Vivian_Layers 가 템플릿의 자식 · AnimLayerClass 타입
 type: review
-status: 진행
+status: 완료
 created: 2026-12-17
 updated: 2026-12-17
 target: A000020-plan
@@ -13,7 +13,7 @@ tags: [unreal, foot-ik, control-rig, anim-blueprint, anim-layer, review, mcp]
 
 # B000090 — A000020-plan P2 · P3 · P4 피드백 1회차 (`ABP_Vivian_Layers` 가 템플릿의 자식 · `AnimLayerClass` 타입)
 
-> **상태** 진행 (고칠 것 4개 반영 대기)
+> **상태** 완료 (고칠 것 4개 반영 확인 — 2026-12-17 재확인, 맨 아래 "재확인". PIE 화면은 직접 보지 못했다)
 > **대상** [A000020-plan](../plan/A000020_foot_ik_control_rig_plan.md) P2 의 5 · 6번째 줄 · "P3 풀이" A ~ C · P4 첫째 줄 · **작업** 사용자, 에디터 · **피드백** 2026-12-17
 > **이전 회차** [B000080-review](B000080_foot_ik_p2_r1.md) (P2 의 1 ~ 4번째 줄, 완료)
 
@@ -158,8 +158,43 @@ Control Rig 쪽은 저장된 에셋에서 읽힌 범위 안에서는 풀이 A ~ 
 
 | # | 항목 | 결과 | 확인 회차 |
 |---|------|------|-----------|
-| 1 | `ABP_Vivian_Layers` 를 독립 애님 블푸(부모 `AnimInstance`, 스켈레톤 `SKEL_Vivian_v001`, `ALI_Humanoid_Layers` 구현)로 다시 만들기 | ☐ | |
-| 2 | `AnimLayerClass` 타입 Class Reference · `Get Class` 제거 · Instance Editable | ☐ | |
-| 3 | `Is Valid Class` → `Branch` | ☐ | |
-| 4 | `BP_Vivian` 의 `AnimLayerClass` = `ABP_Vivian_Layers` | ☐ | |
-| — | (제안) `TraceDown` → `Negate` · 리그 변수 `Alpha` 기본값 1 | ☐ | |
+| 1 | `ABP_Vivian_Layers` 를 독립 애님 블푸(부모 `AnimInstance`, 스켈레톤 `SKEL_Vivian_v001`, `ALI_Humanoid_Layers` 구현)로 다시 만들기 | ✅ 부모 = `AnimInstance`. 그래프 목록에 `AnimGraph` · `EventGraph` · **`LL_SkeletalControls`** 가 있다. 17:37 저장 | 2026-12-17 재확인 (`unreal-mcp`, 새 회차 없음) |
+| 2 | `AnimLayerClass` 타입 Class Reference · `Get Class` 제거 · Instance Editable | ✅ `Get Class` 가 없어지고 `Get AnimLayerClass` 가 `In Class` 에 직접 이어져 있다. `BP_Vivian` 에서 클래스를 고를 수 있었으므로 타입도 맞다. Instance Editable 은 읽는 도구가 없어 미확인(막히는 것은 없다) | 2026-12-17 재확인 |
+| 3 | `Is Valid Class` → `Branch` | ✅ `Set Max Walk Speed → Branch(Is Valid Class) → True: Link Anim Class Layers` | 2026-12-17 재확인 |
+| 4 | `BP_Vivian` 의 `AnimLayerClass` = `ABP_Vivian_Layers` | ✅ `BP_Vivian` = `ABP_Vivian_Layers_C`, 베이스 `BP_JUN_CharacterBase` = None (계획대로) | 2026-12-17 재확인 |
+| — | (제안) `TraceDown` → `Negate` | ✅ 저장된 에셋에 `Negate` (Float) 노드가 생겼다. 무엇에 이어졌는지는 읽지 못함 | 2026-12-17 재확인 (에셋 문자열) |
+| — | (제안) 리그 변수 `Alpha` 기본값 1 | 미확인 — 변수 기본값을 읽는 방법이 없다. PIE 에서 왼발이 올라갔다면 1 이다 | |
+
+### 재확인 (2026-12-17, 같은 날) — P4 연결까지
+
+요청: *"… '가짜 값 10 을 넣은 채로 돌리면 걷는 중에도 왼발이 10cm 떠 있어야 한다' 까지 진행을 했어. Negate 로 TraceDown 값 또한 - 로 만들었어. 상태를 확인하고 문서를 업데이트 해"*
+
+**고칠 것 4개가 전부 반영됐고, P4 의 연결도 계획과 같다.** 새 회차를 만들 만한 문제가 없어 이 문서를 `완료` 로 닫는다.
+
+`ABP_Vivian_Layers` 의 `LL_SkeletalControls` 그래프 (`unreal-mcp` 로 읽음)
+
+| "P4 풀이" 3) | 읽은 것 | |
+|--------------|---------|---|
+| Control Rig 노드, 리그 = `CR_Vivian_FootIK` | 노드 1개, 리그 에셋 = `CR_Vivian_FootIK` (5.8 의 새 방식 — 클래스가 아니라 **에셋** 칸에 들어 있다) | ✅ |
+| `Input Pose` → `Source` | 연결됨 | ✅ |
+| Control Rig → `Output Pose.Result` | 연결됨 | ✅ |
+| `Input Pose.FootIKAlpha` → `Alpha` | 연결됨. `Alpha Input Type` = Float, Scale 1 · Bias 0 (값이 그대로 들어간다) | ✅ |
+| 나머지 입력 4개 | 비어 있음 | ✅ (A000030 의 자리) |
+
+- 노드의 `Input Mapping` · `Output Mapping` 이 비어 있다 — 리그 변수를 핀으로 꺼내지 않았다는 뜻이고, 계획(리그 변수 `Alpha` 는 꺼내지 않는다)과 같다.
+- `FootIKAlpha`(Double) → `Alpha`(Float) 는 타입이 달라도 자동 변환되어 이어진다. 고칠 것이 아니다.
+- 저장 — `ABP_Vivian_Layers` · `BP_JUN_CharacterBase` · `BP_Vivian` · `CR_Vivian_FootIK` · `ABP_Template_Humanoid` 모두 미저장 아님.
+- 에디터 로그 — 17:30 · 17:37 에 PIE 가 두 번 돌았고, 그 앞뒤 `ABP_Vivian_Layers` 컴파일에 오류 · 경고 기록이 없다.
+
+**확인하지 못한 것**
+
+- **PIE 화면.** 왼발이 실제로 10cm 떠 있었는지는 내가 본 것이 아니다 — 그래프 연결과 로그로는 "그렇게 보여야 하는 상태" 까지만 말할 수 있다.
+- `CR_Vivian_FootIK` 안의 선 연결 · 핀 값(1회차와 같은 한계). `Negate` 가 `End.Z` 와 `Draw Line` 의 `B.Z` 양쪽에 이어졌는지, 가짜 값 10 이 아직 들어 있는지.
+  에셋의 마지막 저장(17:39)이 마지막 PIE(17:37)보다 뒤라서, 그 사이에 고친 것은 **아직 PIE 로 돌려 보지 않은 상태**일 수 있다.
+
+**다음** — 3장 6번의 뒷부분부터.
+
+1. 가짜 값 10 을 빼고 ⑤ `If` 의 결과를 ⑥ `Add` 의 `B.Z` 에 다시 잇는다 → 평지 PIE 에서 포즈가 연결 전과 같은지(dZ = 0).
+2. `bDebugDraw` 를 켜고 PIE — 발 아래로 선이 그려지는지. `Negate` 가 제대로 이어졌는지 여기서 드러난다. (Control Rig 의 디버그 선이 PIE 에서 보이는지는 확인하지 못했다. 안 보이면 Control Rig 에디터 프리뷰에서 본다.)
+3. 턱이나 계단에 왼발만 올려 본다 — 왼발이 턱 높이만큼 올라가면 트레이스 → `If` → `Basic IK` 가 이어진 것이다. 오른발 · 골반은 아직 안 움직이는 것이 정상.
+4. "P3 풀이" D (오른발 · 골반 · 보간).
