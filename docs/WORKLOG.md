@@ -27,6 +27,16 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-17
 
+> [!summary] **Foot IK P2 · P3 · P4 피드백 1회차 — `ABP_Vivian_Layers` 가 템플릿의 자식 · P4 풀이** `#foot-ik` `#anim-layer` `#control-rig` `#review` `#mcp`
+- 요청: "'P3 풀이' 의 '확인 (가짜 값으로)' 단계 전까지 하고 … 'P2. 레이어 구조' 의 표에 체크 안 된 마지막 두 항목 또한 하려고 했어. … 'ABP_Vivian_Layers 의 LL_SkeletalControls: Input Pose → (A000030 의 Warping 자리) → Control Rig(CR_Vivian_FootIK) → Output' 이 단계를 어떻게 해야하는지 잘 모르겠어. 내가 작업한 내용중에 틀린 내용이 있는지 알려주고 리뷰문서를 작성해. 그리고 위 단계를 어떻게 해야하는지 자세히 알려줘".
+- 진단(`unreal-mcp`): 막힌 원인 = `ABP_Vivian_Layers` 의 부모가 `ABP_Template_Humanoid`(자식 애님 블푸) → 그래프가 `EventGraph` 뿐이라 레이어 그래프를 열 수 없다. 미저장(디스크에 파일 없음).
+  `BP_JUN_CharacterBase` 의 `AnimLayerClass` 가 Object Reference + `Get Class` → 늘 None 이라 연결 안 됨. `Is Valid Class` 없음. `BP_Vivian` 의 값 None.
+  `CR_Vivian_FootIK` 는 MCP 로 못 읽어 `.uasset` 문자열로 확인 — 변수 12개 · 노드 종류(`Get Transform` · `Sphere Trace` · `If` · `Add` · `Basic IK` · `Draw Line`)는 있음, `Negate` 흔적 없음. 선 연결 · 핀 값은 미확인.
+- 판단: 가짜 값 확인은 P4 없이 Control Rig 에디터 프리뷰에서 한다. 레이어 애님 블푸는 독립(부모 `AnimInstance`)으로 다시 만든다. 계획서가 "템플릿의 자식이 아니다" 를 적지 않은 것은 계획의 빈틈.
+  **정정** — `FootIKAlpha` 는 리그 변수가 아니라 Control Rig 애님 노드의 기본 `Alpha` 핀에 잇는다(5.8 소스: 기본으로 핀이 보이는 속성. 오전의 "P3 풀이" 표가 반대로 적혀 있었다).
+- 한 일: [B000090-review](review/B000090_foot_ik_p2_p3_p4_r1.md) 작성. [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) 에 "P4 풀이"(독립 애님 블푸 만들기 → ALI 구현 → Control Rig 노드 연결 → 캐릭터 연결 → 확인표) 추가, P2 5 · 6번째 줄 · P4 둘째 줄 · "P3 풀이" `Alpha` 표 수정, 피드백 기록 링크 3곳. README 트리 추가.
+- 대기: 고칠 것 4개 반영(사용자). 에셋은 읽기만 했고 고치지 않았다 — 컴파일 · 저장도 실행하지 않음.
+
 > [!summary] **Foot IK 계획서 P3 풀이 — `CR_Vivian_FootIK` 노드를 하나씩 만드는 순서** `#foot-ik` `#control-rig` `#plan`
 - 요청: "A000020_foot_ik_control_rig_plan 에서 P3. CR_Vivian_FootIK 만 보고 컨트롤릭 CR_Vivian_FootIK 의 노드를 어떻게 만들지 잘 모르겠어. 컨트롤릭의 노드를 어떻게 만들지 구체적으로 알려주는 내용을 A000020_foot_ik_control_rig_plan 에 추가해".
 - 확인(5.8 엔진 소스): `Sphere Trace By Trace Channel` 은 입력 · 출력이 리그 공간이고 자기 액터를 자동으로 무시한다(P0 미확인 항목 해소). `Basic IK` 핀 · 기본값, `Accumulate Lerp` 계산식(`Lerp(지난 값, 목표, Clamp(Δt × Blend))`), `Set Translation` · `Draw Line` 핀.

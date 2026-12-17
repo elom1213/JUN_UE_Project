@@ -114,8 +114,8 @@ tags: [unreal, control-rig, foot-ik, ik, vivian, anim-layer]
 | ✅ | `ABP_Template_Humanoid` 가 이 ALI 를 **구현**(Class Settings → Interfaces) — 기본 구현은 **입력 포즈를 그대로 통과**. 아무 레이어도 연결되지 않은 아바타도 정상 동작 |
 | ✅ | 템플릿 AnimGraph 끝단: `… → Slot → [LL_SkeletalControls] → Inertialization → Output` — 몽타주(공격) 위에도 발 IK 가 걸린다 |
 | ✅ | 템플릿 Thread Safe Update 에서 입력 핀 값 계산 — `FootIKAlpha` = (`bUseFootIK` AND NOT `bIsFalling`) 을 0 ↔ 1 로 보간 — **만드는 법은 아래 "P2 풀이"** |
-| ☐ | `ABP_Vivian_Layers` 생성 — 위치 `000010_Vivian/Blueprint/`, 스켈레톤 `SKEL_Vivian_v001`, `ALI_Humanoid_Layers` 구현, `LL_SkeletalControls` 안에 Control Rig 노드(P3) |
-| ☐ | `BP_JUN_CharacterBase` 에 변수 `AnimLayerClass`(Anim Instance 클래스, Instance Editable) + BeginPlay → `Mesh.Link Anim Class Layers(AnimLayerClass)` (값이 있을 때만). `BP_Vivian` 이 `ABP_Vivian_Layers` 를 채운다 |
+| ☐ | `ABP_Vivian_Layers` 생성 — 위치 `000010_Vivian/Blueprint/`, **템플릿의 자식이 아닌 독립 애님 블푸**(부모 `AnimInstance`), 스켈레톤 `SKEL_Vivian_v001`, `ALI_Humanoid_Layers` 구현, `LL_SkeletalControls` 안에 Control Rig 노드(P3) — 만드는 법은 "P4 풀이" 1) ~ 3) |
+| ☐ | `BP_JUN_CharacterBase` 에 변수 `AnimLayerClass`(Anim Instance **Class Reference**, Instance Editable) + BeginPlay → `Mesh.Link Anim Class Layers(AnimLayerClass)` (값이 있을 때만 — `Is Valid Class`). `BP_Vivian` 이 `ABP_Vivian_Layers` 를 채운다 — "P4 풀이" 4) |
 
 > **확인 수준** — "ALI 레이어에 입력 핀을 둘 수 있다" · "템플릿 애님 블푸가 ALI 를 구현할 수 있다" 는 **2026-12-16 에 5.8.4 에디터에서 확인됐다** (B000080-review).
 > 레이어 입력 다섯 개가 템플릿의 Linked Anim Layer 노드에 핀으로 나오고, `FootIKAlpha` 가 연결돼 있다. 아래 대안은 쓰지 않는다.
@@ -123,6 +123,7 @@ tags: [unreal, control-rig, foot-ik, ik, vivian, anim-layer]
 
 > **피드백 기록**
 > - [B000080-review](../review/B000080_foot_ik_p2_r1.md) — 2026-12-16, 1 ~ 4번째 줄 · 풀이 1) ~ 3): 그래프 · 레이어 · 핀 연결 맞음, `bUseFootIK` 기본값 false · 미저장 → 같은 날 반영 확인(완료). PIE 값 확인은 남음
+> - [B000090-review](../review/B000090_foot_ik_p2_p3_p4_r1.md) — 2026-12-17, 5 · 6번째 줄: `ABP_Vivian_Layers` 가 템플릿의 자식(레이어 그래프 없음) · `AnimLayerClass` 가 Object Reference · `BP_Vivian` 값 비어 있음 → 반영 대기
 
 **완료 조건** — `ABP_Vivian_Layers` 의 레이어가 비어 있는(통과) 상태로 연결돼도 P6 (A000010) 검증표가 그대로 통과한다.
 
@@ -270,6 +271,9 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 
 > 위 표는 "무엇을 하는가" 까지만 적혀 있다. **어떤 노드를 어떤 핀에 잇는지는 아래 "P3 풀이"** 를 따른다.
 
+> **피드백 기록**
+> - [B000090-review](../review/B000090_foot_ik_p2_p3_p4_r1.md) — 2026-12-17, 풀이 A ~ C: 변수 12개 · 노드 종류는 있음(에셋 문자열 수준 확인, 선 연결 · 핀 값은 못 읽음). `Negate` · 리그 변수 `Alpha` 기본값 확인 요청. 가짜 값 확인은 Control Rig 에디터 프리뷰에서 한다
+
 #### P3 풀이 — `CR_Vivian_FootIK` 노드를 하나씩 만드는 순서 (2026-12-17)
 
 위 표 9줄을 **노드 이름 · 핀 · 값**까지 풀어 쓴 것이다. 한 번에 다 만들지 않고 **5단계로 나눠, 단계마다 눈으로 확인**한다
@@ -368,6 +372,7 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 | `Propagate to Children` | 켬 | `Leg2_L` · `AnkleAux_L` · `Left_toe` 가 따라온다 |
 
 **확인 (가짜 값으로)** — ⑥ 의 `B.Z` 에 ⑤ 대신 숫자 **10** 을 직접 넣고 컴파일.
+**Control Rig 에디터의 프리뷰 뷰포트에서 본다 — P4(레이어 연결)를 하지 않아도 된다.** 리그 변수 `Alpha` 의 기본값이 1 이어야 한다(Float 는 0 으로 만들어진다).
 
 | 보이는 것 | 뜻 |
 |-----------|----|
@@ -466,18 +471,124 @@ If(R) ─┘                                                     Get Transform(H
 
 | 어디 | 무엇 | 이 계획에서 |
 |------|------|-------------|
-| 리그 변수 `Alpha` (위 변수 표) | `Basic IK` 의 `Weight` 와 골반 보정량에 곱한다 | **이것을 쓴다.** Control Rig 에디터 프리뷰에서 0 ↔ 1 을 바꿔 볼 수 있어 P3 완료 조건을 여기서 확인할 수 있다 |
-| 애님 그래프 Control Rig 노드의 `Alpha` 핀 (엔진 `FAnimNode_ControlRig`) | 노드 전체 결과를 입력 포즈와 섞는다 | 쓰지 않고 1 로 둔다. 둘 다에 `FootIKAlpha` 를 이으면 **두 번 곱해진다** |
+| 리그 변수 `Alpha` (위 변수 표) | `Basic IK` 의 `Weight` 와 골반 보정량에 곱한다 | **기본값 1 로 두고 핀으로 꺼내지 않는다.** Control Rig 에디터 프리뷰에서 0 ↔ 1 을 바꿔 보는 용도(P3 완료 조건) |
+| 애님 그래프 Control Rig 노드의 `Alpha` 핀 (엔진 `FAnimNode_ControlRig`) | 노드 전체 결과를 입력 포즈와 섞는다 | **`FootIKAlpha` 를 여기에 잇는다.** 노드에 처음부터 나와 있는 핀이다 |
 
-P4 둘째 줄 *"Control Rig 노드 핀 `Alpha` ← `FootIKAlpha`"* 의 `Alpha` 는 **리그 변수 쪽**이다(눈 아이콘을 켠 변수가 노드 디테일의 Input 목록에 나온다 → **Use Pin**).
+> **2026-12-17 정정** — 처음에는 "리그 변수 쪽을 핀으로 꺼내 잇는다" 고 적었다. 엔진 소스를 다시 보니 노드 자체의 `Alpha` 가 **기본으로 핀이 보이는** 속성이라,
+> 리그 변수까지 꺼내면 같은 이름의 핀이 둘이 된다. 노드의 핀 하나만 쓴다. 둘 다에 `FootIKAlpha` 를 이으면 **두 번 곱해진다.**
+> 리그 변수 `Alpha` 는 Float 라 **0 으로 만들어진다 — 기본값 1 을 직접 넣는다.**
 
 ### P4. 레이어에 연결 (반나절) ☐
 
 | ☐ | 작업 |
 |---|------|
 | ☐ | `ABP_Vivian_Layers` 의 `LL_SkeletalControls`: `Input Pose → (A000030 의 Warping 자리) → Control Rig(CR_Vivian_FootIK) → Output` |
-| ☐ | Control Rig 노드 핀 `Alpha` ← 레이어 입력 `FootIKAlpha` — 노드 자체의 `Alpha` 가 아니라 **리그 변수 `Alpha`** 를 핀으로 꺼낸 것 ("P3 풀이" 끝) |
+| ☐ | Control Rig 노드 핀 `Alpha` ← 레이어 입력 `FootIKAlpha` — **노드에 처음부터 나와 있는 `Alpha` 핀**이다 (아래 "P4 풀이" 3)) |
 | ☐ | 계단 · 경사에서 **캡슐 위치가 아니라 메시가** 내려가는지 — Control Rig 는 메시 포즈만 바꾸고 캡슐은 그대로다 |
+
+> **피드백 기록**
+> - [B000090-review](../review/B000090_foot_ik_p2_p3_p4_r1.md) — 2026-12-17, 첫째 줄에서 막힘: `ABP_Vivian_Layers` 가 템플릿의 자식이라 레이어 그래프가 없음 → 아래 "P4 풀이" 추가
+
+#### P4 풀이 — 레이어 그래프에 Control Rig 노드를 놓는 순서 (2026-12-17)
+
+위 표 첫째 줄 *"`Input Pose → (A000030 의 Warping 자리) → Control Rig(CR_Vivian_FootIK) → Output`"* 을 풀어 쓴 것이다.
+
+**한 문장으로** — Vivian 전용 레이어 애님 블푸 `ABP_Vivian_Layers` 의 `LL_SkeletalControls` 그래프에 **Control Rig 노드 하나**를 놓고,
+들어온 포즈를 그 노드에 통과시켜 내보낸다. 괄호 안의 *"A000030 의 Warping 자리"* 는 **지금은 아무것도 놓지 않는 자리**다
+([A000030-plan](A000030_locomotion_warping_compare_plan.md) 에서 Stride · Orientation Warping 노드가 Control Rig **앞에** 들어온다는 표시).
+
+**포즈가 흐르는 길**
+
+```
+ABP_Vivian (템플릿의 자식, 메인)                          ABP_Vivian_Layers (독립 애님 블푸, 레이어 구현)
+… → Slot → [LL_SkeletalControls] → Inertialization → Out
+                   │        ▲
+        포즈 + FootIKAlpha   │ 포즈
+                   ▼        │
+                 ┌──────────────────────────────────────────────────────┐
+                 │ LL_SkeletalControls 그래프                            │
+                 │  Input Pose ──► Control Rig (CR_Vivian_FootIK) ──► Output Pose │
+                 │  FootIKAlpha ─► Alpha                                │
+                 └──────────────────────────────────────────────────────┘
+연결하는 것: BP_Vivian 의 BeginPlay — Mesh.Link Anim Class Layers(ABP_Vivian_Layers)
+```
+
+**1) `ABP_Vivian_Layers` 를 독립 애님 블푸로 만든다**
+
+> **템플릿의 자식으로 만들면 안 된다.** 자식 애님 블푸는 부모의 그래프를 그대로 쓰는 것이라 AnimGraph · 레이어 그래프를 **열 수 없다** — Control Rig 노드를 놓을 곳이 없다
+> (2026-12-17 실제로 겪음, B000090-review). `ABP_Vivian` 은 "애니메이션만 바꿔 끼우는" 자식이고, `ABP_Vivian_Layers` 는 "그래프를 직접 그리는" 독립 애님 블푸다.
+
+| 순서 | 작업 |
+|------|------|
+| ① | (템플릿의 자식으로 만든 것이 있으면) 콘텐츠 브라우저에서 `ABP_Vivian_Layers` 를 지운다 |
+| ② | `000010_Vivian/Blueprint/` 에서 우클릭 → **Animation → Animation Blueprint** |
+| ③ | 뜨는 창에서 **Specific Skeleton** → `SKEL_Vivian_v001` 선택. **Parent Class 는 `AnimInstance` 그대로** 둔다 (`ABP_Template_Humanoid` 를 고르지 않는다. **Template** 탭도 아니다) → Create |
+| ④ | 이름 `ABP_Vivian_Layers` |
+
+- 구분법 — 에셋을 열었을 때 왼쪽 **My Blueprint** 에 `AnimGraph` 가 보이면 독립 애님 블푸다. `AnimGraph` 가 없고 **Asset Override** 탭이 있으면 자식이다.
+
+**2) `ALI_Humanoid_Layers` 를 구현한다**
+
+| 순서 | 작업 |
+|------|------|
+| ① | 툴바 **Class Settings** → Details 의 **Interfaces → Implemented Interfaces → Add** → `ALI_Humanoid_Layers` |
+| ② | **Compile** |
+| ③ | My Blueprint 의 **Animation Layers** 범주에 `LL_SkeletalControls` 가 생긴다 → **더블클릭**해서 연다 |
+
+열린 그래프에는 노드가 두 개 있다.
+
+| 노드 | 핀 |
+|------|----|
+| **Input Pose** (왼쪽) | 포즈 출력 1개 + ALI 에서 정한 입력 5개 — `FootIKAlpha` · `bUseStrideWarping` · `bUseOrientationWarping` · `StrideScale` · `LocomotionAngle` |
+| **Output Pose** (오른쪽) | 포즈 입력 1개 |
+
+메인 `AnimGraph`(Output Pose 하나만 있는 그래프)는 **건드리지 않는다.** 이 애님 블푸는 메시의 메인 애님 블푸로 쓰이지 않고 레이어 구현만 빌려준다.
+
+**3) Control Rig 노드를 놓고 잇는다** — `LL_SkeletalControls` 그래프 안에서
+
+| 순서 | 작업 |
+|------|------|
+| ① | 빈 곳 우클릭 → 검색 **`Control Rig`** → **Control Rig** 노드 추가 |
+| ② | 노드를 선택 → Details 의 **Control Rig** 범주에서 리그 에셋으로 `CR_Vivian_FootIK` 를 고른다 |
+| ③ | `Input Pose` 의 포즈 핀 → Control Rig 노드의 **`Source`** |
+| ④ | Control Rig 노드의 포즈 출력 → `Output Pose` 의 **`Result`** |
+| ⑤ | `Input Pose` 의 **`FootIKAlpha`** → Control Rig 노드의 **`Alpha`** |
+| ⑥ | **Compile → Save** |
+
+- `Alpha` 핀은 노드에 **처음부터 나와 있다**(엔진 `FAnimNode_ControlRig` 의 `Alpha` 가 기본으로 핀이 보이는 속성 — 5.8 소스 확인). 리그 변수 `Alpha` 를 따로 핀으로 꺼내지 않는다.
+- 리그 변수(`TraceUp` · `FootInterpSpeed` 등)를 애님 블푸에서 바꾸고 싶으면 Details 의 **Input** 목록에서 해당 변수의 **Use Pin** 을 켠다. 지금은 Control Rig 안의 기본값을 쓰므로 켜지 않는다.
+- ② 의 칸 이름은 소스의 속성 `ControlRigAssetReference` 로 확인했고, 에디터에 표시되는 글자는 직접 보지 못했다(범주는 `Control Rig`). 5.8 에서 새로 만든 Control Rig 는 블루프린트 클래스가 아니라 **에셋**으로 고른다.
+- 나머지 입력 4개(`bUseStrideWarping` 등)는 비워 둔다 — A000030-plan 의 자리다.
+
+**4) 캐릭터가 레이어 클래스를 연결하게 한다** — P2 여섯째 줄
+
+| 순서 | 어디 | 작업 |
+|------|------|------|
+| ① | `BP_JUN_CharacterBase` 변수 `AnimLayerClass` | Variable Type = `Anim Instance` 의 **Class Reference**(보라색) · **Instance Editable** 켬 · 기본값 None |
+| ② | `BP_JUN_CharacterBase` BeginPlay | `… → Branch`(`Condition` ← `Get AnimLayerClass` → **Is Valid Class**) → `True` → **Link Anim Class Layers**(`Target` ← `Mesh`, `In Class` ← `Get AnimLayerClass`) |
+| ③ | `BP_Vivian` Class Defaults | `AnimLayerClass` = `ABP_Vivian_Layers` |
+
+- 타입이 **Object Reference**(파란색)이면 클래스 기본값에서 애님 블푸를 고를 수 없다. `Get Class` 를 끼워 타입만 맞추면 컴파일은 되지만 늘 None 이라 **아무것도 연결되지 않는다**(2026-12-17 실제로 겪음, B000090-review).
+- 베이스의 기본값은 None 으로 둔다 — `BP_JUN_CharacterBase` 는 Vivian 을 모른다. 레이어 클래스가 없는 아바타는 템플릿의 통과 구현을 그대로 쓴다.
+
+**5) 확인하는 법**
+
+| ☐ | 확인 | 기대 |
+|---|------|------|
+| ☐ | `ABP_Vivian_Layers` · `BP_JUN_CharacterBase` 컴파일 | 오류 · 경고 0 |
+| ☐ | **연결됐는가** — `CR_Vivian_FootIK` 에 가짜 값(풀이 C, 왼발 +10)을 넣은 채로 PIE | 서 있을 때 · 걷는 중에 왼발이 10cm 떠 있고 무릎이 굽어 있다. 점프하면 약 0.1초에 원래 포즈로 돌아갔다가(`FootIKAlpha` → 0) 착지하면 다시 뜬다 |
+| ☐ | `BP_Vivian` 의 `AnimLayerClass` 를 None 으로 되돌리고 PIE | 가짜 값이 있어도 포즈가 **안 변한다**(템플릿의 통과 구현). 확인 뒤 다시 지정 |
+| ☐ | PIE 중 `ABP_Vivian_Layers` 를 열고 툴바의 디버그 대상을 캐릭터로 | `LL_SkeletalControls` 그래프의 선에 포즈가 흐르고 `Alpha` 값이 보인다 |
+| ☐ | 가짜 값을 빼고 `If` 를 다시 이은 뒤 평지에서 PIE | 연결 전과 포즈가 같다 (dZ = 0) |
+
+**안 될 때**
+
+| 증상 | 볼 곳 |
+|------|-------|
+| My Blueprint 에 `AnimGraph` · `Animation Layers` 가 없다 | 템플릿의 자식으로 만들어졌다 — 1) |
+| `LL_SkeletalControls` 가 목록에 없다 | 2) ① 의 인터페이스 추가 뒤 Compile 을 안 했다 |
+| PIE 에서 아무 변화가 없다 | `BP_Vivian` 의 `AnimLayerClass` 가 None · `AnimLayerClass` 타입이 Object Reference · 리그 변수 `Alpha` 기본값이 0 · `bUseFootIK` 가 꺼짐 — 이 순서로 본다 |
+| 컴파일 오류 — 스켈레톤이 맞지 않는다 | 1) ③ 에서 다른 스켈레톤을 골랐다 |
 
 ### P5. 검증 · 튜닝 (반나절) ☐
 
