@@ -27,6 +27,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-18
 
+> [!summary] **`LVL_JUN_AnimTest` 에 시험 계단 3줄 (단 높이 15 · 20 · 30cm)** `#foot-ik` `#level` `#mcp`
+- 요청: "LVL_JUN_AnimTest 에 vivian 이 올라가고 내려갈 수 있는 계단을 만들어. 경사로밖에 없다".
+- 한 일(`unreal-mcp`): 빈 바닥(x 600 ~ 1450 · y 300 ~ 1150)에 `SM_Cube` 액터 33개 — 줄마다 올라가는 단 · 꼭대기 참(120cm) · 내려가는 단. 디딤판 30cm · 폭 200cm, 폴더 `Playground/Stairs`, 머티리얼은 기존 블록과 같은 `MI_PrototypeGrid_Gray`.
+- 확인: 위에서 아래로 쏜 트레이스로 단마다 높이가 15 / 20 / 30cm 씩 오르내리는 것 확인. 걸어서 오르내리는 것은 보지 못했다.
+- 남은 것: **레벨이 저장되지 않았다**(MCP 로 저장하지 못함) — 에디터에서 Ctrl + S. [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P5 에 위치 표를 적었다.
+
 > [!summary] **Foot IK P3 피드백 4회차 — 풀이 D: 골반 · 양발은 동작, 보간이 발에 안 걸림 · `Clamp` 의 `Maximum`** `#foot-ik` `#control-rig` `#review` `#mcp`
 - 요청: "A000020 P3 의 D 까지 작업해서 vivian 컨트롤릭 에셋을 업데이트했다. 리뷰 문서를 작성해".
 - 확인(`CR_Vivian_FootIK.uasset` 14:38 저장본 — 연결 81개 · 핀 값 · 변수 기본값, 변수 노드 이름까지 읽음): 오른발 블록 · 실행 순서 · 골반 · 보간 노드 설정 · 기본값 9개 맞음.
