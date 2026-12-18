@@ -34,7 +34,8 @@ docs/
     ├── B000070_packaging_k3_r1.md                B000010-plan K3 피드백 1회차 (첫 패키징 실패: GameFeatureData · K1 K2 미반영)
     └── B000080_foot_ik_p2_r1.md                  A000020-plan P2 피드백 1회차 (레이어 자리 · FootIKAlpha 계산: bUseFootIK 기본값)
     ├── B000090_foot_ik_p2_p3_p4_r1.md            A000020-plan P2 · P3 · P4 피드백 1회차 (ABP_Vivian_Layers 가 템플릿의 자식 · AnimLayerClass 타입)
-    └── B000100_foot_ik_p3_r2.md                  A000020-plan P3 피드백 2회차 (앞으로 나간 발의 무릎 꺾임 = 폴 벡터 · 트레이스 Start.Z)
+    ├── B000100_foot_ik_p3_r2.md                  A000020-plan P3 피드백 2회차 (앞으로 나간 발의 무릎 꺾임 = 폴 벡터 · 트레이스 Start.Z)
+    └── B000110_foot_ik_p3_r3.md                  A000020-plan P3 피드백 3회차 (턱을 밟아도 왼발이 안 변해 보임 = 캡슐이 먼저 올라감 · 골반 내리기 없음)
 ```
 
 **왜 둘로 나누나** — 규칙은 모든 계획서가 참조하는 *기준*이고, 계획서는 *일회성 작업 기록*이다.
