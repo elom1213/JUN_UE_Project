@@ -27,6 +27,14 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-18
 
+> [!summary] **`LVL_JUN_AnimTest` 에 Warping 비교용 시험 구역 배치 (A000030 P1)** `#warping` `#level` `#mcp`
+- 요청: "A000030 계획서의 P1. 시험 구역대로 레벨에 필요한 것을 추가해줘".
+- 한 일(`unreal-mcp`): 높이 스캔으로 빈 바닥을 찾아 구역 넷을 놓았다 — 직선 주로 20m(1m 눈금 · 출발선 · 정지선 10m / 20m) + 쌍둥이 자리 `OFF` · `ON`(200cm 간격), 8방향 마당(지름 10m), 경사 10 · 20 · 30°, 턱 15 · 20 · 30cm. 액터 114개, 폴더 `Playground/Warp_Lane` · `Warp_Yard` · `FootIK_Slopes` · `FootIK_Curbs`.
+- 새 에셋: 선 색용 머티리얼 인스턴스 `000000_Common/Material/MI_JUN_Mark_White` · `_Yellow` · `_Red` · `_Blue`.
+- 확인: 경사 · 턱 높이를 트레이스로 쟀다(10° 50 · 20° 75 · 30° 100cm, 턱 15 · 20 · 30). 레벨 파일에 새 액터 이름이 저장돼 있다.
+- 확인 못 한 것: 걸어 보기, 선 · 글자가 화면에서 보이는 모습. 바닥 선은 충돌이 켜진 `SM_Plane` 이다(끄지 못함).
+- 기록: [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) P1 에 배치 표.
+
 > [!summary] **Foot IK P3 피드백 6회차 — 풀이 E (발 회전) 연결 확인 · 쿼터니언 변수 · 이펙터를 Transform 변수로** `#foot-ik` `#control-rig` `#review`
 - 요청: "풀이 E 까지 했고 에디터에서 발목이 기대대로 도는 것을 확인했다. 리뷰 문서 작성. 발 회전 쿼터니언을 변수에 담아 선을 정리하고 싶은데 쿼터니언 타입 변수가 없는 것 같다".
 - 확인(`CR_Vivian_FootIK.uasset` 15:54 저장본, 연결 116개): 풀이 E ⑫ ~ ⑯ 좌우 맞음(`MaxFootAngle` → `Radians`, 곱하는 순서 포함). B000140 의 `Draw Line` `B.X` · `FootOffset_L` / `_R` 반영됨. 고칠 것 없음.

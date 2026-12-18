@@ -4,7 +4,7 @@ title: Distance Matching · Orientation / Stride Warping ON/OFF 비교 장치 �
 type: plan
 status: 계획
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-18
 engine: UE 5.8.4
 tags: [unreal, distance-matching, stride-warping, orientation-warping, comparison, vivian]
 ---
@@ -134,6 +134,25 @@ tags: [unreal, distance-matching, stride-warping, orientation-warping, compariso
 | 원형 · 8방향 마당 | 지름 10m, 바닥에 8방향 선 | OW (스트레이프 대각선 · 뒷걸음) |
 | 계단 · 경사 · 턱 | 높이 15 · 20 · 30cm, 경사 10 · 20 · 30° | Foot IK ([A000020-plan](A000020_foot_ik_control_rig_plan.md) P5) |
 | 출발 지점 | 쌍둥이 자리 둘(OFF · ON), 200cm 간격 | 전부 |
+
+#### P1 배치 결과 (2026-12-18, `unreal-mcp` 로 배치)
+
+방 안쪽은 40m × 40m 이고 가운데에 원판 · 경사로 · 계단이 있어서, 빈 바닥을 높이 스캔(100cm 간격)으로 찾아 아래처럼 나눴다. 좌표는 월드 cm.
+
+| 구역 | 아웃라이너 폴더 | 위치 | 구성 |
+|------|-----------------|------|------|
+| 직선 주로 | `Playground/Warp_Lane` (35) | x −1050(0m) → 950(20m), y 1160 ~ 1490 (폭 330). **+X 방향으로 달린다** | 1m 마다 흰 눈금, 5m 마다 굵은 눈금 + 숫자, **출발선(노랑) 0m**, **정지선(빨강) 10m · 20m**. 20m 뒤로 여유 약 2m |
+| 출발 지점 | 위와 같은 폴더 | `OFF` (−1140, 1225) · `ON` (−1140, 1425) — 200cm 간격 | 파란 패드 80cm + 글자. 출발선 90cm 뒤 |
+| 8방향 마당 | `Playground/Warp_Yard` (61) | 중심 (−950, −700), 반지름 500 (지름 10m) | 원 테두리, 중심 점(빨강), 8방향 선(45° 간격, +X 선은 노랑), 글자 `F` `FR` `R` `BR` `B` `BL` `L` `FL` — **+X 가 앞(F), +Y 가 오른쪽(R)** |
+| 경사 | `Playground/FootIK_Slopes` (12) | x −1400 ~ −800, y 300 부터 +Y 방향. 줄 폭 180 | **10°**(높이 50 · 경사 길이 284) · **20°**(75 · 206) · **30°**(100 · 173). 각 줄 = 오르막 → 참(150) → 내리막 |
+| 턱 | `Playground/FootIK_Curbs` (6) | x −770 ~ −570, y 300 · 550 · 800 (각 200 × 200) | 높이 **15 · 20 · 30cm** 블록 |
+| 계단 | `Playground/Stairs` · `Stairs_Large` | [A000020-plan](A000020_foot_ik_control_rig_plan.md) P5 의 표 | 15 · 20 · 30cm, 22.5 · 30 · 45cm (이미 있던 것) |
+
+- **바닥 선과 패드는 `SM_Plane` 을 바닥 위 0.2 ~ 0.4cm 에 놓은 것이다.** 두께가 없어 걸리지 않지만 **충돌은 켜져 있다** (MCP 로 충돌을 끌 수 없었다) — 발 IK 트레이스가 선 위에서 최대 0.4cm 높게 잡힌다. 거슬리면 폴더를 통째로 선택해 Collision Presets 를 `NoCollision` 으로 바꾼다.
+- 선 색은 새 머티리얼 인스턴스 넷 — `000000_Common/Material/MI_JUN_Mark_White` · `_Yellow` · `_Red` · `_Blue` (부모 `LevelPrototyping/Materials/M_FlatCol`).
+- 글자는 `TextRenderActor` 를 바닥에 눕힌 것이다 (+X 를 보고 섰을 때 바로 읽히도록 돌렸다 — **화면으로는 확인하지 않았다**).
+- `PlayerStart` 는 옮기지 않았다 (원판 위 (0, 0)). 주로에서 바로 시작하려면 `OFF` 패드 쪽으로 옮기고 Yaw 0 으로 둔다 — 쌍둥이(P2)를 만들 때 함께 정한다.
+- **확인한 것** — 경사 세 줄의 높이(중간 · 꼭대기 · 앞뒤 바닥)와 턱 높이를 트레이스로 쟀다. **확인하지 못한 것** — 캐릭터로 걸어 본 것, 선 · 글자가 화면에서 잘 보이는지.
 
 ### P2. 비교 장치 (1일) ☐
 
