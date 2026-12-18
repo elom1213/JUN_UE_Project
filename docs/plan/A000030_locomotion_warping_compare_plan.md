@@ -94,6 +94,153 @@ tags: [unreal, distance-matching, stride-warping, orientation-warping, compariso
 
 > **확인 수준** — "거울 캐릭터에 같은 입력을 넣으면 같은 궤적이 나온다" 는 같은 캐릭터 무브먼트 설정 · 같은 프레임 입력을 전제로 한 설계다. 실제로 조금씩 어긋나면 **녹화 재생**(Rewind Debugger)으로 하나씩 번갈아 보는 방법으로 보완한다.
 
+#### 1.3 풀이 — 무엇을 어디에 만드나 (2026-12-18)
+
+위 표 네 줄을 풀어 쓴 것이다. **지금 프로젝트의 모양에 맞춰 첫 줄을 고친다** — 표는 "컨트롤러가 입력을 전달" 이라고 썼지만,
+이 프로젝트의 입력 이벤트(`IA_Move` · `IA_Jump` · `IA_Sprint` · `IA_Attack_Combo`)는 **`BP_JUN_CharacterBase` 안에** 있다([A000010-plan](A000010_template_anim_blueprint_plan.md) P5-3).
+입력 이벤트를 컨트롤러로 옮기지 않고, **캐릭터가 자기 행동을 한 뒤 같은 행동을 거울 캐릭터에게도 시킨다.**
+
+**한 문장으로** — 입력 이벤트가 하던 일을 **"행동 이벤트"** 로 떼어 내고, 조작 중인 캐릭터가 그 행동 이벤트를 **자기 자신과 `MirrorPawns` 의 캐릭터 모두에게** 부른다.
+
+```
+[플레이어가 조작하는 BP_Vivian]                                  [거울 BP_Vivian — AI Controller 가 빙의]
+ IA_Move  → 방향 계산 → Act_Move(self)  ──┐
+ IA_Jump  →             Act_Jump(self)    ├─ For Each (PlayerController.MirrorPawns) ─► Act_Move / Act_Jump / …
+ IA_Sprint →            Act_SetSprint(self)┘                                              (같은 값으로 호출)
+```
+
+**고칠 에셋은 넷** — `BP_JUN_CharacterBase` · `BP_JUN_PlayerController` · `BP_Vivian`(값만) · 레벨 `LVL_JUN_AnimTest`.
+
+##### 1) `BP_JUN_CharacterBase` — 입력과 행동을 나눈다
+
+**(a) 행동 이벤트 만들기** — Event Graph 우클릭 → `Add Custom Event`. 지금 입력 이벤트 뒤에 붙어 있는 노드를 그대로 옮긴다.
+
+| Custom Event | 입력 핀 | 안에 넣을 것 (지금 입력 이벤트 뒤에 있던 노드) |
+|--------------|---------|-----------------------------------------------|
+| `Act_Move` | `WorldDirection` (Vector) · `Scale` (Float) | `Add Movement Input` (World Direction ← `WorldDirection`, Scale Value ← `Scale`) |
+| `Act_Jump` | — | `Jump` |
+| `Act_StopJump` | — | `Stop Jumping` |
+| `Act_SetSprint` | `bSprint` (Bool) | `Set Max Walk Speed` ← `Select Float`(`bSprint` 이면 `RunSpeed`, 아니면 `WalkSpeed`) |
+| `Act_Attack` | — | `Is Valid(AttackMontage)` → `Montage Is Playing` → `Branch` → `Play Montage` (지금 그대로) |
+
+**(b) 전달 함수 하나** — 함수 `GetMirrors` (Pure, 출력 `Mirrors` : `BP_JUN_CharacterBase` 배열)
+
+```
+Get Controller → Cast To BP_JUN_PlayerController → MirrorPawns   (Cast 실패 = 내가 거울이다 → 빈 배열)
+```
+
+- **거울 캐릭터는 AI Controller 가 빙의하므로 Cast 가 실패한다.** 그래서 거울이 다시 거울에게 전달하는 일(무한 반복)이 생기지 않는다.
+
+**(c) 입력 이벤트를 고친다** — 계산은 한 번만 하고, 같은 값을 자신과 거울에게 준다.
+
+```
+EnhancedInputAction IA_Move [Triggered]
+  YawRot 계산 (지금 그대로 — Get Control Rotation 의 Yaw)
+  → Act_Move(self, Forward(YawRot), Y) → Act_Move(self, Right(YawRot), X)
+  → For Each Loop (GetMirrors)
+        → Act_Move(Target = Array Element, Forward(YawRot), Y) → Act_Move(Target = Array Element, Right(YawRot), X)
+
+IA_Jump   [Started]   → Act_Jump(self)          → For Each (GetMirrors) → Act_Jump
+          [Completed] → Act_StopJump(self)      → For Each (GetMirrors) → Act_StopJump
+IA_Sprint [Started]   → Act_SetSprint(self, true)  → For Each (GetMirrors) → Act_SetSprint(true)
+          [Completed] → Act_SetSprint(self, false) → For Each (GetMirrors) → Act_SetSprint(false)
+IA_Attack_Combo [Started] → Act_Attack(self)    → For Each (GetMirrors) → Act_Attack
+```
+
+- **방향은 "월드 방향 벡터" 로 넘긴다.** 거울 쪽에서 `Get Control Rotation` 을 다시 부르지 않는다 — 거울의 컨트롤 회전은 플레이어의 카메라와 다르다. 플레이어 쪽에서 계산한 벡터를 그대로 주면 둘이 같은 방향으로 간다.
+- `IA_Look` 은 전달하지 않는다 (카메라는 조작 중인 캐릭터 것만 쓴다).
+- 같은 묶음이 다섯 번 반복되니, 그래프가 지저분하면 `For Each` 부분을 매크로나 함수로 묶는다(선택).
+
+**(d) 변수와 라벨**
+
+| 종류 | 이름 | 설정 |
+|------|------|------|
+| 변수 | `AnimFeatures` | 타입 `F_JUN_AnimFeatures`, **Instance Editable ✅**, 범주 `Debug` — 레벨에 놓은 캐릭터마다 다르게 준다 (1.1) |
+| 컴포넌트 | `FeatureLabel` (Text Render) | `CapsuleComponent` 아래, Location Z `110`(머리 위), Horizontal Alignment `Center`, World Size `24`, **Hidden in Game ✗** |
+| 함수 | `UpdateFeatureLabel` | 아래 |
+
+```
+UpdateFeatureLabel:
+  Break F_JUN_AnimFeatures (AnimFeatures)
+  문자열 = Select String(bDistanceMatching, "DM ", "") + Select String(bStrideWarping, "SW ", "")
+         + Select String(bOrientationWarping, "OW ", "") + Select String(bFootIK, "IK", "")      (Append 노드)
+  문자열이 비어 있으면 "OFF"
+  → FeatureLabel.Set Text (To Text(String))
+
+Event BeginPlay (지금 있는 것 뒤에) → UpdateFeatureLabel
+Event Tick → FeatureLabel.Set World Rotation ← Find Look at Rotation(Start = FeatureLabel 위치, Target = Get Player Camera Manager(0).Get Camera Location)
+```
+
+- 라벨은 **한쪽 면만 보인다.** `Tick` 의 한 줄이 글자를 늘 카메라 쪽으로 돌린다. 글자가 거울처럼 뒤집혀 보이면 결과 회전의 Yaw 에 180 을 더한다.
+- 토글 키(1.2)를 만들 때는 `AnimFeatures` 를 바꾼 **뒤에** `UpdateFeatureLabel` 을 다시 부른다.
+
+##### 2) `BP_JUN_PlayerController` — 거울 목록을 채우고 충돌을 끈다
+
+| 종류 | 이름 | 설정 |
+|------|------|------|
+| 변수 | `MirrorPawns` | `BP_JUN_CharacterBase` (Object Reference) **배열** |
+
+```
+Event BeginPlay (지금 있는 Add Mapping Context 뒤에)
+  → Get All Actors Of Class (BP_JUN_CharacterBase)
+  → For Each Loop
+        Branch (Array Element != Get Controlled Pawn)
+          True → MirrorPawns.Add(Array Element)
+               → (Get Controlled Pawn → Cast To Character).CapsuleComponent . Ignore Actor when Moving(Actor = Array Element, Should Ignore = ✅)
+               → Array Element.CapsuleComponent . Ignore Actor when Moving(Actor = Get Controlled Pawn, Should Ignore = ✅)
+```
+
+- **"조작 중인 캐릭터가 아닌 것은 전부 거울"** 로 잡는다. 나중에 비교에 끼지 않는 캐릭터를 레벨에 놓게 되면, 그때 Actor Tag `Mirror` 로 거르도록 바꾼다.
+- `Ignore Actor when Moving` 은 **양쪽 다** 불러야 한다 — 한쪽만 부르면 다른 쪽 캡슐은 여전히 막힌다.
+- **`BeginPlay` 순서 주의** — 컨트롤러의 `BeginPlay` 때 `Get Controlled Pawn` 이 아직 비어 있으면(빙의 전) 조작 캐릭터까지 거울 목록에 들어간다.
+  PIE 에서 `MirrorPawns` 개수가 1 이 아니라 2 로 나오면 위 묶음을 **`Event On Possess`** (컨트롤러의 이벤트) 뒤로 옮긴다.
+
+##### 3) 레벨 — 캐릭터 둘을 패드에 놓는다
+
+P1 에서 만든 패드 위치([P1 배치 결과](#p1-배치-결과-2026-12-18-unreal-mcp-로-배치))에 `BP_Vivian` 을 **두 개** 끌어다 놓는다.
+
+| | 위치 (x, y) · Yaw | Auto Possess Player | Auto Possess AI | `AnimFeatures` |
+|---|-------------------|---------------------|-----------------|----------------|
+| **조작** (`ON`) | (−1140, 1425) · 0 | **Player 0** | (상관없음) | 켜 볼 기능만 ✅ |
+| **거울** (`OFF`) | (−1140, 1225) · 0 | Disabled | **Placed in World** (기본값) | 전부 ✗ |
+
+- Z 는 바닥에 닿게 (`End` 키로 바닥에 붙인다). Yaw 0 = 주로 방향(+X).
+- **조작 쪽을 `ON` 으로 둔 이유** — 토글 키(1.2)는 조작 중인 캐릭터의 기능을 바꾼다. 거울은 "아무것도 안 켠 기준" 으로 고정해 두는 편이 비교가 쉽다.
+- 레벨에 놓은 캐릭터가 `Player 0` 을 자동 빙의하면 게임 모드는 `PlayerStart` 에 새 캐릭터를 만들지 않는다 — **그렇게 알고 있으나 이 프로젝트에서 직접 보지는 않았다.**
+  PIE 에서 캐릭터가 셋으로 보이면 게임 모드의 `Default Pawn Class` 를 `None` 으로 바꾼다.
+- `BP_Vivian` 쪽에서 할 일은 없다(부모에서 물려받는다). 다만 `AnimLayerClass` 가 두 캐릭터 모두에 들어 있는지 본다.
+
+##### 4) 엔진 동작 — 왜 이렇게 하면 되는가 (5.8 소스로 확인)
+
+| 사실 | 근거 | 이 작업에서의 뜻 |
+|------|------|------------------|
+| 컨트롤러가 없는 캐릭터는 이동 계산을 하지 않는다 | `CharacterMovementComponent.cpp` — `!CharacterOwner->GetController() && !bRunPhysicsWithNoController` 이면 건너뛴다 | 거울에도 **컨트롤러가 있어야** `Add Movement Input` 이 먹는다. AI Controller 빙의가 그 방법이다 |
+| 레벨에 놓은 폰은 기본으로 AI Controller 가 빙의한다 | `Pawn.cpp` — `AutoPossessAI = EAutoPossessAI::PlacedInWorld` | 거울은 **놓기만 하면** 된다. 따로 설정할 것이 없다 |
+| `Add Movement Input` 은 컨트롤러 종류를 가리지 않는다 | `Pawn.cpp` — 무브먼트 컴포넌트의 입력 벡터에 더할 뿐 | AI 가 빙의한 캐릭터에도 블루프린트에서 직접 부를 수 있다 |
+| AI Controller 는 매 프레임 컨트롤 회전을 **캐릭터가 보는 방향**으로 덮어쓴다 | `AIController.cpp` `UpdateControlRotation` — `bSetControlRotationFromPawnOrientation` | 지금(이동 방향으로 몸이 도는 모드)은 영향이 없다. **스트레이프 모드(P5)에서는 문제** — 아래 |
+| 캡슐(`Pawn` 프로파일)과 메시(`CharacterMesh` 프로파일)는 `Visibility` 채널을 무시한다 | `BaseEngine.ini` 의 프로파일 정의 | 발 IK 트레이스(Visibility)가 **옆 캐릭터에 맞지 않는다.** 표 넷째 줄의 "발 IK 트레이스를 무시" 는 따로 할 일이 없다 |
+
+##### 5) 나중으로 미루는 것
+
+- **스트레이프 모드에서 컨트롤 회전 맞추기** (표 둘째 줄 뒷부분) — P5(Orientation Warping)에서 한다. 그때 필요한 것:
+  `AIController` 를 부모로 한 `BP_JUN_MirrorAIController` (`Set Control Rotation from Pawn Orientation` ✗) + 거울의 `AI Controller Class` 지정 + 조작 캐릭터가 매 프레임 `Set Control Rotation` 으로 자기 회전을 넘김.
+- **`[` · `]` 속도 배율** 을 거울에도 주기 — 1.2 를 만들 때 `Act_SetSpeedScale` 을 같은 모양으로 더한다.
+
+##### 6) 확인하는 법
+
+| ☐ | 확인 | 기대 |
+|---|------|------|
+| ☐ | 컴파일 (두 블루프린트) | 오류 · 경고 0 |
+| ☐ | PIE 시작 | 캐릭터가 **둘**(셋이 아니다). 머리 위에 `OFF` 와 켠 기능 이름 |
+| ☐ | 컨트롤러의 `MirrorPawns` 개수 (Print String 또는 디버거) | **1** |
+| ☐ | W 로 주로를 끝까지 달리기 | 둘이 **나란히** 간다. 20m 에서 앞뒤 차이가 눈금 한 칸(1m) 안 |
+| ☐ | 점프 · 스프린트 · 공격 | 둘이 같은 프레임에 같은 동작 |
+| ☐ | 두 캐릭터를 서로 겹치게 걷기 (A · D) | 밀리지 않고 통과한다 |
+| ☐ | 거울이 가만히 서 있다 | 거울에 컨트롤러가 없는 것 — 디테일의 `Auto Possess AI` 가 `Disabled` 인지 본다 |
+
+> **확인 수준** — 4) 의 표는 엔진 소스와 설정 파일에서 읽었다. 1) ~ 3) 의 블루프린트는 **에디터에서 만들어 보지 않은 설계**다.
+> 두 캐릭터가 조금씩 어긋나는 것은 정상 범위다(같은 프레임에 같은 입력을 받지만 틱 순서가 다르다) — 어긋남이 커서 비교가 어려우면 위 "확인 수준" 의 녹화 재생으로 보완한다.
+
 ### 1.4 디버그 그리기
 
 | 기능 | 보여 줄 것 |

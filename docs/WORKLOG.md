@@ -27,6 +27,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-18
 
+> [!summary] **A000030 1.3 쌍둥이 — 만드는 순서를 풀어 씀** `#warping` `#blueprint` `#plan`
+- 요청: "1.3 쌍둥이 작업을 하려는데 구체적으로 뭘 해야 할지 정리해서 문서를 보완해줘".
+- 한 일: [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.3 아래 "1.3 풀이" 추가 — 입력 이벤트를 행동 이벤트(`Act_Move` · `Act_Jump` · `Act_SetSprint` · `Act_Attack`)로 나누고 거울에게 전달, `MirrorPawns` 채우기 · 캡슐 충돌 무시, 라벨, 레벨 배치 표, 확인표.
+- 계획과 달라진 점: 입력 이벤트가 컨트롤러가 아니라 `BP_JUN_CharacterBase` 에 있어서, 전달도 캐릭터가 한다. 발 IK 트레이스 무시는 할 일이 없다(캡슐 · 메시 프로파일이 Visibility 를 무시).
+- 확인: 엔진 5.8 소스 — 컨트롤러 없는 캐릭터는 이동 계산을 안 함, 레벨에 놓은 폰은 AI Controller 가 자동 빙의, AI Controller 가 컨트롤 회전을 덮어씀(스트레이프는 P5 로 미룸).
+- 확인 못 한 것: 블루프린트는 에디터에서 만들어 보지 않은 설계다.
+
 > [!summary] **`LVL_JUN_AnimTest` 에 Warping 비교용 시험 구역 배치 (A000030 P1)** `#warping` `#level` `#mcp`
 - 요청: "A000030 계획서의 P1. 시험 구역대로 레벨에 필요한 것을 추가해줘".
 - 한 일(`unreal-mcp`): 높이 스캔으로 빈 바닥을 찾아 구역 넷을 놓았다 — 직선 주로 20m(1m 눈금 · 출발선 · 정지선 10m / 20m) + 쌍둥이 자리 `OFF` · `ON`(200cm 간격), 8방향 마당(지름 10m), 경사 10 · 20 · 30°, 턱 15 · 20 · 30cm. 액터 114개, 폴더 `Playground/Warp_Lane` · `Warp_Yard` · `FootIK_Slopes` · `FootIK_Curbs`.
