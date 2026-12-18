@@ -27,6 +27,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-18
 
+> [!summary] **Foot IK P3 피드백 5회차 — B000130 반영 확인 · 보간 결과를 변수에 담아 선 정리** `#foot-ik` `#control-rig` `#review`
+- 요청: "B000130 대로 고쳤다. 다시 피드백. 노드 선을 정리하고 싶다 — Accumulate Lerp 결과를 변수에 set 해서 쓰는 건 어떤가".
+- 확인(`CR_Vivian_FootIK.uasset` 15:17 저장본, 연결 83개): 발목 목표 ← 보간 결과 ✅, `Clamp.Maximum` = 0 ✅. 새 문제 — 왼발 `Draw Line` 의 `B.X` 에 `Translation.Y`(디버그 선만 비뚤어짐).
+- 답: 변수에 담는 방법 권함(`FootOffset_L` · `_R`, 내부용 Float). `Set` 을 `Set AnkleAnim_R` 뒤 · `Set Translation(Hips)` 앞에 둔다 — `Get` 보다 뒤면 오류 없이 지난 프레임 값을 읽는다. 보간 노드는 그대로 둔다.
+- 한 일: [B000140-review](review/B000140_foot_ik_p3_r5.md) 작성, B000130 반영 결과 2개 ✅ → `완료`, 계획서 피드백 기록 링크, README 트리.
+- 확인 못 한 것: 이번에는 PIE 를 돌리지 않았다(파일만 읽음). 걸어서 계단을 오르내리는 모습.
+
 > [!summary] **`LVL_JUN_AnimTest` 에 1.5배 큰 계단 3줄 추가 (단 높이 22.5 · 30 · 45cm)** `#foot-ik` `#level` `#mcp`
 - 요청: "계단 크기가 지금보다 1.5배 더 큰 계단을 추가로 만들어".
 - 한 일(`unreal-mcp`): 기존 계단은 그대로 두고, 반대쪽 빈 바닥(x 570 ~ 1430 · y −1190 ~ −250)에 `SM_Cube` 액터 33개. 모든 치수 1.5배 — 디딤판 45cm · 폭 300cm · 참 높이 180cm. 폴더 `Playground/Stairs_Large`.
