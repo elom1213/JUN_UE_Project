@@ -32,7 +32,11 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 - 확인: `Config/` 5개 파일과 `Project_JUN.uproject` 는 이미 추적 중. `EngineAssociation` 이 PC 레지스트리에만 있는 GUID 였고(런처 설치 5.8 을 가리킴), `.gitignore` 의 `/Build/` 는 저장소 루트만 막아 `Project_JUN/Build/Windows/FileOpenOrder/` 로그(2.5MB)가 미추적으로 보였다.
 - 판단: GUID 는 다른 PC 에서 엔진 선택 창을 띄우고 `.uproject` 를 다시 쓰게 만든다 → 런처 버전 문자열 `"5.8"`. `Project_JUN/Build/` 는 아이콘 · 스플래시가 들어갈 자리라 통째로 막지 않고 `FileOpenOrder/` 만 제외.
 - 한 일: `Project_JUN.uproject` 의 `EngineAssociation` → `"5.8"`, `.gitignore` 에 `Project_JUN/Build/**/FileOpenOrder/` 추가. 파일별로 따로 커밋.
-- 대기: 푸시는 요청 전. `"5.8"` 로 바꾼 뒤 에디터로 열어 보는 확인은 아직이다. `DefaultEngine.ini` · `DefaultGame.ini` 의 미커밋 변경(시작 맵 · 게임 모드 → `/Game/JUN/...`)은 참조하는 에셋이 미추적이라 건드리지 않았다.
+- 푸시: 요청("푸시해")으로 `40fa9d7` · `d9dffdc` · `1ddc2e6` 을 `origin/main` 에 올렸다. 에셋 없음.
+- 이어서: 요청 "config 경로안의 데이터도 푸시해도 문제없지 않을까? 여기있는 언리얼 에셋들은 모두 다른 pc 에도 있는 상태야".
+  `DefaultEngine.ini`(시작 맵 · 게임 모드 → `/Game/JUN/000000_Common/...`) · `DefaultGame.ini`(패키징 설정 · `MapsToCook` · 표시 제목)에 PC 고유 경로가 없음을 확인하고 커밋.
+  참조하는 `LVL_JUN_AnimTest` · `BP_JUN_GameMode` 는 git 에 없다 — 다른 PC 에 같은 경로로 있다는 것은 사용자 확인이고 직접 보지는 못했다.
+- 대기: Config 커밋의 푸시는 요청 전. `"5.8"` 로 바꾼 뒤 에디터로 열어 보는 확인은 아직이다.
 
 ## 2026-12-17
 
