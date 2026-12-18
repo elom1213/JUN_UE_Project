@@ -4,7 +4,7 @@ title: 발 · 지면 정렬 Control Rig (Foot IK) 작업 계획서
 type: plan
 status: 계획
 created: 2026-12-11
-updated: 2026-12-17
+updated: 2026-12-18
 engine: UE 5.8.4
 tags: [unreal, control-rig, foot-ik, ik, vivian, anim-layer]
 ---
@@ -278,7 +278,8 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 > **피드백 기록**
 > - [B000090-review](../review/B000090_foot_ik_p2_p3_p4_r1.md) — 2026-12-17, 풀이 A ~ C: 변수 12개 · 노드 종류는 있음(에셋 문자열 수준 확인, 선 연결 · 핀 값은 못 읽음). `Negate` · 리그 변수 `Alpha` 기본값 확인 요청. 가짜 값 확인은 Control Rig 에디터 프리뷰에서 한다
 > - [B000100-review](../review/B000100_foot_ik_p3_r2.md) — 2026-12-17, 풀이 B · C: 발이 앞에 있을 때 무릎이 꺾임 = 폴 벡터가 방향이 아니라 원점 근처의 점으로 쓰임(**계획서 오류**, ⑦ 정정) · `Start.Z` 연결 오류 → 2026-12-18 반영 확인(완료)
-> - [B000110-review](../review/B000110_foot_ik_p3_r3.md) — 2026-12-18, 풀이 C: 턱을 밟아도 왼발이 안 변해 보임 = 리그는 정상, 캡슐이 발보다 먼저 턱에 올라가 `dZ` 가 0 또는 음수 → 풀이 D(골반) 뒤에 보인다. 고칠 것 없음
+> - [B000110-review](../review/B000110_foot_ik_p3_r3.md) — 2026-12-18, 풀이 C: 턱을 밟아도 왼발이 안 변해 보임 = 리그는 정상, 캡슐이 발보다 먼저 턱에 올라가 `dZ` 가 0 또는 음수 → 풀이 D(골반) 뒤에 보인다. 고칠 것 없음 → 같은 날 풀이 D 뒤 확인(완료)
+> - [B000130-review](../review/B000130_foot_ik_p3_r4.md) — 2026-12-18, 풀이 D: 오른발 · 골반 · 실행 순서 맞음, 원판 · 경사로에서 골반이 내려가 양발이 닿음(PIE). 보간 결과가 발목 목표가 아니라 `Minimum` 으로만 감(발에 보간 없음 · 골반에 두 번) · `Clamp` 의 `Maximum` 에 `MaxPelvisDrop` → 반영 대기
 
 #### P3 풀이 — `CR_Vivian_FootIK` 노드를 하나씩 만드는 순서 (2026-12-17)
 
@@ -478,6 +479,8 @@ If(R) ─┘                                                     Get Transform(H
 | 골반을 내렸는데 발도 같이 내려간다 | 발목을 골반 **뒤에** 읽고 있다 | 실행 순서 — `Set AnkleAnim_*` 가 `Set Translation(Hips)` 앞에 있는가 |
 | 다리가 완전히 펴져 "쭉" 뻗는다 | 골반이 덜 내려갔다 | `MaxPelvisDrop` 을 키우거나 골반 보간 속도를 올린다 |
 | 보간이 없는 것처럼 툭 튄다 | `Integrate Delta Time` 이 꺼져 있다 | 세 보간 노드 모두 켠다 |
+| 서 있을 때는 맞는데 걸어서 턱을 넘을 때 **발만** 툭 튄다 | 발 보간 노드의 `Result` 가 `Minimum` 으로만 가고, ⑥ 의 `B.Z` 는 보간 전 값(⑤)을 받고 있다 | ⑥ 의 `B.Z` ← 보간 노드의 `Result`, `Minimum` ← ⑤ · ⑤′ ([B000130-review](../review/B000130_foot_ik_p3_r4.md)) |
+| 양발이 다 높은 곳에 있으면 몸이 떠오른다 | ⑧ `Clamp` 의 `Maximum` 이 0 이 아니다 | `Maximum` = 0 (선을 잇지 않는다) |
 | `Alpha` 를 0 으로 해도 포즈가 바뀐다 | 골반 쪽에 `Alpha` 를 안 곱했다 | ⑨ |
 
 ##### `Alpha` 는 두 곳에 있다
@@ -497,10 +500,11 @@ If(R) ─┘                                                     Get Transform(H
 |---|------|
 | ✅ | `ABP_Vivian_Layers` 의 `LL_SkeletalControls`: `Input Pose → (A000030 의 Warping 자리) → Control Rig(CR_Vivian_FootIK) → Output` |
 | ✅ | Control Rig 노드 핀 `Alpha` ← 레이어 입력 `FootIKAlpha` — **노드에 처음부터 나와 있는 `Alpha` 핀**이다 (아래 "P4 풀이" 3)) |
-| ☐ | 계단 · 경사에서 **캡슐 위치가 아니라 메시가** 내려가는지 — Control Rig 는 메시 포즈만 바꾸고 캡슐은 그대로다 |
+| ✅ | 계단 · 경사에서 **캡슐 위치가 아니라 메시가** 내려가는지 — Control Rig 는 메시 포즈만 바꾸고 캡슐은 그대로다 (2026-12-18 원판 · 경사로에서 확인, 계단은 P5) |
 
 > **피드백 기록**
 > - [B000090-review](../review/B000090_foot_ik_p2_p3_p4_r1.md) — 2026-12-17, 첫째 줄에서 막힘: `ABP_Vivian_Layers` 가 템플릿의 자식이라 레이어 그래프가 없음 → 아래 "P4 풀이" 추가. 같은 날 재확인 — 독립 애님 블푸로 다시 만들어 첫째 · 둘째 줄 연결됨(완료). 셋째 줄(계단 · 경사)은 P3 풀이 D 뒤
+> - [B000130-review](../review/B000130_foot_ik_p3_r4.md) — 2026-12-18, 셋째 줄: 원판 가장자리 · 경사로에서 캡슐 높이는 그대로이고 골반 · 다리만 내려감(PIE)
 
 #### P4 풀이 — 레이어 그래프에 Control Rig 노드를 놓는 순서 (2026-12-17)
 

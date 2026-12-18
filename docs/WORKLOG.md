@@ -27,6 +27,14 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-18
 
+> [!summary] **Foot IK P3 피드백 4회차 — 풀이 D: 골반 · 양발은 동작, 보간이 발에 안 걸림 · `Clamp` 의 `Maximum`** `#foot-ik` `#control-rig` `#review` `#mcp`
+- 요청: "A000020 P3 의 D 까지 작업해서 vivian 컨트롤릭 에셋을 업데이트했다. 리뷰 문서를 작성해".
+- 확인(`CR_Vivian_FootIK.uasset` 14:38 저장본 — 연결 81개 · 핀 값 · 변수 기본값, 변수 노드 이름까지 읽음): 오른발 블록 · 실행 순서 · 골반 · 보간 노드 설정 · 기본값 9개 맞음.
+- 계획과 다른 곳 2개: ① 발 보간 결과가 `Minimum` 으로만 가고 발목 목표(`Add.B.Z`)는 보간 전 값을 받는다 → 발에 보간 없음, 골반에 두 번. ② `Clamp.Maximum` 에 `MaxPelvisDrop` → 골반이 위로도 올라갈 수 있다.
+- 실험(PIE, 에셋 수정 없음): 원판 가장자리(B000110 실험 "나" 와 같은 자리)에서 오른발이 아래 바닥에 닿고 왼발은 원판 위, 경사로에서 낮은 쪽 발이 닿음. 캡슐 높이는 지난 회차와 같다.
+- 한 일: [B000130-review](review/B000130_foot_ik_p3_r4.md) 작성, B000110 반영 결과 ✅ → `완료`, [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P4 셋째 줄 ✅ · "자주 막히는 곳" 두 줄 · 피드백 기록 링크, README 트리.
+- 확인 못 한 것: 걷는 중의 모습(① 의 영향은 연결에서 읽은 것), 골반이 내려간 양, 계단.
+
 > [!summary] **B000120 반영 확인 — `FootIKBlendOutSpeed` 30, 공중에서 `FootIKAlpha` 0** `#foot-ik` `#jump` `#review` `#mcp`
 - 요청: "FootIKBlendOutSpeed 기본값 30 넣었어. 확인해줘".
 - 확인(`unreal-mcp`): 템플릿 · `ABP_Vivian` 기본값 30 (템플릿 12:57 저장).
