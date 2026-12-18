@@ -2,7 +2,7 @@
 id: B000140-review
 title: A000020-plan P3 피드백 5회차 — B000130 반영 확인 · 보간 결과를 변수에 담아 선을 정리하는 방법
 type: review
-status: 진행
+status: 완료
 created: 2026-12-18
 updated: 2026-12-18
 target: A000020-plan
@@ -13,9 +13,9 @@ tags: [unreal, foot-ik, control-rig, graph-layout, variable, review]
 
 # B000140 — A000020-plan P3 피드백 5회차 (B000130 반영 확인 · 그래프 선 정리)
 
-> **상태** 진행 (고칠 것 1개 · 선 정리는 선택)
+> **상태** 완료 (고칠 것 1개 · 변수에 담기 반영 확인 — 2026-12-18, [B000150-review](B000150_foot_ik_p3_r6.md))
 > **대상** [A000020-plan](../plan/A000020_foot_ik_control_rig_plan.md) P3 풀이 D (`CR_Vivian_FootIK`) · **작업** 사용자, 에디터 · **피드백** 2026-12-18
-> **이전 회차** [B000130-review](B000130_foot_ik_p3_r4.md) (P3 4회차, 완료)
+> **이전 회차** [B000130-review](B000130_foot_ik_p3_r4.md) (P3 4회차, 완료) · **다음 회차** [B000150-review](B000150_foot_ik_p3_r6.md)
 
 ---
 
@@ -149,5 +149,5 @@ Forwards Solve → Set AnkleAnim_L → Set AnkleAnim_R → Set FootOffset_L → 
 
 | # | 항목 | 결과 | 확인 회차 |
 |---|------|------|-----------|
-| 1 | 왼발 `Draw Line` `B.X` ← `AnkleAnim_L.Translation.X` | ☐ | |
-| — | (선택) 보간 결과를 변수에 담기 · 코멘트 상자 | ☐ | |
+| 1 | 왼발 `Draw Line` `B.X` ← `AnkleAnim_L.Translation.X` | ✅ 15:54 저장본의 연결 | [B000150](B000150_foot_ik_p3_r6.md) |
+| — | (선택) 보간 결과를 변수에 담기 · 코멘트 상자 | ✅ `FootOffset_L` · `_R` — `Set` 이 `Set AnkleAnim_R` 뒤 · 골반 앞. 코멘트 상자는 파일에서 확인하지 않음 | [B000150](B000150_foot_ik_p3_r6.md) |

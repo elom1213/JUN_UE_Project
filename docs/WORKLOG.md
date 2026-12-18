@@ -27,6 +27,14 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-18
 
+> [!summary] **Foot IK P3 피드백 6회차 — 풀이 E (발 회전) 연결 확인 · 쿼터니언 변수 · 이펙터를 Transform 변수로** `#foot-ik` `#control-rig` `#review`
+- 요청: "풀이 E 까지 했고 에디터에서 발목이 기대대로 도는 것을 확인했다. 리뷰 문서 작성. 발 회전 쿼터니언을 변수에 담아 선을 정리하고 싶은데 쿼터니언 타입 변수가 없는 것 같다".
+- 확인(`CR_Vivian_FootIK.uasset` 15:54 저장본, 연결 116개): 풀이 E ⑫ ~ ⑯ 좌우 맞음(`MaxFootAngle` → `Radians`, 곱하는 순서 포함). B000140 의 `Draw Line` `B.X` · `FootOffset_L` / `_R` 반영됨. 고칠 것 없음.
+- 답: 쿼터니언 변수는 만들 수 있다 — 타입 칸에서 `Quat` 검색(`Structure` 아래). 엔진 소스로 확인(변수 타입 칸이 블루프린트 타입 목록을 쓰고 `FQuat` 은 BlueprintType), 에디터에서 만들어 보지는 않음. 더 좋은 방법은 이펙터 전체를 Transform 변수 `FootTarget_L` · `_R` 에 담아 `Basic IK` 로 가는 선을 하나로 줄이는 것.
+- 볼 것: 계단 모서리에서 구 트레이스의 법선이 비스듬해져 발이 기울 수 있다(예상) — `MaxFootAngle` · `TraceRadius` 로 조정.
+- 한 일: [B000150-review](review/B000150_foot_ik_p3_r6.md) 작성, B000140 반영 결과 ✅ → `완료`, 계획서 피드백 기록 링크 · ⑯ 주석, README 트리.
+- 확인 못 한 것: PIE 를 돌리지 않았다(파일만 읽음).
+
 > [!summary] **Foot IK P3 피드백 5회차 — B000130 반영 확인 · 보간 결과를 변수에 담아 선 정리** `#foot-ik` `#control-rig` `#review`
 - 요청: "B000130 대로 고쳤다. 다시 피드백. 노드 선을 정리하고 싶다 — Accumulate Lerp 결과를 변수에 set 해서 쓰는 건 어떤가".
 - 확인(`CR_Vivian_FootIK.uasset` 15:17 저장본, 연결 83개): 발목 목표 ← 보간 결과 ✅, `Clamp.Maximum` = 0 ✅. 새 문제 — 왼발 `Draw Line` 의 `B.X` 에 `Translation.Y`(디버그 선만 비뚤어짐).
