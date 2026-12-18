@@ -27,6 +27,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-18
 
+> [!summary] **`LVL_JUN_AnimTest` 에 1.5배 큰 계단 3줄 추가 (단 높이 22.5 · 30 · 45cm)** `#foot-ik` `#level` `#mcp`
+- 요청: "계단 크기가 지금보다 1.5배 더 큰 계단을 추가로 만들어".
+- 한 일(`unreal-mcp`): 기존 계단은 그대로 두고, 반대쪽 빈 바닥(x 570 ~ 1430 · y −1190 ~ −250)에 `SM_Cube` 액터 33개. 모든 치수 1.5배 — 디딤판 45cm · 폭 300cm · 참 높이 180cm. 폴더 `Playground/Stairs_Large`.
+- 확인: 놓기 전 자리가 비어 있는지, 놓은 뒤 단마다 22.5 / 30 / 45cm 씩 오르내리는지 트레이스로 확인. 걸어서 오르내리는 것은 보지 못했다.
+- 주의: 45cm 줄은 `MaxStepHeight`(45)와 같은 높이라 못 올라설 수 있다. **레벨은 여전히 저장되지 않았다** — 에디터에서 Ctrl + S. [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P5 에 위치 표를 더했다.
+
 > [!summary] **`LVL_JUN_AnimTest` 에 시험 계단 3줄 (단 높이 15 · 20 · 30cm)** `#foot-ik` `#level` `#mcp`
 - 요청: "LVL_JUN_AnimTest 에 vivian 이 올라가고 내려갈 수 있는 계단을 만들어. 경사로밖에 없다".
 - 한 일(`unreal-mcp`): 빈 바닥(x 600 ~ 1450 · y 300 ~ 1150)에 `SM_Cube` 액터 33개 — 줄마다 올라가는 단 · 꼭대기 참(120cm) · 내려가는 단. 디딤판 30cm · 폭 200cm, 폴더 `Playground/Stairs`, 머티리얼은 기존 블록과 같은 `MI_PrototypeGrid_Gray`.
