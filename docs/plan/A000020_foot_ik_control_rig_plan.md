@@ -231,6 +231,7 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 
 - **켜질 때와 꺼질 때의 속도를 다르게 (2026-12-18 — 선택이 아니라 해야 하는 것으로 바꿈).** 꺼질 때도 8 을 쓰면 점프 후 0.125초 동안 발이 바닥 쪽으로 7 ~ 15cm 끌려 있다.
   변수 `FootIKBlendOutSpeed`(`Features`, Float, **30**)를 더하고 `Interp Speed` 앞에 `Select Float` 를 둔다 — `A` ← `FootIKBlendOutSpeed`, `B` ← `FootIKBlendSpeed`, `Pick A` ← `bIsFalling`.
+  **기본값 30 을 꼭 넣는다** — 0 으로 두면 `FInterp To Constant` 가 움직이지 않아 공중에서도 `FootIKAlpha` 가 1 로 남고, 착지 직전에 발만 먼저 바닥으로 내려온다(2026-12-18 실제로 겪음, B000120-review 5장).
   만드는 법과 측정값은 [B000120-review](../review/B000120_jump_restart_foot_ik_blend_r1.md) 2.2 의 2번. 위 "숫자로 따라가 보기" 표의 점프 쪽(프레임 1 ~ 8)은 고치기 전의 값이다.
 - `FootIKAlpha` 기본값을 0 으로 두면 스폰 직후 0.125초 동안 IK 가 서서히 켜진다. 첫 프레임부터 켜져 있어야 하면 기본값을 1 로.
 - **확인하지 못한 것** — "ALI 레이어 입력이 Linked Anim Layer 노드에 핀으로 나온다"(3번)는 위 "확인 수준" 과 같은 미확인 항목이다. 핀이 안 나오면 그 대안(레이어 애님 블푸가 소유 캐릭터에서 직접 읽기)으로 가고, 이때 ① ~ ⑤ 는 **`ABP_Vivian_Layers` 의 Thread Safe Update 로 그대로 옮긴다.**

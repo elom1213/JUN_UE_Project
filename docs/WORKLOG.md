@@ -27,6 +27,16 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-18
 
+> [!summary] **점프 피드백 추가 — 착지 때 양발이 먼저 내려옴 = `FootIKBlendOutSpeed` 기본값 0 · Up / Down 분리 계획 평가** `#foot-ik` `#jump` `#review` `#mcp`
+- 요청: B000120 의 4번까지 반영. 재점프 `JumpStart` 는 해결. 착지할 때 양발만 hip 과 다른 속도로 먼저 내려온다 — `bIsFallingUp` / `bIsFallingDown` 으로 나눠 내려올 때 속도 10 을 쓰는 계획을 평가하고 B000120 에 추가.
+- 확인(`unreal-mcp`): 그래프는 제안대로(`Select Float`, `Pick A` ← `bIsFalling`). **`FootIKBlendOutSpeed` 값이 0** — 템플릿 · `ABP_Vivian` 기본값 · PIE 인스턴스 모두.
+- 실험(PIE · `slomo 0.01`, 에셋 수정 없음): 공중에서 `FootIKAlpha` 가 상승 · 하강 내내 **1**. 지면 위 31cm 에서 양다리가 펴져 발끝이 바닥 쪽으로 내려가 있다.
+- 원인: `FInterp To Constant` 는 속도 0 이면 움직이지 않는다(5.8 소스 확인). IK 가 공중에서 꺼지지 않아, 캡슐이 지면 60cm(`TraceDown`) 안으로 들어오는 순간 발이 바닥으로 끌려간다.
+- 평가: Up / Down 분리는 권하지 않음 — 공중에서는 목표가 0 이라 내려올 때 고를 속도가 없고, 착지 뒤는 이미 8 이다. 만들면 증상은 가려지지만 올라가는 동안은 여전히 1 로 남는다. 고칠 것은 기본값 30 하나.
+- 한 일: [B000120-review](review/B000120_jump_restart_foot_ik_blend_r1.md) 5장 추가 · 반영 결과 갱신(1 ✅ · 2 ◐ · 3 추가), [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) 튜닝 줄에 기본값 주의 한 줄. 사용자 요청으로 새 회차 파일 대신 같은 문서에 이어 씀.
+- 확인 못 한 것: 이륙 때는 왜 괜찮아 보였는지 · 새 리그(12:22 저장본) 그래프 · 고친 뒤의 모습.
+- 대기: 기본값 30 입력 — 사용자.
+
 > [!summary] **점프 피드백 — 착지 직후 재점프에 JumpStart 없음 · 점프 때 발 IK 가 늦게 풀림** `#state-machine` `#jump` `#foot-ik` `#review` `#mcp`
 - 요청: 점프 현상 두 가지 — ① 레이어 없이도, 착지 후 바로 다시 점프하면 `AS_Vivian_Jump_Start` 가 안 나오고 조금 뒤에 뛰면 나온다(사실인지 확인 · 개선법) ② 레이어를 쓸 때 점프 후 발이 IK 에서 풀리는 시간이 느리다. 개선 방법을 리뷰 문서로.
 - 확인(`unreal-mcp`): `LocomotionSM` 전이 8개의 규칙 · 블렌드, Thread Safe Update 의 `FootIKAlpha` 계산(`FootIKBlendSpeed` 8), 점프 클립 길이(Start · Land 0.867초).
