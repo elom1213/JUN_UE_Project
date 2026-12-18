@@ -27,6 +27,18 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-18
 
+> [!summary] **점프 피드백 — 착지 직후 재점프에 JumpStart 없음 · 점프 때 발 IK 가 늦게 풀림** `#state-machine` `#jump` `#foot-ik` `#review` `#mcp`
+- 요청: 점프 현상 두 가지 — ① 레이어 없이도, 착지 후 바로 다시 점프하면 `AS_Vivian_Jump_Start` 가 안 나오고 조금 뒤에 뛰면 나온다(사실인지 확인 · 개선법) ② 레이어를 쓸 때 점프 후 발이 IK 에서 풀리는 시간이 느리다. 개선 방법을 리뷰 문서로.
+- 확인(`unreal-mcp`): `LocomotionSM` 전이 8개의 규칙 · 블렌드, Thread Safe Update 의 `FootIKAlpha` 계산(`FootIKBlendSpeed` 8), 점프 클립 길이(Start · Land 0.867초).
+- 실험(PIE · `slomo 0.01` · `bPressedJump` 로 점프 · 옆에서 화면 캡처, 에셋 · 레벨 수정 없음):
+  서 있다가 점프하면 0.35초 시점에 `JumpStart` 포즈, **착지 0.05초 뒤 점프하면 같은 시점에 선 자세 그대로 떠 있다** — ① 은 사실.
+  `FootIKAlpha` 는 점프 후 1초에 8 씩 줄어 0.037초에 0.70(캡슐 +18cm, 왼발이 바닥 가까이 남음) · 0.113초에 0.10 — ② 도 사실.
+- 원인: ① `Land` 에서 점프로 나가는 전이가 없다(별칭 = Idle + Move). `Land` 는 0.78초 뒤에야 풀리는데 점프 정점은 0.51초. ② 꺼질 때도 켜질 때와 같은 속도 8(0.125초)이고 그동안 트레이스가 계속 바닥을 잡는다.
+- 제안: ① 별칭에 `Land` 체크 ② `FootIKBlendOutSpeed`(30) + `Select Float`(`Pick A` ← `bIsFalling`).
+- 한 일: [B000120-review](review/B000120_jump_restart_foot_ik_blend_r1.md) 작성, [A000010-plan](plan/A000010_template_anim_blueprint_plan.md) P3-4 별칭 줄 · [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P2 튜닝 첫 줄 정정(계획의 빈틈) · 피드백 기록 링크, B000030 반영 결과 1 · 3번 ✅, README 트리.
+- 확인 못 한 것: 별칭의 체크 목록(MCP 로 안 읽힘 — 실험 결과와 계획서 그림으로 판단) · 상태 이름(포즈로 판단) · Space 키 입력 · 레이어를 뺀 상태 · 이동 중 착지.
+- 대기: 고칠 것 2개 — 사용자.
+
 > [!summary] **Foot IK P3 피드백 3회차 — 턱을 밟아도 왼발이 안 변해 보이는 원인 = 캡슐이 먼저 올라간다** `#foot-ik` `#control-rig` `#capsule` `#review` `#mcp`
 - 요청: "B000100_foot_ik_p3_r2 대로 고쳤어. 근데 계단같은 높이 있는 물건을 밟을 때 왼쪽발이 해당 높이에 맞춰 변하지 않아. 원인 파악해줘".
 - 확인: 10:12 저장본 `CR_Vivian_FootIK.uasset` 에서 연결 · 핀 값 · 변수 기본값(`TraceUp` 50 · `TraceDown` 60 · `Alpha` 1)을 읽음 — B000100 의 두 수정이 들어가 있다. 레이어 노드의 핀은 `Alpha` 하나, 레벨의 턱은 10cm 원판과 경사로.
