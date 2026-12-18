@@ -2,7 +2,7 @@
 id: B000130-review
 title: A000020-plan P3 피드백 4회차 — 풀이 D (오른발 · 골반 · 보간). 골반 · 양발은 동작, 보간이 발에 안 걸림 · Clamp 의 Maximum
 type: review
-status: 진행
+status: 완료
 created: 2026-12-18
 updated: 2026-12-18
 target: A000020-plan
@@ -13,9 +13,9 @@ tags: [unreal, foot-ik, control-rig, pelvis, accumulate-lerp, review]
 
 # B000130 — A000020-plan P3 피드백 4회차 (풀이 D — 오른발 · 골반 · 보간)
 
-> **상태** 진행 (고칠 것 2개 반영 대기)
+> **상태** 완료 (고칠 것 2개 반영 확인 — 2026-12-18, [B000140-review](B000140_foot_ik_p3_r5.md))
 > **대상** [A000020-plan](../plan/A000020_foot_ik_control_rig_plan.md) P3 풀이 D (`CR_Vivian_FootIK`) · P4 셋째 줄 · **작업** 사용자, 에디터 · **피드백** 2026-12-18
-> **이전 회차** [B000110-review](B000110_foot_ik_p3_r3.md) (P3 3회차, 완료)
+> **이전 회차** [B000110-review](B000110_foot_ik_p3_r3.md) (P3 3회차, 완료) · **다음 회차** [B000140-review](B000140_foot_ik_p3_r5.md)
 
 ---
 
@@ -172,5 +172,5 @@ Forwards Solve → Set AnkleAnim_L → Set AnkleAnim_R → Draw Line(L) → Draw
 
 | # | 항목 | 결과 | 확인 회차 |
 |---|------|------|-----------|
-| 1 | 보간 결과 → `Add.B.Z` · `Add_1.B.Z`, `Minimum` ← `If` · `If_1` | ☐ | |
-| 2 | `Clamp.Maximum` = 0 | ☐ | |
+| 1 | 보간 결과 → `Add.B.Z` · `Add_1.B.Z`, `Minimum` ← `If` · `If_1` | ✅ 15:17 저장본에서 발목 목표 두 줄 연결 확인. `Minimum` 두 줄은 그대로(없어도 발의 튐은 없어진다고 적은 쪽) — 개선 제안으로 넘김 | [B000140](B000140_foot_ik_p3_r5.md) |
+| 2 | `Clamp.Maximum` = 0 | ✅ 선 없음 · 값 0 | [B000140](B000140_foot_ik_p3_r5.md) |
