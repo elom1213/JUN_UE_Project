@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -24,6 +24,15 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 > 에셋 없는 변경은 `origin/main` 기반 임시 브랜치로 푸시한 뒤 로컬 `main` 에 병합한다.
 
 ---
+
+## 2026-12-18
+
+> [!summary] **프로젝트 세팅 공유 점검 — `EngineAssociation` · `FileOpenOrder` 로그 제외** `#git` `#config` `#uproject`
+- 요청: "어떤 pc에서든 공유되면 좋을 프로젝트 세팅을 최대한 깃허브로 관리하고 싶어. Config 경로안의 모든 파일들과 Project_JUN.uproject 파일을 깃허브로 공유하면 좋을 것 같은데 어떻게 생각하는지 말해" → "1번, 3번 작업 진행해. 그리고 이 두 개는 따로 푸시할 수 있도록 커밋해".
+- 확인: `Config/` 5개 파일과 `Project_JUN.uproject` 는 이미 추적 중. `EngineAssociation` 이 PC 레지스트리에만 있는 GUID 였고(런처 설치 5.8 을 가리킴), `.gitignore` 의 `/Build/` 는 저장소 루트만 막아 `Project_JUN/Build/Windows/FileOpenOrder/` 로그(2.5MB)가 미추적으로 보였다.
+- 판단: GUID 는 다른 PC 에서 엔진 선택 창을 띄우고 `.uproject` 를 다시 쓰게 만든다 → 런처 버전 문자열 `"5.8"`. `Project_JUN/Build/` 는 아이콘 · 스플래시가 들어갈 자리라 통째로 막지 않고 `FileOpenOrder/` 만 제외.
+- 한 일: `Project_JUN.uproject` 의 `EngineAssociation` → `"5.8"`, `.gitignore` 에 `Project_JUN/Build/**/FileOpenOrder/` 추가. 파일별로 따로 커밋.
+- 대기: 푸시는 요청 전. `"5.8"` 로 바꾼 뒤 에디터로 열어 보는 확인은 아직이다. `DefaultEngine.ini` · `DefaultGame.ini` 의 미커밋 변경(시작 맵 · 게임 모드 → `/Game/JUN/...`)은 참조하는 에셋이 미추적이라 건드리지 않았다.
 
 ## 2026-12-17
 
