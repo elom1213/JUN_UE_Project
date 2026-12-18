@@ -2,7 +2,7 @@
 id: B000120-review
 title: 점프 피드백 1회차 — 착지 직후 재점프에서 JumpStart 가 안 나옴 (Land 에서 나가는 점프 전이 없음) · 점프 때 발 IK 가 늦게 풀림 (0.125초)
 type: review
-status: 진행
+status: 완료
 created: 2026-12-18
 updated: 2026-12-18
 target: A000010-plan
@@ -13,7 +13,7 @@ tags: [unreal, animation-blueprint, state-machine, jump, foot-ik, review, mcp]
 
 # B000120 — 점프 피드백 1회차 (착지 직후 재점프 · 발 IK 가 풀리는 시간)
 
-> **상태** 진행 (1번 반영 확인 · 2번은 변수 기본값 하나가 남음 — 5장)
+> **상태** 완료 (2026-12-18 — 고칠 것 전부 반영 확인. 4장 "반영 확인")
 > **대상** [A000010-plan](../plan/A000010_template_anim_blueprint_plan.md) P3-4 (`LocomotionSM`) · [A000020-plan](../plan/A000020_foot_ik_control_rig_plan.md) P2 (`FootIKAlpha`) · **작업** 사용자, 에디터 · **피드백** 2026-12-18
 > **이전 회차** 없음 (같은 상태기계의 지난 피드백은 [B000030-review](B000030_abp_template_p3-4_p4_r3.md), 같은 `FootIKAlpha` 의 지난 피드백은 [B000080-review](B000080_foot_ik_p2_r1.md))
 
@@ -230,8 +230,20 @@ Control Rig 의 `Alpha` 는 "IK 를 건 포즈" 와 "원래 포즈" 를 섞는 �
 | # | 항목 | 결과 | 확인 회차 |
 |---|------|------|-----------|
 | 1 | 별칭에 `Land` 추가 → 착지 직후 재점프에서 `JumpStart` | ✅ 사용자 확인 — Space 연타에도 `JumpStart` 가 나온다 (2026-12-18. 내가 다시 돌려 보지는 않았다) | 5장 |
-| 2 | `FootIKBlendOutSpeed`(30) · `Select Float` → 점프 때 발이 바로 풀림 | ◐ 그래프는 제안대로 연결됨. **변수 기본값이 0** 이라 공중에서 `FootIKAlpha` 가 줄지 않는다 → 5장 | 5장 |
-| 3 | (5장) `FootIKBlendOutSpeed` 기본값 30 입력 → 공중에서 `FootIKAlpha` 0, 착지 때 발이 먼저 내려오지 않음 | ☐ | |
+| 2 | `FootIKBlendOutSpeed`(30) · `Select Float` → 점프 때 발이 바로 풀림 | ✅ 기본값을 넣은 뒤 PIE 측정 — 점프 후 1초에 30 씩 줄어 0.05초 시점에 0 (아래 "반영 확인") | 5장 · 반영 확인 |
+| 3 | (5장) `FootIKBlendOutSpeed` 기본값 30 입력 → 공중에서 `FootIKAlpha` 0, 착지 때 발이 먼저 내려오지 않음 | ✅ 템플릿 · `ABP_Vivian` 기본값 30 (12:57 저장). 지면 위 약 37cm 에서 `FootIKAlpha` 0, 다리가 `FallLoop` 포즈 그대로 | 반영 확인 |
+
+**반영 확인 (2026-12-18, 사용자가 기본값을 넣은 뒤)** — `unreal-mcp` 로 값 읽기 + PIE(`slomo 0.01`, `bPressedJump` 로 점프). 에셋은 고치지 않았다.
+
+| 순간 | `Velocity.Z` | `FootIKAlpha` | 비고 |
+|------|--------------|---------------|------|
+| 서 있음 | 0 | 1 | |
+| 점프 직후 | 499.7 → 499.3 | 0.990 → 0.980 | 0.00033초에 0.01 감소 = 1초에 30 |
+| 점프 후 0.05초 | 449 | **0** | |
+| 하강, 지면 위 약 39cm | −416 | **0** | 화면: 무릎을 굽힌 낙하 포즈. 고치기 전 같은 높이에서는 다리가 펴져 발끝이 바닥으로 내려가 있었다 |
+| 착지 직후 | 0 | 0.37 (오르는 중) → 1 | 착지한 뒤에 켜진다 |
+
+확인하지 못한 것 — 경사 · 계단 위에서의 점프와 착지, 이동 중 점프, Space 키 입력. 5.5 의 3번(경사로)은 직접 본다.
 
 ---
 

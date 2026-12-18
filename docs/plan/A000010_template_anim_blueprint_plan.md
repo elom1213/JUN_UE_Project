@@ -249,7 +249,7 @@ LocomotionSM
 > - [B000010-review](../review/B000010_abp_template_p3-4_r1.md) — 2026-12-13, 1차본: JumpStart 규칙 · 빈 전이 4개 · 빈 상태 · Property Access 없음
 > - [B000020-review](../review/B000020_abp_template_p3-4_r2.md) — 2026-12-14, 2차본: Vivian 에셋 직접 참조 · `Velocity.Y` · 전이 조건 변수화 질문
 > - [B000030-review](../review/B000030_abp_template_p3-4_p4_r3.md) — 2026-12-14, P3 마무리 + P4: **P3-4 완료 조건 충족**, 다듬을 것 3개(끊어진 노드 · 블렌드스페이스 축 · JumpStart 길이)
-> - [B000120-review](../review/B000120_jump_restart_foot_ik_blend_r1.md) — 2026-12-18, 착지 직후 재점프에서 `JumpStart` 가 안 나옴 = `Land` 가 별칭에 없어 0.78초 갇힘(**계획의 빈틈**, 위 별칭 줄 정정). PIE 재현
+> - [B000120-review](../review/B000120_jump_restart_foot_ik_blend_r1.md) — 2026-12-18, 착지 직후 재점프에서 `JumpStart` 가 안 나옴 = `Land` 가 별칭에 없어 0.78초 갇힘(**계획의 빈틈**, 위 별칭 줄 정정). PIE 재현 → 같은 날 반영 확인(완료, 사용자 확인)
 
 ### P4. 자식 애님 블푸 `ABP_Vivian` (반나절, P2 후) ✅ (2026-12-15 `AnimSet` 5칸 값 확인 — B000060-review)
 

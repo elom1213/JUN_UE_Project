@@ -124,7 +124,7 @@ tags: [unreal, control-rig, foot-ik, ik, vivian, anim-layer]
 > **피드백 기록**
 > - [B000080-review](../review/B000080_foot_ik_p2_r1.md) — 2026-12-16, 1 ~ 4번째 줄 · 풀이 1) ~ 3): 그래프 · 레이어 · 핀 연결 맞음, `bUseFootIK` 기본값 false · 미저장 → 같은 날 반영 확인(완료). PIE 값 확인은 남음
 > - [B000090-review](../review/B000090_foot_ik_p2_p3_p4_r1.md) — 2026-12-17, 5 · 6번째 줄: `ABP_Vivian_Layers` 가 템플릿의 자식(레이어 그래프 없음) · `AnimLayerClass` 가 Object Reference · `BP_Vivian` 값 비어 있음 → 같은 날 반영 확인(완료)
-> - [B000120-review](../review/B000120_jump_restart_foot_ik_blend_r1.md) — 2026-12-18, 풀이 2): 점프할 때 발 IK 가 늦게 풀림 = 꺼질 때도 속도 8(0.125초) → 꺼지는 속도를 따로(30) (**계획의 빈틈**, "튜닝" 첫 줄 정정). PIE 측정
+> - [B000120-review](../review/B000120_jump_restart_foot_ik_blend_r1.md) — 2026-12-18, 풀이 2): 점프할 때 발 IK 가 늦게 풀림 = 꺼질 때도 속도 8(0.125초) → 꺼지는 속도를 따로(30) (**계획의 빈틈**, "튜닝" 첫 줄 정정). PIE 측정 → 같은 날 반영 확인(완료)
 
 **완료 조건** — `ABP_Vivian_Layers` 의 레이어가 비어 있는(통과) 상태로 연결돼도 P6 (A000010) 검증표가 그대로 통과한다.
 

@@ -27,6 +27,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-18
 
+> [!summary] **B000120 반영 확인 — `FootIKBlendOutSpeed` 30, 공중에서 `FootIKAlpha` 0** `#foot-ik` `#jump` `#review` `#mcp`
+- 요청: "FootIKBlendOutSpeed 기본값 30 넣었어. 확인해줘".
+- 확인(`unreal-mcp`): 템플릿 · `ABP_Vivian` 기본값 30 (템플릿 12:57 저장).
+- 실험(PIE · `slomo 0.01`, 에셋 수정 없음): 점프 직후 1초에 30 씩 줄어 0.05초 시점에 `FootIKAlpha` 0, 하강 중 지면 위 약 39cm 에서도 0(무릎을 굽힌 낙하 포즈 그대로), 착지 뒤에 다시 오름.
+- 한 일: [B000120-review](review/B000120_jump_restart_foot_ik_blend_r1.md) 반영 결과 2 · 3번 ✅ → `완료`.
+- 확인 못 한 것: 경사 · 계단 위 점프와 착지, 이동 중 점프, Space 키 입력.
+
 > [!summary] **점프 피드백 추가 — 착지 때 양발이 먼저 내려옴 = `FootIKBlendOutSpeed` 기본값 0 · Up / Down 분리 계획 평가** `#foot-ik` `#jump` `#review` `#mcp`
 - 요청: B000120 의 4번까지 반영. 재점프 `JumpStart` 는 해결. 착지할 때 양발만 hip 과 다른 속도로 먼저 내려온다 — `bIsFallingUp` / `bIsFallingDown` 으로 나눠 내려올 때 속도 10 을 쓰는 계획을 평가하고 B000120 에 추가.
 - 확인(`unreal-mcp`): 그래프는 제안대로(`Select Float`, `Pick A` ← `bIsFalling`). **`FootIKBlendOutSpeed` 값이 0** — 템플릿 · `ABP_Vivian` 기본값 · PIE 인스턴스 모두.
