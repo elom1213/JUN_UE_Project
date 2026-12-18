@@ -238,6 +238,8 @@ LocomotionSM
 | `Land` | Sequence Player (Loop ✗) | `Anim_Land` |
 
 - **State Alias `Grounded`** 로 Idle · Move → 점프/낙하 전이 선을 하나로 줄인다(005200 M1, Lyra 는 Alias 5개).
+  - **2026-12-18 고침 — 별칭에 `Land` 도 넣는다** (`Grounded` = Idle + Move + **Land**). 위 그림대로 Idle · Move 만 넣으면 `Land` 에서 점프로 나가는 전이가 없어,
+    착지 직후(0.78초 안) 다시 점프할 때 `JumpStart` 를 건너뛴다 — [B000120-review](../review/B000120_jump_restart_foot_ik_blend_r1.md).
 - 전이 블렌드는 기본 크로스페이드 0.2초로 시작. `Inertialization` 노드를 최종 단에 미리 두어, 나중에 전이를 **Inertialization 블렌드**로 바꿔 비교할 수 있게 한다(005200 M1 실습 3).
 - `Slot` 은 **`DefaultGroup.DefaultSlot` 하나**(전신). 몽타주가 이 슬롯을 쓴다.
 
@@ -247,6 +249,7 @@ LocomotionSM
 > - [B000010-review](../review/B000010_abp_template_p3-4_r1.md) — 2026-12-13, 1차본: JumpStart 규칙 · 빈 전이 4개 · 빈 상태 · Property Access 없음
 > - [B000020-review](../review/B000020_abp_template_p3-4_r2.md) — 2026-12-14, 2차본: Vivian 에셋 직접 참조 · `Velocity.Y` · 전이 조건 변수화 질문
 > - [B000030-review](../review/B000030_abp_template_p3-4_p4_r3.md) — 2026-12-14, P3 마무리 + P4: **P3-4 완료 조건 충족**, 다듬을 것 3개(끊어진 노드 · 블렌드스페이스 축 · JumpStart 길이)
+> - [B000120-review](../review/B000120_jump_restart_foot_ik_blend_r1.md) — 2026-12-18, 착지 직후 재점프에서 `JumpStart` 가 안 나옴 = `Land` 가 별칭에 없어 0.78초 갇힘(**계획의 빈틈**, 위 별칭 줄 정정). PIE 재현 → 같은 날 반영 확인(완료, 사용자 확인)
 
 ### P4. 자식 애님 블푸 `ABP_Vivian` (반나절, P2 후) ✅ (2026-12-15 `AnimSet` 5칸 값 확인 — B000060-review)
 

@@ -4,7 +4,7 @@ title: A000010-plan P3-4 · P4 피드백 3회차 — P3 마무리 + 자식 애�
 type: review
 status: 진행
 created: 2026-12-14
-updated: 2026-12-15
+updated: 2026-12-18
 target: A000010-plan
 phase: [P3-3, P3-4, P4]
 round: 3
@@ -13,7 +13,7 @@ tags: [unreal, animation-blueprint, template, state-machine, review, mcp]
 
 # B000030 — A000010-plan P3-4 · P4 피드백 3회차 (P3 마무리 + 자식 애님 블푸)
 
-> **상태** 진행 (다듬을 것 1~3번 반영 대기)
+> **상태** 진행 (다듬을 것 2번 반영 대기 — 1 · 3번은 2026-12-18 확인)
 > **대상** [A000010-plan](../plan/A000010_template_anim_blueprint_plan.md) P3-3 · P3-4 · P4 · **작업** 사용자가 2회차 피드백 반영 후 P4 까지 · **피드백** 2026-12-14
 > **이전 회차** [B000020-review](B000020_abp_template_p3-4_r2.md)
 
@@ -66,6 +66,6 @@ P4 의 남은 항목 — 애님 블푸 에디터 프리뷰에서 `GroundSpeed` �
 
 | 항목 | 결과 | 확인 회차 |
 |------|------|-----------|
-| 1. `Land → Idle` 끊어진 노드 | ☐ 미확인 (이번에 그래프를 읽지 않음) | — |
-| 2. `BS_Vivian_Loco_WalkRun` 축 | ☐ 그대로 — 축 0~100, 샘플 0 / 50 / 100 (P5-6 에서) | B000040 |
-| 3. `AS_Vivian_Jump_Start` 0.87초 | ☐ 그대로 (P5-8 / P6 점프 확인 때) | B000040 |
+| 1. `Land → Idle` 끊어진 노드 | ✅ 규칙 그래프에 `<= 0.1` → Result 세 노드만 남음 (2026-12-18) | [B000120](B000120_jump_restart_foot_ik_blend_r1.md) |
+| 2. `BS_Vivian_Loco_WalkRun` 축 | ☐ 그대로 — 축 0~100, 샘플 0 / 50 / 100 (P5-6 에서). B000120 때는 보지 않음 | B000040 |
+| 3. `AS_Vivian_Jump_Start` 0.87초 | ✅ 클립은 0.87초 그대로, 둘째 방법 반영 — `JumpStart → FallLoop` 규칙에 `OR Velocity.Z <= 0.1` (2026-12-18) | [B000120](B000120_jump_restart_foot_ik_blend_r1.md) |

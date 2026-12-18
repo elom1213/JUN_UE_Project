@@ -2,9 +2,9 @@
 id: B000100-review
 title: A000020-plan P3 피드백 2회차 — 발이 앞으로 나가면 무릎이 뒤로 꺾이는 원인 (폴 벡터) · 트레이스 Start.Z
 type: review
-status: 진행
+status: 완료
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 target: A000020-plan
 phase: [P3]
 round: 2
@@ -13,9 +13,9 @@ tags: [unreal, foot-ik, control-rig, two-bone-ik, pole-vector, review]
 
 # B000100 — A000020-plan P3 피드백 2회차 (앞으로 나간 발의 무릎이 꺾이는 원인)
 
-> **상태** 진행 (고칠 것 2개 반영 대기)
+> **상태** 완료 (고칠 것 2개 반영 확인 — 2026-12-18, [B000110-review](B000110_foot_ik_p3_r3.md))
 > **대상** [A000020-plan](../plan/A000020_foot_ik_control_rig_plan.md) P3 풀이 B · C (`CR_Vivian_FootIK` 왼발) · **작업** 사용자, 에디터 · **피드백** 2026-12-17
-> **이전 회차** [B000090-review](B000090_foot_ik_p2_p3_p4_r1.md) (P2 · P3 · P4, 완료)
+> **이전 회차** [B000090-review](B000090_foot_ik_p2_p3_p4_r1.md) (P2 · P3 · P4, 완료) · **다음 회차** [B000110-review](B000110_foot_ik_p3_r3.md)
 
 ---
 
@@ -152,6 +152,8 @@ SolveTwoBoneIK(…, PoleTarget, …)              ← 늘 "점" 으로 받는다
    `ABP_Vivian` Class Defaults 의 `bUseFootIK` 를 껐다 켰을 때 평지에서 차이가 거의 없으면 정상이다.
 3. `Sphere Trace` 의 `Start.Z` (고칠 것 2) → Compile → Save.
 4. PIE — 턱 · 계단에 왼발만 올려 본다. 왼발이 턱 높이만큼 올라가고 무릎이 앞으로 굽어야 한다.
+   > **2026-12-18 정정** — 이 확인은 PIE 에서 할 수 없다. 캡슐(반지름 30cm)이 발보다 먼저 턱에 올라타서 "왼발만 턱 위" 인 자세가 만들어지지 않는다.
+   > 턱에서의 변화는 풀이 D(골반) 뒤에 보인다 — [B000110-review](B000110_foot_ik_p3_r3.md).
 5. 풀이 D (오른발 · 골반 · 보간). 오른발의 폴은 `Right_knee`.
 
 3번을 하고 나면 트레이스가 처음으로 실제 바닥을 맞힌다. 1번을 먼저 확인한 뒤 하는 것이 좋다 — 둘을 한꺼번에 바꾸면 새로 생긴 움직임이 어느 쪽 때문인지 알기 어렵다.
@@ -160,5 +162,5 @@ SolveTwoBoneIK(…, PoleTarget, …)              ← 늘 "점" 으로 받는다
 
 | # | 항목 | 결과 | 확인 회차 |
 |---|------|------|-----------|
-| 1 | `Basic IK` 폴 벡터 — (0, 0, 50) · Location · `Left_knee` | ☐ | |
-| 2 | `Sphere Trace` `Start.Z` ← `TraceUp` | ☐ | |
+| 1 | `Basic IK` 폴 벡터 — (0, 0, 50) · Location · `Left_knee` | ✅ 10:12 저장본의 핀 값 + PIE 에서 무릎이 앞으로 굽음 | [B000110](B000110_foot_ik_p3_r3.md) |
+| 2 | `Sphere Trace` `Start.Z` ← `TraceUp` | ✅ 파일의 연결 + PIE 에서 트레이스가 턱(원판)을 맞힘 | [B000110](B000110_foot_ik_p3_r3.md) |

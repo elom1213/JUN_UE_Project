@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -24,6 +24,109 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 > 에셋 없는 변경은 `origin/main` 기반 임시 브랜치로 푸시한 뒤 로컬 `main` 에 병합한다.
 
 ---
+
+## 2026-12-18
+
+> [!summary] **A000030 1.3 쌍둥이 — 만드는 순서를 풀어 씀** `#warping` `#blueprint` `#plan`
+- 요청: "1.3 쌍둥이 작업을 하려는데 구체적으로 뭘 해야 할지 정리해서 문서를 보완해줘".
+- 한 일: [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.3 아래 "1.3 풀이" 추가 — 입력 이벤트를 행동 이벤트(`Act_Move` · `Act_Jump` · `Act_SetSprint` · `Act_Attack`)로 나누고 거울에게 전달, `MirrorPawns` 채우기 · 캡슐 충돌 무시, 라벨, 레벨 배치 표, 확인표.
+- 계획과 달라진 점: 입력 이벤트가 컨트롤러가 아니라 `BP_JUN_CharacterBase` 에 있어서, 전달도 캐릭터가 한다. 발 IK 트레이스 무시는 할 일이 없다(캡슐 · 메시 프로파일이 Visibility 를 무시).
+- 확인: 엔진 5.8 소스 — 컨트롤러 없는 캐릭터는 이동 계산을 안 함, 레벨에 놓은 폰은 AI Controller 가 자동 빙의, AI Controller 가 컨트롤 회전을 덮어씀(스트레이프는 P5 로 미룸).
+- 확인 못 한 것: 블루프린트는 에디터에서 만들어 보지 않은 설계다.
+
+> [!summary] **`LVL_JUN_AnimTest` 에 Warping 비교용 시험 구역 배치 (A000030 P1)** `#warping` `#level` `#mcp`
+- 요청: "A000030 계획서의 P1. 시험 구역대로 레벨에 필요한 것을 추가해줘".
+- 한 일(`unreal-mcp`): 높이 스캔으로 빈 바닥을 찾아 구역 넷을 놓았다 — 직선 주로 20m(1m 눈금 · 출발선 · 정지선 10m / 20m) + 쌍둥이 자리 `OFF` · `ON`(200cm 간격), 8방향 마당(지름 10m), 경사 10 · 20 · 30°, 턱 15 · 20 · 30cm. 액터 114개, 폴더 `Playground/Warp_Lane` · `Warp_Yard` · `FootIK_Slopes` · `FootIK_Curbs`.
+- 새 에셋: 선 색용 머티리얼 인스턴스 `000000_Common/Material/MI_JUN_Mark_White` · `_Yellow` · `_Red` · `_Blue`.
+- 확인: 경사 · 턱 높이를 트레이스로 쟀다(10° 50 · 20° 75 · 30° 100cm, 턱 15 · 20 · 30). 레벨 파일에 새 액터 이름이 저장돼 있다.
+- 확인 못 한 것: 걸어 보기, 선 · 글자가 화면에서 보이는 모습. 바닥 선은 충돌이 켜진 `SM_Plane` 이다(끄지 못함).
+- 기록: [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) P1 에 배치 표.
+
+> [!summary] **Foot IK P3 피드백 6회차 — 풀이 E (발 회전) 연결 확인 · 쿼터니언 변수 · 이펙터를 Transform 변수로** `#foot-ik` `#control-rig` `#review`
+- 요청: "풀이 E 까지 했고 에디터에서 발목이 기대대로 도는 것을 확인했다. 리뷰 문서 작성. 발 회전 쿼터니언을 변수에 담아 선을 정리하고 싶은데 쿼터니언 타입 변수가 없는 것 같다".
+- 확인(`CR_Vivian_FootIK.uasset` 15:54 저장본, 연결 116개): 풀이 E ⑫ ~ ⑯ 좌우 맞음(`MaxFootAngle` → `Radians`, 곱하는 순서 포함). B000140 의 `Draw Line` `B.X` · `FootOffset_L` / `_R` 반영됨. 고칠 것 없음.
+- 답: 쿼터니언 변수는 만들 수 있다 — 타입 칸에서 `Quat` 검색(`Structure` 아래). 엔진 소스로 확인(변수 타입 칸이 블루프린트 타입 목록을 쓰고 `FQuat` 은 BlueprintType), 에디터에서 만들어 보지는 않음. 더 좋은 방법은 이펙터 전체를 Transform 변수 `FootTarget_L` · `_R` 에 담아 `Basic IK` 로 가는 선을 하나로 줄이는 것.
+- 볼 것: 계단 모서리에서 구 트레이스의 법선이 비스듬해져 발이 기울 수 있다(예상) — `MaxFootAngle` · `TraceRadius` 로 조정.
+- 한 일: [B000150-review](review/B000150_foot_ik_p3_r6.md) 작성, B000140 반영 결과 ✅ → `완료`, 계획서 피드백 기록 링크 · ⑯ 주석, README 트리.
+- 확인 못 한 것: PIE 를 돌리지 않았다(파일만 읽음).
+
+> [!summary] **Foot IK P3 피드백 5회차 — B000130 반영 확인 · 보간 결과를 변수에 담아 선 정리** `#foot-ik` `#control-rig` `#review`
+- 요청: "B000130 대로 고쳤다. 다시 피드백. 노드 선을 정리하고 싶다 — Accumulate Lerp 결과를 변수에 set 해서 쓰는 건 어떤가".
+- 확인(`CR_Vivian_FootIK.uasset` 15:17 저장본, 연결 83개): 발목 목표 ← 보간 결과 ✅, `Clamp.Maximum` = 0 ✅. 새 문제 — 왼발 `Draw Line` 의 `B.X` 에 `Translation.Y`(디버그 선만 비뚤어짐).
+- 답: 변수에 담는 방법 권함(`FootOffset_L` · `_R`, 내부용 Float). `Set` 을 `Set AnkleAnim_R` 뒤 · `Set Translation(Hips)` 앞에 둔다 — `Get` 보다 뒤면 오류 없이 지난 프레임 값을 읽는다. 보간 노드는 그대로 둔다.
+- 한 일: [B000140-review](review/B000140_foot_ik_p3_r5.md) 작성, B000130 반영 결과 2개 ✅ → `완료`, 계획서 피드백 기록 링크, README 트리.
+- 확인 못 한 것: 이번에는 PIE 를 돌리지 않았다(파일만 읽음). 걸어서 계단을 오르내리는 모습.
+
+> [!summary] **`LVL_JUN_AnimTest` 에 1.5배 큰 계단 3줄 추가 (단 높이 22.5 · 30 · 45cm)** `#foot-ik` `#level` `#mcp`
+- 요청: "계단 크기가 지금보다 1.5배 더 큰 계단을 추가로 만들어".
+- 한 일(`unreal-mcp`): 기존 계단은 그대로 두고, 반대쪽 빈 바닥(x 570 ~ 1430 · y −1190 ~ −250)에 `SM_Cube` 액터 33개. 모든 치수 1.5배 — 디딤판 45cm · 폭 300cm · 참 높이 180cm. 폴더 `Playground/Stairs_Large`.
+- 확인: 놓기 전 자리가 비어 있는지, 놓은 뒤 단마다 22.5 / 30 / 45cm 씩 오르내리는지 트레이스로 확인. 걸어서 오르내리는 것은 보지 못했다.
+- 주의: 45cm 줄은 `MaxStepHeight`(45)와 같은 높이라 못 올라설 수 있다. **레벨은 여전히 저장되지 않았다** — 에디터에서 Ctrl + S. [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P5 에 위치 표를 더했다.
+
+> [!summary] **`LVL_JUN_AnimTest` 에 시험 계단 3줄 (단 높이 15 · 20 · 30cm)** `#foot-ik` `#level` `#mcp`
+- 요청: "LVL_JUN_AnimTest 에 vivian 이 올라가고 내려갈 수 있는 계단을 만들어. 경사로밖에 없다".
+- 한 일(`unreal-mcp`): 빈 바닥(x 600 ~ 1450 · y 300 ~ 1150)에 `SM_Cube` 액터 33개 — 줄마다 올라가는 단 · 꼭대기 참(120cm) · 내려가는 단. 디딤판 30cm · 폭 200cm, 폴더 `Playground/Stairs`, 머티리얼은 기존 블록과 같은 `MI_PrototypeGrid_Gray`.
+- 확인: 위에서 아래로 쏜 트레이스로 단마다 높이가 15 / 20 / 30cm 씩 오르내리는 것 확인. 걸어서 오르내리는 것은 보지 못했다.
+- 남은 것: **레벨이 저장되지 않았다**(MCP 로 저장하지 못함) — 에디터에서 Ctrl + S. [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P5 에 위치 표를 적었다.
+
+> [!summary] **Foot IK P3 피드백 4회차 — 풀이 D: 골반 · 양발은 동작, 보간이 발에 안 걸림 · `Clamp` 의 `Maximum`** `#foot-ik` `#control-rig` `#review` `#mcp`
+- 요청: "A000020 P3 의 D 까지 작업해서 vivian 컨트롤릭 에셋을 업데이트했다. 리뷰 문서를 작성해".
+- 확인(`CR_Vivian_FootIK.uasset` 14:38 저장본 — 연결 81개 · 핀 값 · 변수 기본값, 변수 노드 이름까지 읽음): 오른발 블록 · 실행 순서 · 골반 · 보간 노드 설정 · 기본값 9개 맞음.
+- 계획과 다른 곳 2개: ① 발 보간 결과가 `Minimum` 으로만 가고 발목 목표(`Add.B.Z`)는 보간 전 값을 받는다 → 발에 보간 없음, 골반에 두 번. ② `Clamp.Maximum` 에 `MaxPelvisDrop` → 골반이 위로도 올라갈 수 있다.
+- 실험(PIE, 에셋 수정 없음): 원판 가장자리(B000110 실험 "나" 와 같은 자리)에서 오른발이 아래 바닥에 닿고 왼발은 원판 위, 경사로에서 낮은 쪽 발이 닿음. 캡슐 높이는 지난 회차와 같다.
+- 한 일: [B000130-review](review/B000130_foot_ik_p3_r4.md) 작성, B000110 반영 결과 ✅ → `완료`, [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P4 셋째 줄 ✅ · "자주 막히는 곳" 두 줄 · 피드백 기록 링크, README 트리.
+- 확인 못 한 것: 걷는 중의 모습(① 의 영향은 연결에서 읽은 것), 골반이 내려간 양, 계단.
+
+> [!summary] **B000120 반영 확인 — `FootIKBlendOutSpeed` 30, 공중에서 `FootIKAlpha` 0** `#foot-ik` `#jump` `#review` `#mcp`
+- 요청: "FootIKBlendOutSpeed 기본값 30 넣었어. 확인해줘".
+- 확인(`unreal-mcp`): 템플릿 · `ABP_Vivian` 기본값 30 (템플릿 12:57 저장).
+- 실험(PIE · `slomo 0.01`, 에셋 수정 없음): 점프 직후 1초에 30 씩 줄어 0.05초 시점에 `FootIKAlpha` 0, 하강 중 지면 위 약 39cm 에서도 0(무릎을 굽힌 낙하 포즈 그대로), 착지 뒤에 다시 오름.
+- 한 일: [B000120-review](review/B000120_jump_restart_foot_ik_blend_r1.md) 반영 결과 2 · 3번 ✅ → `완료`.
+- 확인 못 한 것: 경사 · 계단 위 점프와 착지, 이동 중 점프, Space 키 입력.
+
+> [!summary] **점프 피드백 추가 — 착지 때 양발이 먼저 내려옴 = `FootIKBlendOutSpeed` 기본값 0 · Up / Down 분리 계획 평가** `#foot-ik` `#jump` `#review` `#mcp`
+- 요청: B000120 의 4번까지 반영. 재점프 `JumpStart` 는 해결. 착지할 때 양발만 hip 과 다른 속도로 먼저 내려온다 — `bIsFallingUp` / `bIsFallingDown` 으로 나눠 내려올 때 속도 10 을 쓰는 계획을 평가하고 B000120 에 추가.
+- 확인(`unreal-mcp`): 그래프는 제안대로(`Select Float`, `Pick A` ← `bIsFalling`). **`FootIKBlendOutSpeed` 값이 0** — 템플릿 · `ABP_Vivian` 기본값 · PIE 인스턴스 모두.
+- 실험(PIE · `slomo 0.01`, 에셋 수정 없음): 공중에서 `FootIKAlpha` 가 상승 · 하강 내내 **1**. 지면 위 31cm 에서 양다리가 펴져 발끝이 바닥 쪽으로 내려가 있다.
+- 원인: `FInterp To Constant` 는 속도 0 이면 움직이지 않는다(5.8 소스 확인). IK 가 공중에서 꺼지지 않아, 캡슐이 지면 60cm(`TraceDown`) 안으로 들어오는 순간 발이 바닥으로 끌려간다.
+- 평가: Up / Down 분리는 권하지 않음 — 공중에서는 목표가 0 이라 내려올 때 고를 속도가 없고, 착지 뒤는 이미 8 이다. 만들면 증상은 가려지지만 올라가는 동안은 여전히 1 로 남는다. 고칠 것은 기본값 30 하나.
+- 한 일: [B000120-review](review/B000120_jump_restart_foot_ik_blend_r1.md) 5장 추가 · 반영 결과 갱신(1 ✅ · 2 ◐ · 3 추가), [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) 튜닝 줄에 기본값 주의 한 줄. 사용자 요청으로 새 회차 파일 대신 같은 문서에 이어 씀.
+- 확인 못 한 것: 이륙 때는 왜 괜찮아 보였는지 · 새 리그(12:22 저장본) 그래프 · 고친 뒤의 모습.
+- 대기: 기본값 30 입력 — 사용자.
+
+> [!summary] **점프 피드백 — 착지 직후 재점프에 JumpStart 없음 · 점프 때 발 IK 가 늦게 풀림** `#state-machine` `#jump` `#foot-ik` `#review` `#mcp`
+- 요청: 점프 현상 두 가지 — ① 레이어 없이도, 착지 후 바로 다시 점프하면 `AS_Vivian_Jump_Start` 가 안 나오고 조금 뒤에 뛰면 나온다(사실인지 확인 · 개선법) ② 레이어를 쓸 때 점프 후 발이 IK 에서 풀리는 시간이 느리다. 개선 방법을 리뷰 문서로.
+- 확인(`unreal-mcp`): `LocomotionSM` 전이 8개의 규칙 · 블렌드, Thread Safe Update 의 `FootIKAlpha` 계산(`FootIKBlendSpeed` 8), 점프 클립 길이(Start · Land 0.867초).
+- 실험(PIE · `slomo 0.01` · `bPressedJump` 로 점프 · 옆에서 화면 캡처, 에셋 · 레벨 수정 없음):
+  서 있다가 점프하면 0.35초 시점에 `JumpStart` 포즈, **착지 0.05초 뒤 점프하면 같은 시점에 선 자세 그대로 떠 있다** — ① 은 사실.
+  `FootIKAlpha` 는 점프 후 1초에 8 씩 줄어 0.037초에 0.70(캡슐 +18cm, 왼발이 바닥 가까이 남음) · 0.113초에 0.10 — ② 도 사실.
+- 원인: ① `Land` 에서 점프로 나가는 전이가 없다(별칭 = Idle + Move). `Land` 는 0.78초 뒤에야 풀리는데 점프 정점은 0.51초. ② 꺼질 때도 켜질 때와 같은 속도 8(0.125초)이고 그동안 트레이스가 계속 바닥을 잡는다.
+- 제안: ① 별칭에 `Land` 체크 ② `FootIKBlendOutSpeed`(30) + `Select Float`(`Pick A` ← `bIsFalling`).
+- 한 일: [B000120-review](review/B000120_jump_restart_foot_ik_blend_r1.md) 작성, [A000010-plan](plan/A000010_template_anim_blueprint_plan.md) P3-4 별칭 줄 · [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P2 튜닝 첫 줄 정정(계획의 빈틈) · 피드백 기록 링크, B000030 반영 결과 1 · 3번 ✅, README 트리.
+- 확인 못 한 것: 별칭의 체크 목록(MCP 로 안 읽힘 — 실험 결과와 계획서 그림으로 판단) · 상태 이름(포즈로 판단) · Space 키 입력 · 레이어를 뺀 상태 · 이동 중 착지.
+- 대기: 고칠 것 2개 — 사용자.
+
+> [!summary] **Foot IK P3 피드백 3회차 — 턱을 밟아도 왼발이 안 변해 보이는 원인 = 캡슐이 먼저 올라간다** `#foot-ik` `#control-rig` `#capsule` `#review` `#mcp`
+- 요청: "B000100_foot_ik_p3_r2 대로 고쳤어. 근데 계단같은 높이 있는 물건을 밟을 때 왼쪽발이 해당 높이에 맞춰 변하지 않아. 원인 파악해줘".
+- 확인: 10:12 저장본 `CR_Vivian_FootIK.uasset` 에서 연결 · 핀 값 · 변수 기본값(`TraceUp` 50 · `TraceDown` 60 · `Alpha` 1)을 읽음 — B000100 의 두 수정이 들어가 있다. 레이어 노드의 핀은 `Alpha` 하나, 레벨의 턱은 10cm 원판과 경사로.
+- 실험(`unreal-mcp` 로 PIE 실행 · 캐릭터 이동 · 화면 캡처, 에셋 · 레벨 수정 없음): 원판 가장자리에서 **캡슐 반지름을 5 로 줄이면 왼발이 원판 위로 올라가고 무릎이 앞으로 굽는다**(`dZ` +7.6).
+  반지름 30 그대로면 캡슐이 원판 위로 올라타(캡슐 바닥 211.5) 포즈가 평지와 같고 오른발이 11cm 뜬다. 경사로에서는 캡슐이 경사면보다 5.9cm 떠 있어 `dZ` 가 −11.4.
+- 원인: 리그 고장이 아니다. 캡슐이 발보다 먼저 턱에 올라가서 위쪽 발의 `dZ` ≈ 0, 아래쪽 발은 음수 — 음수는 골반 내리기(풀이 D)가 있어야 풀린다. 지금 단계(왼발만 · 골반 없음)에서는 안 변해 보이는 것이 정상.
+  **B000100 3장 4번의 "턱에 왼발만 올려 본다" 는 PIE 에서 만들 수 없는 자세였다(안내 오류).**
+- 한 일: [B000110-review](review/B000110_foot_ik_p3_r3.md) 작성, B000100 반영 결과 2개 ✅ → `완료` · 3장 4번 정정, [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) "자주 막히는 곳" 한 줄 · 피드백 기록 링크, README 트리.
+- 확인 못 한 것: 사용자가 본 10:05 PIE 때의 리그 내용(09:40 저장본, 덮어써짐) · 걷는 중의 모습(실험은 Idle).
+- 대기: 풀이 D(오른발 · 골반 · 보간) — 사용자.
+
+> [!summary] **프로젝트 세팅 공유 점검 — `EngineAssociation` · `FileOpenOrder` 로그 제외** `#git` `#config` `#uproject`
+- 요청: "어떤 pc에서든 공유되면 좋을 프로젝트 세팅을 최대한 깃허브로 관리하고 싶어. Config 경로안의 모든 파일들과 Project_JUN.uproject 파일을 깃허브로 공유하면 좋을 것 같은데 어떻게 생각하는지 말해" → "1번, 3번 작업 진행해. 그리고 이 두 개는 따로 푸시할 수 있도록 커밋해".
+- 확인: `Config/` 5개 파일과 `Project_JUN.uproject` 는 이미 추적 중. `EngineAssociation` 이 PC 레지스트리에만 있는 GUID 였고(런처 설치 5.8 을 가리킴), `.gitignore` 의 `/Build/` 는 저장소 루트만 막아 `Project_JUN/Build/Windows/FileOpenOrder/` 로그(2.5MB)가 미추적으로 보였다.
+- 판단: GUID 는 다른 PC 에서 엔진 선택 창을 띄우고 `.uproject` 를 다시 쓰게 만든다 → 런처 버전 문자열 `"5.8"`. `Project_JUN/Build/` 는 아이콘 · 스플래시가 들어갈 자리라 통째로 막지 않고 `FileOpenOrder/` 만 제외.
+- 한 일: `Project_JUN.uproject` 의 `EngineAssociation` → `"5.8"`, `.gitignore` 에 `Project_JUN/Build/**/FileOpenOrder/` 추가. 파일별로 따로 커밋.
+- 푸시: 요청("푸시해")으로 `40fa9d7` · `d9dffdc` · `1ddc2e6` 을 `origin/main` 에 올렸다. 에셋 없음.
+- 이어서: 요청 "config 경로안의 데이터도 푸시해도 문제없지 않을까? 여기있는 언리얼 에셋들은 모두 다른 pc 에도 있는 상태야".
+  `DefaultEngine.ini`(시작 맵 · 게임 모드 → `/Game/JUN/000000_Common/...`) · `DefaultGame.ini`(패키징 설정 · `MapsToCook` · 표시 제목)에 PC 고유 경로가 없음을 확인하고 커밋.
+  참조하는 `LVL_JUN_AnimTest` · `BP_JUN_GameMode` 는 git 에 없다 — 다른 PC 에 같은 경로로 있다는 것은 사용자 확인이고 직접 보지는 못했다.
+- 대기: Config 커밋의 푸시는 요청 전. `"5.8"` 로 바꾼 뒤 에디터로 열어 보는 확인은 아직이다.
 
 ## 2026-12-17
 
