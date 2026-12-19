@@ -27,6 +27,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-19
 
+> [!summary] **A000030 1.3 피드백 1회차 — `GetMirrors` 함수** `#warping` `#blueprint` `#review`
+- 요청: "`GetMirrors` 를 `BP_JUN_CharacterBase` 에 만들고 있는데 맞게 하고 있는지 진단하고 부연 설명을 해줘".
+- 확인(`unreal-mcp`): 함수 자리 ✅. 출력이 `NewParam`(Boolean), 실행 선이 `Cast` 를 거치지 않음, `BP_JUN_PlayerController` 에 `MirrorPawns` 변수가 없음. 블루프린트는 고치지 않았다.
+- 계획서의 빈틈: 변수를 만드는 단계가 함수보다 뒤에 적혀 있었다.
+- 한 일: [B000160-review](review/B000160_warping_compare_p1-3_r1.md) 작성, [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.3 풀이 1)-(b) 에 만드는 순서 ① ~ ⑦ 추가, README 트리.
+- 확인 못 한 것: PIE, 함수의 `Pure` 체크 여부.
+
 > [!summary] **Foot IK — `Accumulate Lerp` 의 `Blend` 와 보간 속도 풀이** `#foot-ik` `#control-rig` `#plan`
 - 요청: "`Blend` 가 작으면 빠르고 크면 느리게 보간되던데 관계가 이해가 안 간다. 60fps 에서 프레임마다 출력값을 비교해 달라. 공부 문서를 만들고 계획서도 필요하면 갱신".
 - 확인(5.8 엔진 소스): `Blend` 는 초당 비율이라 **클수록 빠르다** — 관찰과 반대. 0 이면 `FInterp To` 와 달리 움직이지 않는다.

@@ -4,7 +4,7 @@ title: Distance Matching · Orientation / Stride Warping ON/OFF 비교 장치 �
 type: plan
 status: 계획
 created: 2026-12-11
-updated: 2026-12-18
+updated: 2026-12-19
 engine: UE 5.8.4
 tags: [unreal, distance-matching, stride-warping, orientation-warping, comparison, vivian]
 ---
@@ -131,6 +131,29 @@ Get Controller → Cast To BP_JUN_PlayerController → MirrorPawns   (Cast 실�
 
 - **거울 캐릭터는 AI Controller 가 빙의하므로 Cast 가 실패한다.** 그래서 거울이 다시 거울에게 전달하는 일(무한 반복)이 생기지 않는다.
 
+**만드는 순서** (2026-12-19 보강) — 함수는 `BP_JUN_CharacterBase` 에, 목록 변수는 `BP_JUN_PlayerController` 에 있다. **변수를 먼저 만들어야** `Cast` 뒤에서 꺼낼 수 있다.
+
+| 순서 | 어디 | 할 일 |
+|------|------|-------|
+| ① | `BP_JUN_PlayerController` | 변수 `MirrorPawns` — 타입 `BP_JUN_CharacterBase` → Object Reference, 타입 옆 컨테이너 아이콘에서 **Array**. 컴파일 |
+| ② | `BP_JUN_CharacterBase` | Functions → `+` → `GetMirrors`. Details 의 Outputs 에 `Mirrors` — 타입 `BP_JUN_CharacterBase` Object Reference **Array** |
+| ③ | `GetMirrors` 그래프 | `Get Controller` → `Cast To BP_JUN_PlayerController` 의 `Object` |
+| ④ | 〃 | 실행 선: 함수 입구 → `Cast` → (성공) `Return Node` |
+| ⑤ | 〃 | `Cast` 의 `As BP JUN Player Controller` 핀을 끌어 놓고 **`Get Mirror Pawns`** → `Return Node` 의 `Mirrors` |
+| ⑥ | 〃 | `Cast Failed` → **`Return Node` 하나 더**(우클릭 → `Add Return Node`). `Mirrors` 에 아무것도 잇지 않는다 = 빈 배열 |
+| ⑦ | 함수 Details | **Pure ✅** → 부르는 쪽에서 실행 선 없이 `For Each Loop` 의 `Array` 에 바로 잇는다 |
+
+```
+GetMirrors ─► Cast To BP_JUN_PlayerController ─(성공)─────► Return Node (Mirrors ← As BP JUN Player Controller 의 MirrorPawns)
+ Get Controller ─► Object                     └(Cast Failed)─► Return Node (Mirrors = 비움)
+```
+
+- 이 함수는 **목록만 돌려준다.** 전달은 (c) 의 `For Each Loop` 가 한다.
+- 2) 에서 목록을 채우기 전에는 조작 캐릭터도 빈 배열을 받는다 — 거울이 안 움직여도 정상이다.
+
+> **피드백 기록**
+> - [B000160-review](../review/B000160_warping_compare_p1-3_r1.md) — 2026-12-19, `GetMirrors`: 자리는 맞음. 출력이 Boolean · 실행 선이 `Cast` 를 건너뜀 · 컨트롤러에 `MirrorPawns` 없음 → 반영 대기
+
 **(c) 입력 이벤트를 고친다** — 계산은 한 번만 하고, 같은 값을 자신과 거울에게 준다.
 
 ```
@@ -178,7 +201,7 @@ Event Tick → FeatureLabel.Set World Rotation ← Find Look at Rotation(Start =
 
 | 종류 | 이름 | 설정 |
 |------|------|------|
-| 변수 | `MirrorPawns` | `BP_JUN_CharacterBase` (Object Reference) **배열** |
+| 변수 | `MirrorPawns` | `BP_JUN_CharacterBase` (Object Reference) **배열** — 1)-(b) 의 ① 에서 만들었으면 그대로 쓴다 |
 
 ```
 Event BeginPlay (지금 있는 Add Mapping Context 뒤에)
