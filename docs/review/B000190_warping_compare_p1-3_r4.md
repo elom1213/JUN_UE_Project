@@ -13,9 +13,9 @@ tags: [unreal, blueprint, compile-error, variable-target, self-reference, ignore
 
 # B000190 — A000030-plan 1.3 피드백 4회차 (`Target must have a connection`)
 
-> **상태** 진행 (반영 대기 4개)
+> **상태** 진행 (반영 대기 1개 — 컨트롤러 변수 정리)
 > **대상** [A000030-plan](../plan/A000030_locomotion_warping_compare_plan.md) 1.3 풀이 1)-(b) · 2) · **작업** 사용자, 에디터 · **피드백** 2026-12-19
-> **이전 회차** [B000180-review](B000180_warping_compare_p1-3_r3.md) (3회차)
+> **이전 회차** [B000180-review](B000180_warping_compare_p1-3_r3.md) (3회차) · **다음 회차** [B000200-review](B000200_warping_compare_p1-3_r5.md) (5회차)
 
 ---
 
@@ -103,7 +103,7 @@ Event BeginPlay → … → UpdateFeatureLabel → For Each Loop (Array ← 내 
 
 | 항목 | 상태 | 확인 회차 |
 |------|------|-----------|
-| 2.1 — 캐릭터에 `MirrorPawns` 변수, `BeginPlay` 의 `Get` 교체 (1 ~ 3) | ☐ | |
-| 2.1 — 두 번째 `Ignore Actor when Moving` 의 `Actor` ← Self (4) | ☐ | |
-| 2.1 — `GetMirrors` 에서 `Cast` 제거 (5) | ☐ | |
-| 2.1 — 컨트롤러의 `MirrorPawns` 삭제 (7) | ☐ | |
+| 2.1 — 캐릭터에 `MirrorPawns` 변수, `BeginPlay` 의 `Get` 교체 (1 ~ 3) | ✅ | 5회차 (B000200) |
+| 2.1 — 두 번째 `Ignore Actor when Moving` 의 `Actor` ← Self (4) | ✅ | 5회차 (B000200) |
+| 2.1 — `GetMirrors` 에서 `Cast` 제거 (5) | ✅ 함수를 지우고 변수를 직접 읽음 | 5회차 (B000200) |
+| 2.1 — 컨트롤러의 `MirrorPawns` 삭제 (7) | ☐ 남아 있음 (해는 없다) | 5회차 (B000200) |

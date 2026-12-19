@@ -27,6 +27,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-19
 
+> [!summary] **A000030 1.3 피드백 5회차 — 캐릭터 블루프린트 확인 · 레벨 배치 안내** `#warping` `#blueprint` `#review`
+- 요청: "B000190 대로 고쳤으니 확인하라. 이후 할 작업을 설명하라. 당장의 목적은 디버그용 캐릭터가 같이 움직이는 것을 보는 것".
+- 확인(`unreal-mcp` · 로그 · 5.8 소스): `BP_JUN_CharacterBase` 반영 ✅, 컴파일 오류 없음. `GetMirrors` 는 지우고 변수를 직접 읽게 바꿨다. 컨트롤러의 `MirrorPawns` 만 남아 있다(무해).
+- 판단: 다음 작업은 A000020 이 아니라 A000030 1.3 풀이 3) 이다 — 레벨에 폰이 하나도 없다. 발 IK 스위치 연결은 그 다음 비교 대상으로 둔다.
+- 한 일: [B000200-review](review/B000200_warping_compare_p1-3_r5.md) 작성, B000190 반영 결과, [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 갱신, README 트리. 에셋과 레벨은 고치지 않았다.
+- 확인 못 한 것: PIE, `MirrorPawns` 의 Instance Editable 여부.
+
 > [!summary] **A000030 1.3 — 캐릭터에 `MirrorPawns` 가 생기기 전과 후 비교** `#warping` `#blueprint` `#plan`
 - 요청: "`GetMirrors` 에서 왜 노드를 지워야 하나", "`MirrorPawns` 변수가 생기기 전과 후의 차이를 문서에 추가하라".
 - 한 일: [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.3 풀이 1)-(b) 에 전 · 후 비교표와 노드를 지우는 이유 추가.
