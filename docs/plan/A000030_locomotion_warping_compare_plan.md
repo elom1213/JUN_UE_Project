@@ -157,6 +157,29 @@ GetMirrors ─► Return Node (Mirrors ← 내 변수 MirrorPawns)
 - 이 함수는 **목록만 돌려준다.** 전달은 (c) 의 `For Each Loop` 가 한다. `GetMirrors` 를 부르는 (c) 의 노드는 고치지 않는다.
 - 3) 에서 레벨의 조작 캐릭터에 거울을 지정하기 전에는 빈 배열이다 — 거울이 안 움직여도 정상이다.
 
+**캐릭터에 `MirrorPawns` 가 생기기 전과 후** (2026-12-19 보강) — 바뀐 것은 **목록을 누가 갖고 있느냐** 하나고, 나머지는 거기서 따라온다.
+
+```
+전:  나 → Get Controller → Cast (내 컨트롤러 타입인가?) → 컨트롤러의 MirrorPawns
+후:  나 → 내 MirrorPawns
+```
+
+| | 전 — 컨트롤러가 목록을 가짐 | 후 — 캐릭터가 목록을 가짐 |
+|---|------------------------------|----------------------------|
+| 변수의 자리 | `BP_JUN_PlayerController` | `BP_JUN_CharacterBase` (Instance Editable) |
+| 목록을 채우는 법 | 실행 중 `Get All Actors Of Class` 로 검색 | 레벨의 Details 에서 직접 지정 |
+| 거울이 되는 대상 | 조작 캐릭터가 아닌 **전부** | 지정한 캐릭터만 |
+| `GetMirrors` 안 | `Get Controller` → `Cast` → `Get MirrorPawns`, 실패하면 빈 배열 | `Get MirrorPawns` → `Return Node` |
+| `Get MirrorPawns` 의 `Target` 핀 | 있다 — 컨트롤러를 이어야 한다 | 없다 — 내 변수다 |
+| 거울 → 거울 무한 반복을 막는 것 | 거울은 AI Controller 라 `Cast` 가 **실패**한다 | 거울의 `MirrorPawns` 를 **비워 둔다** |
+| 빙의 시점의 영향 | 있다 — 빙의 전이면 조작 캐릭터도 목록에 섞인다 | 없다 |
+| 충돌을 끄는 곳 | 컨트롤러의 `BeginPlay` | 캐릭터의 `BeginPlay` |
+| `GetMirrors` 를 부르는 (c) 의 노드 | — | **그대로.** 함수 안쪽만 바뀐다 |
+
+- **그래서 `Get Controller` · `Cast` · 실패 쪽 `Return Node` 를 지운다.** 전부 "컨트롤러에 있는 목록을 가지러 가는 길" 이었다.
+- 지우지 않으면 컴파일은 되지만 **거울이 안 움직인다** — 채우는 노드가 없어진 컨트롤러의 빈 배열을 읽는다. 레벨에서 지정한 값은 쓰이지 않는다.
+- 대신 **거울의 목록을 비워 두는 것은 사람이 지켜야 한다.** 두 캐릭터가 서로를 지정하면 무한 반복이 된다.
+
 > **피드백 기록**
 > - [B000160-review](../review/B000160_warping_compare_p1-3_r1.md) — 2026-12-19, `GetMirrors`: 자리는 맞음. 출력이 Boolean · 실행 선이 `Cast` 를 건너뜀 · 컨트롤러에 `MirrorPawns` 없음 → 같은 날 반영 확인(완료)
 > - [B000170-review](../review/B000170_warping_compare_p1-3_r2.md) — 2026-12-19, `Act_Move`: 입력 핀 · 연결 방향 맞음. 정의 노드와 호출 노드의 구분, `Get Forward Vector` 는 호출 쪽으로 옮겨 잇기 → 반영 확인(완료)

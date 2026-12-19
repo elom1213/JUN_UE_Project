@@ -27,6 +27,10 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-19
 
+> [!summary] **A000030 1.3 — 캐릭터에 `MirrorPawns` 가 생기기 전과 후 비교** `#warping` `#blueprint` `#plan`
+- 요청: "`GetMirrors` 에서 왜 노드를 지워야 하나", "`MirrorPawns` 변수가 생기기 전과 후의 차이를 문서에 추가하라".
+- 한 일: [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.3 풀이 1)-(b) 에 전 · 후 비교표와 노드를 지우는 이유 추가.
+
 > [!summary] **A000030 1.3 피드백 4회차 — `Get MirrorPawns` 컴파일 오류** `#warping` `#blueprint` `#review`
 - 요청: "계획서 2) 까지 작업했는데 오류가 났다. `BP_JUN_CharacterBase` 를 분석해 원인과 고치는 방법을 알려 달라".
 - 원인(`unreal-mcp` · 로그): 캐릭터에 `MirrorPawns` 변수가 없어 `BeginPlay` 의 `Get MirrorPawns` 가 컨트롤러의 변수를 가리키고, `Target` 이 비어 있다. `GetMirrors` 도 예전 `Cast` 그대로다.
