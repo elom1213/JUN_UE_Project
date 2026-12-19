@@ -27,6 +27,14 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-19
 
+> [!summary] **A000030 1.3 피드백 3회차 — 카메라 방향에 따라 이동이 느려지는 원인** `#warping` `#blueprint` `#review`
+- 요청: "B000170 의 2.2 가 잘 됐는지 진단. 카메라가 월드 ±Y 를 보면 아주 느리고 ±X 를 보면 정상이다. 원인과 해결법 정리".
+- 원인(`unreal-mcp`): `Act_Move` 호출의 `World Direction` 에 벡터 전체가 아니라 Forward 의 Y · Right 의 X 만 이어졌다. 입력 크기가 sin(Yaw) 의 크기 로 줄고, 무브먼트가 그만큼 최대 속도를 낮춘다.
+- 해결: 핀을 `Recombine Struct Pin` 으로 합치고 벡터를 통째로 잇는다. 블루프린트는 고치지 않았다.
+- 어긋나는 점: 그래프대로면 느린 쪽은 ±X 다(요청과 축 이름이 반대). 고친 뒤 다시 확인이 필요하다.
+- 한 일: [B000180-review](review/B000180_warping_compare_p1-3_r3.md) 작성, B000170 의 헷갈리는 표기(`Forward · Y`) 정정 · 반영 결과 갱신, [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1)-(a) 보강, README 트리.
+- 확인 못 한 것: PIE. 속도 비율은 식으로 계산한 값이다.
+
 > [!summary] **A000030 1.3 피드백 2회차 — `Act_Move` 와 행동 이벤트** `#warping` `#blueprint` `#review`
 - 요청: "`Act_Move` 의 입력 핀을 Details 에서 만드는 게 맞는지, `Add Movement Input` 에 잇는 게 맞는지, 기존 `Get Forward Vector` 는 끊는지 모르겠다. 지금 상태를 보고 리뷰 문서를 써 달라".
 - 확인(`unreal-mcp`): `Act_*` 5개의 이름 · 입력 타입 ✅, 뒤는 아직 비었고 입력 이벤트는 예전 노드에 이어져 있다. B000160 의 3개(`MirrorPawns` · `Mirrors` 배열 · 실행 선) 반영 ✅.

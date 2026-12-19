@@ -13,9 +13,9 @@ tags: [unreal, blueprint, custom-event, add-movement-input, enhanced-input, mirr
 
 # B000170 — A000030-plan 1.3 피드백 2회차 (`Act_Move` 와 행동 이벤트)
 
-> **상태** 진행 (반영 대기 4개)
+> **상태** 진행 (반영 대기 3개)
 > **대상** [A000030-plan](../plan/A000030_locomotion_warping_compare_plan.md) 1.3 풀이 1)-(a) · **작업** 사용자, 에디터 · **피드백** 2026-12-19
-> **이전 회차** [B000160-review](B000160_warping_compare_p1-3_r1.md) (1회차, 완료)
+> **이전 회차** [B000160-review](B000160_warping_compare_p1-3_r1.md) (1회차, 완료) · **다음 회차** [B000180-review](B000180_warping_compare_p1-3_r3.md)
 
 ---
 
@@ -83,8 +83,11 @@ Act_Move (비어 있음)
           Scale          ─► Scale Value
 
 [호출]  IA_Move [Triggered] ─► Act_Move (Target = self) ─► Act_Move (Target = self)
-                                ▲ Forward · Y              ▲ Right · X
+                                ① Forward, 입력 Y          ② Right, 입력 X
 ```
+
+> **2026-12-19 정정** — 처음에는 `Forward · Y` · `Right · X` 라고 적었다. "Forward 의 Y 성분" 으로 읽히는 표기였다.
+> 뜻은 `World Direction` ← 벡터 **전체**(노란색 핀), `Scale` ← `IA_Move` 의 `Y` · `X` 다. [B000180-review](B000180_warping_compare_p1-3_r3.md) 참고.
 
 | 순서 | 할 일 |
 |------|-------|
@@ -119,7 +122,7 @@ Act_Move (비어 있음)
 
 | 항목 | 상태 | 확인 회차 |
 |------|------|-----------|
-| 2.2 — `Act_Move` 정의 (`Add Movement Input` 하나) | ☐ | |
-| 2.2 — `IA_Move` 에서 `Act_Move` 호출 두 개 | ☐ | |
+| 2.2 — `Act_Move` 정의 (`Add Movement Input` 하나) | ✅ | 3회차 (B000180) |
+| 2.2 — `IA_Move` 에서 `Act_Move` 호출 두 개 | ◐ 방향 벡터가 한 성분만 이어짐 | 3회차 (B000180) |
 | 2.3 — `Act_Jump` · `Act_StopJump` · `Act_SetSprint` | ☐ | |
 | 2.3 — `Act_Attack` | ☐ | |

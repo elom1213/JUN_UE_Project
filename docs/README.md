@@ -41,7 +41,8 @@ docs/
     ├── B000140_foot_ik_p3_r5.md                  A000020-plan P3 피드백 5회차 (B000130 반영 확인 · 보간 결과를 변수에 담아 선 정리)
     ├── B000150_foot_ik_p3_r6.md                  A000020-plan P3 피드백 6회차 (풀이 E 발 회전 연결 확인 · 쿼터니언 변수 · 이펙터를 Transform 변수로)
     ├── B000160_warping_compare_p1-3_r1.md        A000030-plan 1.3 피드백 1회차 (GetMirrors 함수 — 출력 타입 · 실행 선 · MirrorPawns 변수 먼저)
-    └── B000170_warping_compare_p1-3_r2.md        A000030-plan 1.3 피드백 2회차 (Act_Move — 정의 노드와 호출 노드 · Get Forward Vector 옮겨 잇기)
+    ├── B000170_warping_compare_p1-3_r2.md        A000030-plan 1.3 피드백 2회차 (Act_Move — 정의 노드와 호출 노드 · Get Forward Vector 옮겨 잇기)
+    └── B000180_warping_compare_p1-3_r3.md        A000030-plan 1.3 피드백 3회차 (카메라 방향에 따라 느려짐 = 방향 벡터의 한 축만 연결)
 ```
 
 **왜 둘로 나누나** — 규칙은 모든 계획서가 참조하는 *기준*이고, 계획서는 *일회성 작업 기록*이다.

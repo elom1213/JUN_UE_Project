@@ -127,12 +127,13 @@ tags: [unreal, distance-matching, stride-warping, orientation-warping, compariso
 
 ```
 [정의 · 빨간색 · 하나]  Act_Move ─► Add Movement Input   (World Direction ← WorldDirection, Scale Value ← Scale)
-[호출 · 파란색 · 여러 개]  IA_Move [Triggered] ─► Act_Move(Forward, Y) ─► Act_Move(Right, X)
+[호출 · 파란색 · 여러 개]  IA_Move [Triggered] ─► Act_Move(WorldDirection = Forward, Scale = 입력 Y) ─► Act_Move(WorldDirection = Right, Scale = 입력 X)
 ```
 
 - 입력 핀은 정의 노드의 Details → **Inputs** 에서 만든다. 호출 노드는 빈 곳 우클릭 → `Act_Move` 검색으로 꺼낸다.
 - 지금 `Add Movement Input` 은 **두 개**(앞뒤 · 좌우)다. 하나만 정의 안으로 옮기고 하나는 지운다.
 - `Get Forward Vector` · `Get Right Vector` 는 `Add Movement Input` 에서 끊어 **호출 노드의 `World Direction`** 으로 옮겨 잇는다. 지우지 않는다.
+- **방향은 벡터를 통째로 잇는다**(노란색 핀 → 노란색 핀). X · Y · Z 로 쪼개서 한 성분만 이으면 카메라 방향에 따라 느려진다 — 쪼갰으면 핀 우클릭 → `Recombine Struct Pin`.
 - 이 단계에서 (c) 의 "자신에게 부르기" 까지 같이 해야 캐릭터가 움직인다. 정의만 만들면 입력이 끊긴 상태다.
 
 **(b) 전달 함수 하나** — 함수 `GetMirrors` (Pure, 출력 `Mirrors` : `BP_JUN_CharacterBase` 배열)
@@ -166,6 +167,7 @@ GetMirrors ─► Cast To BP_JUN_PlayerController ─(성공)─────► 
 > **피드백 기록**
 > - [B000160-review](../review/B000160_warping_compare_p1-3_r1.md) — 2026-12-19, `GetMirrors`: 자리는 맞음. 출력이 Boolean · 실행 선이 `Cast` 를 건너뜀 · 컨트롤러에 `MirrorPawns` 없음 → 같은 날 반영 확인(완료)
 > - [B000170-review](../review/B000170_warping_compare_p1-3_r2.md) — 2026-12-19, `Act_Move`: 입력 핀 · 연결 방향 맞음. 정의 노드와 호출 노드의 구분, `Get Forward Vector` 는 호출 쪽으로 옮겨 잇기 → 반영 대기
+> - [B000180-review](../review/B000180_warping_compare_p1-3_r3.md) — 2026-12-19, 카메라 방향에 따라 이동이 느림 = `Act_Move` 호출의 `World Direction` 에 Forward 의 Y · Right 의 X 만 이어짐 → `Recombine Struct Pin` 뒤 벡터 전체를 잇기, 반영 대기
 
 **(c) 입력 이벤트를 고친다** — 계산은 한 번만 하고, 같은 값을 자신과 거울에게 준다.
 
