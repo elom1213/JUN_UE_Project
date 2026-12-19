@@ -27,6 +27,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-19
 
+> [!summary] **A000030 1.3 피드백 2회차 — `Act_Move` 와 행동 이벤트** `#warping` `#blueprint` `#review`
+- 요청: "`Act_Move` 의 입력 핀을 Details 에서 만드는 게 맞는지, `Add Movement Input` 에 잇는 게 맞는지, 기존 `Get Forward Vector` 는 끊는지 모르겠다. 지금 상태를 보고 리뷰 문서를 써 달라".
+- 확인(`unreal-mcp`): `Act_*` 5개의 이름 · 입력 타입 ✅, 뒤는 아직 비었고 입력 이벤트는 예전 노드에 이어져 있다. B000160 의 3개(`MirrorPawns` · `Mirrors` 배열 · 실행 선) 반영 ✅.
+- 답: 셋 다 맞다. `Get Forward Vector` 는 지우지 않고 `IA_Move` 쪽 `Act_Move` 호출 노드로 옮겨 잇는다.
+- 한 일: [B000170-review](review/B000170_warping_compare_p1-3_r2.md) 작성, B000160 → `완료`, [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1)-(a) 에 정의 · 호출 구분 추가, README 트리. 블루프린트는 고치지 않았다.
+- 확인 못 한 것: PIE.
+
 > [!summary] **A000030 1.3 피드백 1회차 — `GetMirrors` 함수** `#warping` `#blueprint` `#review`
 - 요청: "`GetMirrors` 를 `BP_JUN_CharacterBase` 에 만들고 있는데 맞게 하고 있는지 진단하고 부연 설명을 해줘".
 - 확인(`unreal-mcp`): 함수 자리 ✅. 출력이 `NewParam`(Boolean), 실행 선이 `Cast` 를 거치지 않음, `BP_JUN_PlayerController` 에 `MirrorPawns` 변수가 없음. 블루프린트는 고치지 않았다.

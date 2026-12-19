@@ -2,7 +2,7 @@
 id: B000160-review
 title: A000030-plan 1.3 피드백 1회차 — GetMirrors 함수를 만드는 자리와 방법
 type: review
-status: 진행
+status: 완료
 created: 2026-12-19
 updated: 2026-12-19
 target: A000030-plan
@@ -13,9 +13,9 @@ tags: [unreal, blueprint, function, cast, player-controller, mirror, review]
 
 # B000160 — A000030-plan 1.3 피드백 1회차 (`GetMirrors` 함수)
 
-> **상태** 진행 (반영 대기 3개)
+> **상태** 완료 (2회차에서 전부 반영 확인)
 > **대상** [A000030-plan](../plan/A000030_locomotion_warping_compare_plan.md) 1.3 풀이 1)-(b) · **작업** 사용자, 에디터 · **피드백** 2026-12-19
-> **이전 회차** 없음
+> **이전 회차** 없음 · **다음 회차** [B000170-review](B000170_warping_compare_p1-3_r2.md)
 
 ---
 
@@ -83,6 +83,6 @@ tags: [unreal, blueprint, function, cast, player-controller, mirror, review]
 
 | 항목 | 상태 | 확인 회차 |
 |------|------|-----------|
-| 2.2 의 1 — `MirrorPawns` 변수 | ☐ | |
-| 2.2 의 2 — 출력 `Mirrors` 배열 | ☐ | |
-| 2.2 의 3 — 실행 선 | ☐ | |
+| 2.2 의 1 — `MirrorPawns` 변수 | ✅ | 2회차 (B000170) |
+| 2.2 의 2 — 출력 `Mirrors` 배열 | ✅ | 2회차 (B000170) |
+| 2.2 의 3 — 실행 선 | ✅ | 2회차 (B000170) |
