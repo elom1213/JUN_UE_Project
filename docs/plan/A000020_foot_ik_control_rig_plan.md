@@ -4,7 +4,7 @@ title: 발 · 지면 정렬 Control Rig (Foot IK) 작업 계획서
 type: plan
 status: 계획
 created: 2026-12-11
-updated: 2026-12-18
+updated: 2026-12-19
 engine: UE 5.8.4
 tags: [unreal, control-rig, foot-ik, ik, vivian, anim-layer]
 ---
@@ -251,7 +251,7 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 | `FootSoleOffset` | Float | **0** | 보정량 `dZ` 에 더하는 미세 조정값 (발이 묻히면 +, 뜨면 −). 발목 ~ 발바닥 높이(17cm)는 애니메이션의 발목 위치에 이미 들어 있어 따로 더하지 않는다 — 2026-12-17 정정, "P3 풀이" |
 | `MaxPelvisDrop` | Float | 40 | 골반을 최대 몇 cm 내릴지 |
 | `MaxFootAngle` | Float | 30 | 바닥 법선에 맞출 최대 각(도) |
-| `FootInterpSpeed` · `PelvisInterpSpeed` | Float | 15 · 8 | 보간 속도. 골반을 더 느리게 — 몸이 출렁이지 않게 |
+| `FootInterpSpeed` · `PelvisInterpSpeed` | Float | 15 · 8 | 보간 속도 — **클수록 빠르다**(풀이 D 의 표). 골반을 더 느리게 — 몸이 출렁이지 않게 |
 | `bDebugDraw` | Bool | false | 트레이스 선 · 맞은 점 · 법선 그리기 |
 
 **그래프 (Forwards Solve)** — 발마다 같은 블록을 두 번(L/R) 쓰거나 함수 `SolveFoot` 로 묶는다.
@@ -419,6 +419,17 @@ Forwards Solve → Set AnkleAnim_L → Set AnkleAnim_R → Set Translation(Hips)
 | 골반 | 아래 ⑧ | `PelvisInterpSpeed` | **켬** | 0 |
 
 - 계산식은 `결과 = Lerp(지난 값, 목표, Clamp(Δt × Blend, 0, 1))` 이다 (엔진 소스). 블루프린트의 `FInterp To` 와 같은 모양 — 남은 거리에 비례해 다가간다.
+  **`Blend` 는 시간이 아니라 초당 비율이라 클수록 빠르다.** 60fps 에서 한 프레임에 남은 거리의 `Blend ÷ 60` 만큼 간다.
+
+  | `Blend` (60fps, 0 → 10) | 한 프레임의 비율 | 1프레임 | 2프레임 | 3프레임 | 6프레임 (0.1초) | 90% 까지 |
+  |---|---|---|---|---|---|---|
+  | 2 | 3.3% | 0.33 | 0.66 | 0.97 | 1.84 | 1.13초 |
+  | 8 (골반 시작값) | 13.3% | 1.33 | 2.49 | 3.49 | 5.76 | 0.28초 |
+  | 15 (발 시작값) | 25% | 2.50 | 4.38 | 5.78 | 8.22 | 0.15초 |
+  | 60 이상 | 100% | 10 | 10 | 10 | 10 | 즉시 |
+
+  **화면에서는 반대로 보일 수 있다.** 이 노드가 늦추는 것은 발이 아니라 보정량이다. `Blend` 가 작으면 턱에서 보정이 늦어 발이 캡슐을 따라 툭 올라간 뒤 천천히 내려온다.
+  표는 식으로 계산한 값이다. 풀이는 `JUN_Study` 의 `Graphics/005243_accumulate_lerp_blend_vs_speed_frame_by_frame.md`.
   `Integrate Delta Time` 을 **끄면** `Blend` 가 그대로 비율이 되어, 15 를 넣으면 보간 없이 한 프레임에 목표로 간다.
 - ⑥ 의 `B.Z` 는 이제 ⑤ 가 아니라 **왼발 보간 노드의 `Result`** 를 받는다.
 
@@ -481,6 +492,7 @@ If(R) ─┘                                                     Get Transform(H
 | 골반을 내렸는데 발도 같이 내려간다 | 발목을 골반 **뒤에** 읽고 있다 | 실행 순서 — `Set AnkleAnim_*` 가 `Set Translation(Hips)` 앞에 있는가 |
 | 다리가 완전히 펴져 "쭉" 뻗는다 | 골반이 덜 내려갔다 | `MaxPelvisDrop` 을 키우거나 골반 보간 속도를 올린다 |
 | 보간이 없는 것처럼 툭 튄다 | `Integrate Delta Time` 이 꺼져 있다 | 세 보간 노드 모두 켠다 |
+| 턱에서 발이 캡슐을 따라 툭 올라갔다가 천천히 바닥으로 내려온다 | `FootInterpSpeed` 가 작아 보정이 늦다 | 값을 **키운다** (시작값 15). 줄이면 더 심해진다 |
 | 서 있을 때는 맞는데 걸어서 턱을 넘을 때 **발만** 툭 튄다 | 발 보간 노드의 `Result` 가 `Minimum` 으로만 가고, ⑥ 의 `B.Z` 는 보간 전 값(⑤)을 받고 있다 | ⑥ 의 `B.Z` ← 보간 노드의 `Result`, `Minimum` ← ⑤ · ⑤′ ([B000130-review](../review/B000130_foot_ik_p3_r4.md)) |
 | 양발이 다 높은 곳에 있으면 몸이 떠오른다 | ⑧ `Clamp` 의 `Maximum` 이 0 이 아니다 | `Maximum` = 0 (선을 잇지 않는다) |
 | `Alpha` 를 0 으로 해도 포즈가 바뀐다 | 골반 쪽에 `Alpha` 를 안 곱했다 | ⑨ |

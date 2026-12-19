@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -24,6 +24,16 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 > 에셋 없는 변경은 `origin/main` 기반 임시 브랜치로 푸시한 뒤 로컬 `main` 에 병합한다.
 
 ---
+
+## 2026-12-19
+
+> [!summary] **Foot IK — `Accumulate Lerp` 의 `Blend` 와 보간 속도 풀이** `#foot-ik` `#control-rig` `#plan`
+- 요청: "`Blend` 가 작으면 빠르고 크면 느리게 보간되던데 관계가 이해가 안 간다. 60fps 에서 프레임마다 출력값을 비교해 달라. 공부 문서를 만들고 계획서도 필요하면 갱신".
+- 확인(5.8 엔진 소스): `Blend` 는 초당 비율이라 **클수록 빠르다** — 관찰과 반대. 0 이면 `FInterp To` 와 달리 움직이지 않는다.
+- 확인(`CR_Vivian_FootIK.uasset` 10:48 저장본): 보간 노드 5개 모두 `Integrate Delta Time` 켬. **`FootInterpSpeed` 기본값이 2** 다(계획 시작값 15, 어제는 15). `PelvisInterpSpeed` 는 8. 에셋은 고치지 않았다.
+- 추정: 늦춰지는 것은 발이 아니라 보정량이라, 값이 작으면 턱에서 발이 캡슐을 따라 즉시 튀어 "빠르게" 보였을 수 있다.
+- 한 일: `JUN_Study` 의 `Graphics/005243_accumulate_lerp_blend_vs_speed_frame_by_frame.md` 작성, [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) 풀이 D 에 프레임별 표 · 변수 표 · "자주 막히는 곳" 한 줄 추가.
+- 확인 못 한 것: PIE 를 돌리지 않았다. 표는 식으로 계산한 값이다.
 
 ## 2026-12-18
 
