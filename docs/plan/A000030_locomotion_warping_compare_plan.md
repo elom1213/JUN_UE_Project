@@ -87,7 +87,7 @@ tags: [unreal, distance-matching, stride-warping, orientation-warping, compariso
 
 | ☐ | 작업 |
 |---|------|
-| ☐ | `BP_JUN_PlayerController` 에 `MirrorPawns`(Pawn 배열). 이동 · 점프 · 스프린트 입력을 조작 중인 캐릭터와 **배열의 캐릭터에도 똑같이** 전달 |
+| ☐ | `BP_JUN_CharacterBase` 에 `MirrorPawns`(캐릭터 배열, 레벨에서 지정). 이동 · 점프 · 스프린트 입력을 조작 중인 캐릭터와 **배열의 캐릭터에도 똑같이** 전달 |
 | ☐ | 거울 캐릭터는 AI Controller 로 빙의(Auto Possess AI = Placed in World) — 컨트롤러가 있어야 이동 입력이 캐릭터 무브먼트에 들어간다. 스트레이프 모드에서는 컨트롤 회전도 플레이어와 같게 맞춘다 |
 | ☐ | 머리 위 라벨(Text Render) — `AnimFeatures` 를 문자열로 (`OFF` / `DM SW OW IK`) |
 | ☐ | 두 캐릭터는 옆으로 200cm 떨어뜨리고, 서로 Pawn 충돌 · 발 IK 트레이스를 무시 |
@@ -105,11 +105,11 @@ tags: [unreal, distance-matching, stride-warping, orientation-warping, compariso
 ```
 [플레이어가 조작하는 BP_Vivian]                                  [거울 BP_Vivian — AI Controller 가 빙의]
  IA_Move  → 방향 계산 → Act_Move(self)  ──┐
- IA_Jump  →             Act_Jump(self)    ├─ For Each (PlayerController.MirrorPawns) ─► Act_Move / Act_Jump / …
+ IA_Jump  →             Act_Jump(self)    ├─ For Each (내 MirrorPawns) ─► Act_Move / Act_Jump / …
  IA_Sprint →            Act_SetSprint(self)┘                                              (같은 값으로 호출)
 ```
 
-**고칠 에셋은 넷** — `BP_JUN_CharacterBase` · `BP_JUN_PlayerController` · `BP_Vivian`(값만) · 레벨 `LVL_JUN_AnimTest`.
+**고칠 에셋은 둘** — `BP_JUN_CharacterBase` · 레벨 `LVL_JUN_AnimTest`(놓은 캐릭터의 값). `BP_JUN_PlayerController` 는 쓰지 않는다(2026-12-19 변경, 2)).
 
 ##### 1) `BP_JUN_CharacterBase` — 입력과 행동을 나눈다
 
@@ -139,30 +139,22 @@ tags: [unreal, distance-matching, stride-warping, orientation-warping, compariso
 **(b) 전달 함수 하나** — 함수 `GetMirrors` (Pure, 출력 `Mirrors` : `BP_JUN_CharacterBase` 배열)
 
 ```
-Get Controller → Cast To BP_JUN_PlayerController → MirrorPawns   (Cast 실패 = 내가 거울이다 → 빈 배열)
+GetMirrors ─► Return Node (Mirrors ← 내 변수 MirrorPawns)
 ```
 
-- **거울 캐릭터는 AI Controller 가 빙의하므로 Cast 가 실패한다.** 그래서 거울이 다시 거울에게 전달하는 일(무한 반복)이 생기지 않는다.
+- **거울 캐릭터는 자기 `MirrorPawns` 를 비워 둔다.** 그래서 거울이 다시 거울에게 전달하는 일(무한 반복)이 생기지 않는다.
 
-**만드는 순서** (2026-12-19 보강) — 함수는 `BP_JUN_CharacterBase` 에, 목록 변수는 `BP_JUN_PlayerController` 에 있다. **변수를 먼저 만들어야** `Cast` 뒤에서 꺼낼 수 있다.
+**만드는 순서** (2026-12-19 변경 — 목록이 컨트롤러에서 캐릭터로 옮겨 와 `Cast` 가 없어졌다)
 
 | 순서 | 어디 | 할 일 |
 |------|------|-------|
-| ① | `BP_JUN_PlayerController` | 변수 `MirrorPawns` — 타입 `BP_JUN_CharacterBase` → Object Reference, 타입 옆 컨테이너 아이콘에서 **Array**. 컴파일 |
-| ② | `BP_JUN_CharacterBase` | Functions → `+` → `GetMirrors`. Details 의 Outputs 에 `Mirrors` — 타입 `BP_JUN_CharacterBase` Object Reference **Array** |
-| ③ | `GetMirrors` 그래프 | `Get Controller` → `Cast To BP_JUN_PlayerController` 의 `Object` |
-| ④ | 〃 | 실행 선: 함수 입구 → `Cast` → (성공) `Return Node` |
-| ⑤ | 〃 | `Cast` 의 `As BP JUN Player Controller` 핀을 끌어 놓고 **`Get Mirror Pawns`** → `Return Node` 의 `Mirrors` |
-| ⑥ | 〃 | `Cast Failed` → **`Return Node` 하나 더**(우클릭 → `Add Return Node`). `Mirrors` 에 아무것도 잇지 않는다 = 빈 배열 |
-| ⑦ | 함수 Details | **Pure ✅** → 부르는 쪽에서 실행 선 없이 `For Each Loop` 의 `Array` 에 바로 잇는다 |
+| ① | `BP_JUN_CharacterBase` | 변수 `MirrorPawns` — 타입 `BP_JUN_CharacterBase` Object Reference **Array**, **Instance Editable ✅**, 범주 `Debug`. 기본값은 비움. 컴파일 |
+| ② | `GetMirrors` 그래프 | `Get Controller` · `Cast To BP_JUN_PlayerController` · 실패 쪽 `Return Node` 를 지운다 |
+| ③ | 〃 | 함수 입구 → `Return Node`, `Mirrors` ← `Get MirrorPawns` |
+| ④ | 함수 Details | **Pure ✅** 는 그대로 |
 
-```
-GetMirrors ─► Cast To BP_JUN_PlayerController ─(성공)─────► Return Node (Mirrors ← As BP JUN Player Controller 의 MirrorPawns)
- Get Controller ─► Object                     └(Cast Failed)─► Return Node (Mirrors = 비움)
-```
-
-- 이 함수는 **목록만 돌려준다.** 전달은 (c) 의 `For Each Loop` 가 한다.
-- 2) 에서 목록을 채우기 전에는 조작 캐릭터도 빈 배열을 받는다 — 거울이 안 움직여도 정상이다.
+- 이 함수는 **목록만 돌려준다.** 전달은 (c) 의 `For Each Loop` 가 한다. `GetMirrors` 를 부르는 (c) 의 노드는 고치지 않는다.
+- 3) 에서 레벨의 조작 캐릭터에 거울을 지정하기 전에는 빈 배열이다 — 거울이 안 움직여도 정상이다.
 
 > **피드백 기록**
 > - [B000160-review](../review/B000160_warping_compare_p1-3_r1.md) — 2026-12-19, `GetMirrors`: 자리는 맞음. 출력이 Boolean · 실행 선이 `Cast` 를 건너뜀 · 컨트롤러에 `MirrorPawns` 없음 → 같은 날 반영 확인(완료)
@@ -212,26 +204,38 @@ Event Tick → FeatureLabel.Set World Rotation ← Find Look at Rotation(Start =
 - 라벨은 **한쪽 면만 보인다.** `Tick` 의 한 줄이 글자를 늘 카메라 쪽으로 돌린다. 글자가 거울처럼 뒤집혀 보이면 결과 회전의 Yaw 에 180 을 더한다.
 - 토글 키(1.2)를 만들 때는 `AnimFeatures` 를 바꾼 **뒤에** `UpdateFeatureLabel` 을 다시 부른다.
 
-##### 2) `BP_JUN_PlayerController` — 거울 목록을 채우고 충돌을 끈다
+##### 2) 거울 목록은 레벨에서 지정하고, 충돌은 캐릭터가 끈다
 
-| 종류 | 이름 | 설정 |
-|------|------|------|
-| 변수 | `MirrorPawns` | `BP_JUN_CharacterBase` (Object Reference) **배열** — 1)-(b) 의 ① 에서 만들었으면 그대로 쓴다 |
+**목록** — 실행 중에 찾지 않는다. 3) 에서 조작 캐릭터의 `MirrorPawns` 에 거울을 **직접 지정**한다(직접 참조).
+
+**충돌** — `BP_JUN_CharacterBase` 의 Event Graph:
 
 ```
-Event BeginPlay (지금 있는 Add Mapping Context 뒤에)
-  → Get All Actors Of Class (BP_JUN_CharacterBase)
-  → For Each Loop
-        Branch (Array Element != Get Controlled Pawn)
-          True → MirrorPawns.Add(Array Element)
-               → (Get Controlled Pawn → Cast To Character).CapsuleComponent . Ignore Actor when Moving(Actor = Array Element, Should Ignore = ✅)
-               → Array Element.CapsuleComponent . Ignore Actor when Moving(Actor = Get Controlled Pawn, Should Ignore = ✅)
+Event BeginPlay (지금 있는 것 뒤에)
+  → For Each Loop (Array ← MirrorPawns)
+        Is Valid (Array Element)
+          Is Valid → 내 CapsuleComponent . Ignore Actor when Moving(Actor = Array Element, Should Ignore = ✅)
+                   → Array Element 의 CapsuleComponent . Ignore Actor when Moving(Actor = Self, Should Ignore = ✅)
 ```
 
-- **"조작 중인 캐릭터가 아닌 것은 전부 거울"** 로 잡는다. 나중에 비교에 끼지 않는 캐릭터를 레벨에 놓게 되면, 그때 Actor Tag `Mirror` 로 거르도록 바꾼다.
 - `Ignore Actor when Moving` 은 **양쪽 다** 불러야 한다 — 한쪽만 부르면 다른 쪽 캡슐은 여전히 막힌다.
-- **`BeginPlay` 순서 주의** — 컨트롤러의 `BeginPlay` 때 `Get Controlled Pawn` 이 아직 비어 있으면(빙의 전) 조작 캐릭터까지 거울 목록에 들어간다.
-  PIE 에서 `MirrorPawns` 개수가 1 이 아니라 2 로 나오면 위 묶음을 **`Event On Possess`** (컨트롤러의 이벤트) 뒤로 옮긴다.
+- 거울은 목록이 비어 있어 이 묶음이 아무 일도 하지 않는다. 빙의와 무관하므로 `BeginPlay` 순서 문제도 없다.
+
+**`BP_JUN_PlayerController` 에서 걷어낼 것** — `Get All Actors Of Class` 와 그 뒤 노드, 변수 `MirrorPawns`. `Add Mapping Context` 는 남긴다.
+순서는 1)-(b) 의 ① ~ ③ 을 먼저 하고, 그 다음에 변수를 지운다(먼저 지우면 `GetMirrors` 가 컴파일 오류).
+
+**왜 `Get All Actors Of Class` 를 뺐나** (2026-12-19)
+
+| 방법 | 비용 | 언제 쓰나 |
+|------|------|-----------|
+| **직접 참조** — 레벨에서 지정 ✅ | 검색 0 | 대상이 **레벨에 미리 놓여** 있고 정해져 있다 — 지금 |
+| **등록** — 대상이 `BeginPlay` 에서 관리자의 배열에 자기를 넣고(`Add Unique`) `EndPlay` 에서 뺀다 | 태어날 때 한 번 | **실행 중에 생기고 사라지는** 대상 (적 · 아이템). 관리자는 `Game State` 의 컴포넌트, C++ 이면 `World Subsystem` |
+| **오버랩 이벤트** · `Sphere Overlap Actors` | 범위 안만 | "근처에 있는 것" |
+| `Get All Actors Of Class` | 그 클래스의 개수에 비례 + 매번 배열 생성 | 에디터 도구, 시작할 때 한 번 쓰는 시제품 |
+
+- 5.8 소스에서 이 노드는 게임 빌드 기준 **레벨의 전체 액터가 아니라 그 클래스의 객체만** 모은다(`EngineUtils.h` `FActorIteratorState` → `GetObjectsOfClass`).
+  `BeginPlay` 에서 캐릭터 2명을 한 번 찾는 비용은 무시할 수준이다. 무거워지는 것은 `Tick` 처럼 **자주** 부르거나 개수가 많을 때다.
+- 그래도 바꾼 이유는 성능보다 구조다 — 나중에 생긴 캐릭터는 못 찾고, 비교와 무관한 캐릭터까지 거울이 되며, 빙의 시점에 따라 조작 캐릭터가 섞인다.
 
 ##### 3) 레벨 — 캐릭터 둘을 패드에 놓는다
 
@@ -242,6 +246,7 @@ P1 에서 만든 패드 위치([P1 배치 결과](#p1-배치-결과-2026-12-18-u
 | **조작** (`ON`) | (−1140, 1425) · 0 | **Player 0** | (상관없음) | 켜 볼 기능만 ✅ |
 | **거울** (`OFF`) | (−1140, 1225) · 0 | Disabled | **Placed in World** (기본값) | 전부 ✗ |
 
+- **거울 지정** — 조작 캐릭터를 선택 → Details → `Debug` → `MirrorPawns` → `+` → 스포이트로 거울 캐릭터를 찍는다. **거울의 `MirrorPawns` 는 비워 둔다.**
 - Z 는 바닥에 닿게 (`End` 키로 바닥에 붙인다). Yaw 0 = 주로 방향(+X).
 - **조작 쪽을 `ON` 으로 둔 이유** — 토글 키(1.2)는 조작 중인 캐릭터의 기능을 바꾼다. 거울은 "아무것도 안 켠 기준" 으로 고정해 두는 편이 비교가 쉽다.
 - 레벨에 놓은 캐릭터가 `Player 0` 을 자동 빙의하면 게임 모드는 `PlayerStart` 에 새 캐릭터를 만들지 않는다 — **그렇게 알고 있으나 이 프로젝트에서 직접 보지는 않았다.**
@@ -268,13 +273,13 @@ P1 에서 만든 패드 위치([P1 배치 결과](#p1-배치-결과-2026-12-18-u
 
 | ☐ | 확인 | 기대 |
 |---|------|------|
-| ☐ | 컴파일 (두 블루프린트) | 오류 · 경고 0 |
+| ☐ | 컴파일 (`BP_JUN_CharacterBase` · `BP_JUN_PlayerController`) | 오류 · 경고 0 |
 | ☐ | PIE 시작 | 캐릭터가 **둘**(셋이 아니다). 머리 위에 `OFF` 와 켠 기능 이름 |
-| ☐ | 컨트롤러의 `MirrorPawns` 개수 (Print String 또는 디버거) | **1** |
+| ☐ | `MirrorPawns` 개수 (레벨의 Details) | 조작 **1** · 거울 **0** |
 | ☐ | W 로 주로를 끝까지 달리기 | 둘이 **나란히** 간다. 20m 에서 앞뒤 차이가 눈금 한 칸(1m) 안 |
 | ☐ | 점프 · 스프린트 · 공격 | 둘이 같은 프레임에 같은 동작 |
 | ☐ | 두 캐릭터를 서로 겹치게 걷기 (A · D) | 밀리지 않고 통과한다 |
-| ☐ | 거울이 가만히 서 있다 | 거울에 컨트롤러가 없는 것 — 디테일의 `Auto Possess AI` 가 `Disabled` 인지 본다 |
+| ☐ | 거울이 가만히 서 있다면 | 조작 캐릭터의 `MirrorPawns` 가 비었거나, 거울에 컨트롤러가 없는 것(`Auto Possess AI` 가 `Disabled`) |
 
 > **확인 수준** — 4) 의 표는 엔진 소스와 설정 파일에서 읽었다. 1) ~ 3) 의 블루프린트는 **에디터에서 만들어 보지 않은 설계**다.
 > 두 캐릭터가 조금씩 어긋나는 것은 정상 범위다(같은 프레임에 같은 입력을 받지만 틱 순서가 다르다) — 어긋남이 커서 비교가 어려우면 위 "확인 수준" 의 녹화 재생으로 보완한다.

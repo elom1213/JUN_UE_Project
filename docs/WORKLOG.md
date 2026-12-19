@@ -27,6 +27,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-19
 
+> [!summary] **A000030 1.3 — `Get All Actors Of Class` 를 직접 참조로 교체 · 계획서 노드 추천 규칙** `#warping` `#blueprint` `#optimization` `#plan`
+- 요청: "`Get All Actors Of Class` 는 무거워서 실제 게임에서 잘 안 쓰이는 걸로 안다. 더 가벼운 노드를 추천해 달라. 앞으로 계획서에는 실제 게임에서 쓰이고 최적화에 맞는 노드를 위주로 언급하라".
+- 확인(5.8 엔진 소스): 게임 빌드에서 이 노드는 전체 액터가 아니라 그 클래스의 객체만 모은다. `BeginPlay` 에 한 번이면 무시할 비용이고, `Tick` 호출 · 많은 개수에서 무거워진다.
+- 판단: 거울은 레벨에 미리 놓인 정해진 대상이라 **직접 참조**로 바꾼다. `MirrorPawns` 를 컨트롤러에서 `BP_JUN_CharacterBase`(Instance Editable)로 옮기면 `Cast` 와 빙의 순서 문제도 없어진다.
+- 한 일: [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.3 풀이 1)-(b) · 2) · 3) · 6) 수정, `CLAUDE.md` 에 노드 추천 규칙 추가. 블루프린트는 고치지 않았다.
+- 확인 못 한 것: 바꾼 구조를 에디터에서 만들거나 PIE 로 돌려 보지 않았다.
+
 > [!summary] **A000030 1.3 피드백 3회차 — 카메라 방향에 따라 이동이 느려지는 원인** `#warping` `#blueprint` `#review`
 - 요청: "B000170 의 2.2 가 잘 됐는지 진단. 카메라가 월드 ±Y 를 보면 아주 느리고 ±X 를 보면 정상이다. 원인과 해결법 정리".
 - 원인(`unreal-mcp`): `Act_Move` 호출의 `World Direction` 에 벡터 전체가 아니라 Forward 의 Y · Right 의 X 만 이어졌다. 입력 크기가 sin(Yaw) 의 크기 로 줄고, 무브먼트가 그만큼 최대 속도를 낮춘다.
