@@ -27,6 +27,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-19
 
+> [!summary] **쌍둥이 완성 · 발 IK 스위치 연결 방법** `#foot-ik` `#warping` `#anim-blueprint` `#plan`
+- 요청: "둘이 같이 움직인다. 이제 발 IK 스위치 연결 방법을 알려 달라".
+- 확인(`unreal-mcp`): `Vivian_Play` = `Player 0`. 템플릿의 `Character` 는 엔진 `Character` 타입이라 `AnimFeatures` 를 꺼낼 수 없다. 두 캐릭터 모두 `bFootIK` 는 꺼져 있다.
+- 한 일: [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P2 풀이에 "스위치 연결"(타입 변경 → Property Access → 레벨 값 → 비교 위치) 추가, [B000210](review/B000210_warping_compare_p1-3_r6.md) → `완료`, B000200 반영 결과. 에셋은 고치지 않았다.
+- 확인 못 한 것: 안내한 연결을 에디터에서 만들어 보지 않았다.
+
 > [!summary] **A000030 1.3 피드백 6회차 — 플레이하면 새 Vivian 이 생기고 둘은 안 움직임** `#warping` `#level` `#review`
 - 요청: "`LVL_JUN_AnimTest` 를 보고 진단하라. `BP_Vivian` 을 두 개 두고 시작하면 둘은 안 움직이고 새 Vivian 이 등장한다".
 - 원인(`unreal-mcp` · 5.8 소스): `Vivian_Play` 의 `Auto Possess Player` 가 `Disabled` 라 게임 모드가 조작용 폰을 새로 만든다. `MirrorPawns` 지정과 블루프린트는 맞다.

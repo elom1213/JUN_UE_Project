@@ -188,7 +188,7 @@ GetMirrors ─► Return Node (Mirrors ← 내 변수 MirrorPawns)
 > - [B000180-review](../review/B000180_warping_compare_p1-3_r3.md) — 2026-12-19, 카메라 방향에 따라 이동이 느림 = `Act_Move` 호출의 `World Direction` 에 Forward 의 Y · Right 의 X 만 이어짐 → `Recombine Struct Pin` 뒤 벡터 전체를 잇기 → 반영 확인(완료)
 > - [B000190-review](../review/B000190_warping_compare_p1-3_r4.md) — 2026-12-19, `BeginPlay` 컴파일 오류 = 캐릭터에 `MirrorPawns` 가 없어 컨트롤러의 변수를 꺼냄. 두 번째 `Ignore Actor when Moving` 의 `Actor` 도 비어 있음 → 반영 확인, 컨트롤러 변수 정리만 남음
 > - [B000200-review](../review/B000200_warping_compare_p1-3_r5.md) — 2026-12-19, 캐릭터 블루프린트 완료 확인. `GetMirrors` 는 지우고 변수를 직접 읽음. 다음은 3) 레벨 배치
-> - [B000210-review](../review/B000210_warping_compare_p1-3_r6.md) — 2026-12-19, 새 캐릭터가 하나 더 생기고 둘은 안 움직임 = `Vivian_Play` 의 `Auto Possess Player` 가 `Disabled` → 반영 대기
+> - [B000210-review](../review/B000210_warping_compare_p1-3_r6.md) — 2026-12-19, 새 캐릭터가 하나 더 생기고 둘은 안 움직임 = `Vivian_Play` 의 `Auto Possess Player` 가 `Disabled` → 반영 확인, **둘이 같이 움직임(PIE, 사용자)**
 
 **(c) 입력 이벤트를 고친다** — 계산은 한 번만 하고, 같은 값을 자신과 거울에게 준다.
 

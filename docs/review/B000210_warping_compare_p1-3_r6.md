@@ -2,7 +2,7 @@
 id: B000210-review
 title: A000030-plan 1.3 피드백 6회차 — 캐릭터가 셋 = 조작 캐릭터의 Auto Possess Player 가 Disabled
 type: review
-status: 진행
+status: 완료
 created: 2026-12-19
 updated: 2026-12-19
 target: A000030-plan
@@ -13,7 +13,7 @@ tags: [unreal, auto-possess, player-start, game-mode, level-setup, review]
 
 # B000210 — A000030-plan 1.3 피드백 6회차 (새 Vivian 이 등장한다)
 
-> **상태** 진행 (반영 대기 1개)
+> **상태** 완료 (2026-12-19, 사용자가 PIE 에서 둘이 같이 움직이는 것을 확인)
 > **대상** [A000030-plan](../plan/A000030_locomotion_warping_compare_plan.md) 1.3 풀이 3) · **작업** 사용자, 에디터 · **피드백** 2026-12-19
 > **이전 회차** [B000200-review](B000200_warping_compare_p1-3_r5.md) (5회차)
 
@@ -78,4 +78,4 @@ tags: [unreal, auto-possess, player-start, game-mode, level-setup, review]
 
 | 항목 | 상태 | 확인 회차 |
 |------|------|-----------|
-| 2.1 — `Vivian_Play` 의 Auto Possess Player = `Player 0` | ☐ | |
+| 2.1 — `Vivian_Play` 의 Auto Possess Player = `Player 0` | ✅ 레벨 값 확인 · 사용자 PIE 확인 | 2026-12-19 |

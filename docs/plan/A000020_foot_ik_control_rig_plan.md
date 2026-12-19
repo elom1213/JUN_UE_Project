@@ -216,7 +216,60 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 | **[A000030-plan](A000030_locomotion_warping_compare_plan.md) 1.1 을 만들 때** | 같은 함수 맨 앞에 `Set bUseFootIK` ← **Property Access** `Character.AnimFeatures.bFootIK` 를 더한다. 그 뒤의 노드 ① ~ ⑤ 는 고치지 않는다 |
 
 > **이름이 두 가지다** — 이 계획서는 `bUseFootIK`, A000030-plan 의 구조체 필드는 `bFootIK` 이다. **같은 스위치**이고, 애님 블푸 변수는 `bUseFootIK`, 구조체 필드는 `bFootIK` 로 둔다(A000030 의 다른 필드 `bStrideWarping` 등과 맞춤).
-> A000030 단계에서 `Property Access` 가 `AnimFeatures` 까지 닿으려면 템플릿의 `Character` 변수 타입이 엔진 `Character` 가 아니라 `BP_JUN_CharacterBase` 여야 한다 — 그 변경은 A000030 에서 다룬다.
+> A000030 단계에서 `Property Access` 가 `AnimFeatures` 까지 닿으려면 템플릿의 `Character` 변수 타입이 엔진 `Character` 가 아니라 `BP_JUN_CharacterBase` 여야 한다 — 바로 아래 "스위치 연결" 에서 바꾼다.
+
+##### 스위치 연결 — `AnimFeatures.bFootIK` → `bUseFootIK` (2026-12-19)
+
+[A000030-plan](A000030_locomotion_warping_compare_plan.md) 의 쌍둥이가 같이 움직인 뒤에 한다. **고칠 블루프린트는 `ABP_Template_Humanoid` 하나**이고, Control Rig 와 `ABP_Vivian_Layers` 는 건드리지 않는다.
+
+```
+레벨의 캐릭터 AnimFeatures.bFootIK ─► (Property Access) ─► 템플릿 bUseFootIK ─► [지금 있는 계산] ─► FootIKAlpha ─► Control Rig
+```
+
+**① Event Graph — `Character` 를 우리 캐릭터 타입으로.** 엔진의 `Character` 에는 `AnimFeatures` 가 없어서, 타입을 바꿔야 꺼낼 수 있다.
+
+| 순서 | 할 일 |
+|------|-------|
+| 1 | My Blueprint 에서 변수 `Character` → Details → Variable Type → **`BP JUN Character Base`** → Object Reference. 선이 끊긴다는 경고가 나오면 진행한다 |
+| 2 | Event Graph 의 `Cast To Character` 를 지우고 **`Cast To BP_JUN_CharacterBase`** 를 놓는다 |
+| 3 | `Event Blueprint Initialize Animation` → `Cast` → `Set Character` → `Set MovementComponent` 로 실행 선을 잇는다. `Object` ← `Try Get Pawn Owner` |
+| 4 | `As BP JUN Character Base` → `Set Character` 의 입력, 그리고 `Get Character Movement` 의 `Target` → `Set MovementComponent` |
+| 5 | 컴파일 → PIE. **여기서는 달라지는 것이 없어야 한다** (걷기 · 점프가 예전과 같다) |
+
+**② `Blueprint Thread Safe Update Animation` — 맨 앞에 노드 두 개.**
+
+| 순서 | 할 일 |
+|------|-------|
+| 1 | 빈 곳 우클릭 → **Property Access** → 경로 `Character` → `AnimFeatures` → `bFootIK` |
+| 2 | `bUseFootIK` 를 끌어 **Set bUseFootIK** → 입력 ← 1 의 `Value` |
+| 3 | 함수 입구 → **`Set bUseFootIK`** → `Set Velocity`. 그 뒤는 그대로 둔다 |
+| 4 | 컴파일 — 경고 0 |
+
+**③ 레벨 `LVL_JUN_AnimTest` — 한쪽만 켠다.**
+
+| | `AnimFeatures` → `bFootIK` | 라벨 | 위치 (큰 계단 22.5cm 앞, 계단은 +X) |
+|---|------|------|------|
+| `Vivian_Play` | ✅ | `IK` | (535, −450, 83) · Yaw 0 |
+| `Vivian_Mirror` | ✗ | `OFF` | (535, −350, 83) · Yaw 0 |
+
+- 이 계단은 폭 300(y −550 ~ −250)이라 둘이 **같은 단을 나란히** 오른다. 바닥 높이 0 을 트레이스로 확인했다.
+- 블루프린트의 기본값이 아니라 **레벨에 놓은 캐릭터**에서 바꾼다.
+
+**확인하는 법**
+
+| ☐ | 확인 | 기대 |
+|---|------|------|
+| ☐ | 평지에 서기 | 둘이 거의 같다 — 평지에서는 보정할 것이 없다. 고장이 아니다 |
+| ☐ | W 로 계단을 오르다가 **중간에 멈추기** (양발이 다른 단에 걸리게) | `IK` 는 두 발이 각자의 단에 닿고 골반이 내려간다. `OFF` 는 한 발이 뜨거나 묻힌다 |
+| ☐ | 점프 | `IK` 도 공중에서는 원래 포즈. 착지하면 다시 붙는다 |
+
+- **②까지만 하면 둘 다 발 IK 가 꺼진다.** `AnimFeatures` 의 기본값이 전부 ✗ 라서다 → ③.
+- 이제 `bUseFootIK` 는 **매 프레임 덮어써진다.** 템플릿 · `ABP_Vivian` 의 기본값 true 는 더 이상 쓰이지 않는다.
+- 애님 블푸 편집 창의 미리보기에는 우리 캐릭터가 없어 `Cast` 가 실패하고 값이 false 다 — 미리보기에서 발 IK 가 안 보이는 것은 정상이다. Control Rig 자체는 `CR_Vivian_FootIK` 편집 창에서 본다.
+- `Set bUseFootIK` 를 Event Graph 에 두지 않는다. 같은 함수의 앞에 두어야 **같은 프레임**의 계산에 쓰이고, 작업 스레드에서 돈다.
+- 의존 방향은 그대로다 — 템플릿과 `BP_JUN_CharacterBase` 는 둘 다 `000000_Common` 에 있다. `BP_Vivian` 으로 Cast 하지 않는다.
+
+> **확인 수준** — 현재 노드 · 변수 · 계단 좌표는 `unreal-mcp` 로 읽었다(2026-12-19). 위 연결은 에디터에서 만들어 보지 않은 안내다.
 
 **확인하는 법**
 
