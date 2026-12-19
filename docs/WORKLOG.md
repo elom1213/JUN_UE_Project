@@ -27,6 +27,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-19
 
+> [!summary] **A000030 1.3 피드백 6회차 — 플레이하면 새 Vivian 이 생기고 둘은 안 움직임** `#warping` `#level` `#review`
+- 요청: "`LVL_JUN_AnimTest` 를 보고 진단하라. `BP_Vivian` 을 두 개 두고 시작하면 둘은 안 움직이고 새 Vivian 이 등장한다".
+- 원인(`unreal-mcp` · 5.8 소스): `Vivian_Play` 의 `Auto Possess Player` 가 `Disabled` 라 게임 모드가 조작용 폰을 새로 만든다. `MirrorPawns` 지정과 블루프린트는 맞다.
+- 한 일: [B000210-review](review/B000210_warping_compare_p1-3_r6.md) 작성, B000200 반영 결과, [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 의 잘못된 대처(`Default Pawn Class` = `None`) 정정, README 트리. 레벨은 고치지 않았다.
+- 확인 못 한 것: PIE.
+
 > [!summary] **A000030 1.3 피드백 5회차 — 캐릭터 블루프린트 확인 · 레벨 배치 안내** `#warping` `#blueprint` `#review`
 - 요청: "B000190 대로 고쳤으니 확인하라. 이후 할 작업을 설명하라. 당장의 목적은 디버그용 캐릭터가 같이 움직이는 것을 보는 것".
 - 확인(`unreal-mcp` · 로그 · 5.8 소스): `BP_JUN_CharacterBase` 반영 ✅, 컴파일 오류 없음. `GetMirrors` 는 지우고 변수를 직접 읽게 바꿨다. 컨트롤러의 `MirrorPawns` 만 남아 있다(무해).

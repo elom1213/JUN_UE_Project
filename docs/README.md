@@ -44,7 +44,8 @@ docs/
     ├── B000170_warping_compare_p1-3_r2.md        A000030-plan 1.3 피드백 2회차 (Act_Move — 정의 노드와 호출 노드 · Get Forward Vector 옮겨 잇기)
     ├── B000180_warping_compare_p1-3_r3.md        A000030-plan 1.3 피드백 3회차 (카메라 방향에 따라 느려짐 = 방향 벡터의 한 축만 연결)
     ├── B000190_warping_compare_p1-3_r4.md        A000030-plan 1.3 피드백 4회차 (컴파일 오류 = 컨트롤러의 MirrorPawns 를 꺼냄 · Actor 핀에 Self 없음)
-    └── B000200_warping_compare_p1-3_r5.md        A000030-plan 1.3 피드백 5회차 (B000190 반영 확인 · 레벨에 조작 · 거울 놓기)
+    ├── B000200_warping_compare_p1-3_r5.md        A000030-plan 1.3 피드백 5회차 (B000190 반영 확인 · 레벨에 조작 · 거울 놓기)
+    └── B000210_warping_compare_p1-3_r6.md        A000030-plan 1.3 피드백 6회차 (캐릭터가 셋 = 조작 캐릭터의 Auto Possess Player 가 Disabled)
 ```
 
 **왜 둘로 나누나** — 규칙은 모든 계획서가 참조하는 *기준*이고, 계획서는 *일회성 작업 기록*이다.

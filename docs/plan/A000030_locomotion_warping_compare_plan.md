@@ -187,7 +187,8 @@ GetMirrors ─► Return Node (Mirrors ← 내 변수 MirrorPawns)
 > - [B000170-review](../review/B000170_warping_compare_p1-3_r2.md) — 2026-12-19, `Act_Move`: 입력 핀 · 연결 방향 맞음. 정의 노드와 호출 노드의 구분, `Get Forward Vector` 는 호출 쪽으로 옮겨 잇기 → 반영 확인(완료)
 > - [B000180-review](../review/B000180_warping_compare_p1-3_r3.md) — 2026-12-19, 카메라 방향에 따라 이동이 느림 = `Act_Move` 호출의 `World Direction` 에 Forward 의 Y · Right 의 X 만 이어짐 → `Recombine Struct Pin` 뒤 벡터 전체를 잇기 → 반영 확인(완료)
 > - [B000190-review](../review/B000190_warping_compare_p1-3_r4.md) — 2026-12-19, `BeginPlay` 컴파일 오류 = 캐릭터에 `MirrorPawns` 가 없어 컨트롤러의 변수를 꺼냄. 두 번째 `Ignore Actor when Moving` 의 `Actor` 도 비어 있음 → 반영 확인, 컨트롤러 변수 정리만 남음
-> - [B000200-review](../review/B000200_warping_compare_p1-3_r5.md) — 2026-12-19, 캐릭터 블루프린트 완료 확인. `GetMirrors` 는 지우고 변수를 직접 읽음. 다음은 3) 레벨 배치 → 대기
+> - [B000200-review](../review/B000200_warping_compare_p1-3_r5.md) — 2026-12-19, 캐릭터 블루프린트 완료 확인. `GetMirrors` 는 지우고 변수를 직접 읽음. 다음은 3) 레벨 배치
+> - [B000210-review](../review/B000210_warping_compare_p1-3_r6.md) — 2026-12-19, 새 캐릭터가 하나 더 생기고 둘은 안 움직임 = `Vivian_Play` 의 `Auto Possess Player` 가 `Disabled` → 반영 대기
 
 **(c) 입력 이벤트를 고친다** — 계산은 한 번만 하고, 같은 값을 자신과 거울에게 준다.
 
@@ -279,7 +280,7 @@ P1 에서 만든 패드 위치([P1 배치 결과](#p1-배치-결과-2026-12-18-u
 - Z 는 바닥에 닿게 (`End` 키로 바닥에 붙인다). Yaw 0 = 주로 방향(+X).
 - **조작 쪽을 `ON` 으로 둔 이유** — 토글 키(1.2)는 조작 중인 캐릭터의 기능을 바꾼다. 거울은 "아무것도 안 켠 기준" 으로 고정해 두는 편이 비교가 쉽다.
 - 레벨에 놓은 캐릭터가 `Player 0` 을 자동 빙의하면 게임 모드는 `PlayerStart` 에 새 캐릭터를 만들지 않는다 — 5.8 소스로 확인했다(`GameModeBase.cpp` `RestartPlayerAtPlayerStart`). PIE 로 직접 보지는 않았다.
-  PIE 에서 캐릭터가 셋으로 보이면 게임 모드의 `Default Pawn Class` 를 `None` 으로 바꾼다.
+  **PIE 에서 캐릭터가 셋이면 조작 캐릭터의 `Auto Possess Player` 가 `Disabled` 인 것이다** — 레벨에 놓은 캐릭터에서 `Player 0` 으로 바꾼다. `Default Pawn Class` 를 `None` 으로 바꾸면 조작할 캐릭터까지 없어진다.
 - `BP_Vivian` 쪽에서 할 일은 없다(부모에서 물려받는다). 다만 `AnimLayerClass` 가 두 캐릭터 모두에 들어 있는지 본다.
 
 ##### 4) 엔진 동작 — 왜 이렇게 하면 되는가 (5.8 소스로 확인)

@@ -15,7 +15,7 @@ tags: [unreal, blueprint, mirror-pawns, auto-possess, level-setup, review]
 
 > **상태** 진행 (레벨 작업 대기)
 > **대상** [A000030-plan](../plan/A000030_locomotion_warping_compare_plan.md) 1.3 풀이 1) · 2) · 3) · **작업** 사용자, 에디터 · **피드백** 2026-12-19
-> **이전 회차** [B000190-review](B000190_warping_compare_p1-3_r4.md) (4회차)
+> **이전 회차** [B000190-review](B000190_warping_compare_p1-3_r4.md) (4회차) · **다음 회차** [B000210-review](B000210_warping_compare_p1-3_r6.md) (6회차)
 
 ---
 
@@ -93,6 +93,6 @@ PIE 는 돌리지 않았다. `MirrorPawns` 의 Instance Editable 여부는 읽�
 
 | 항목 | 상태 | 확인 회차 |
 |------|------|-----------|
-| 2.1 — 레벨에 조작 · 거울 배치, `MirrorPawns` 지정 | ☐ | |
-| 2.2 — PIE 에서 둘이 같이 움직임 | ☐ | |
+| 2.1 — 레벨에 조작 · 거울 배치, `MirrorPawns` 지정 | ◐ 배치 · 지정은 됨. `Vivian_Play` 의 Auto Possess Player 가 `Disabled` | 6회차 (B000210) |
+| 2.2 — PIE 에서 둘이 같이 움직임 | ☐ 새 캐릭터가 생겨 셋이 됨 | 6회차 (B000210) |
 | 컨트롤러의 `MirrorPawns` 변수 삭제 | ☐ | |
