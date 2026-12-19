@@ -153,13 +153,15 @@ GetMirrors ─► Return Node (Mirrors ← 내 변수 MirrorPawns)
 | ③ | 〃 | 함수 입구 → `Return Node`, `Mirrors` ← `Get MirrorPawns` |
 | ④ | 함수 Details | **Pure ✅** 는 그대로 |
 
+- **예전 `Get MirrorPawns` 노드는 지우고 새로 꺼낸다.** 이름이 같아도 컨트롤러의 변수를 가리키는 노드다 — `Target` 핀이 보이면 남의 변수, 없으면 내 변수다.
 - 이 함수는 **목록만 돌려준다.** 전달은 (c) 의 `For Each Loop` 가 한다. `GetMirrors` 를 부르는 (c) 의 노드는 고치지 않는다.
 - 3) 에서 레벨의 조작 캐릭터에 거울을 지정하기 전에는 빈 배열이다 — 거울이 안 움직여도 정상이다.
 
 > **피드백 기록**
 > - [B000160-review](../review/B000160_warping_compare_p1-3_r1.md) — 2026-12-19, `GetMirrors`: 자리는 맞음. 출력이 Boolean · 실행 선이 `Cast` 를 건너뜀 · 컨트롤러에 `MirrorPawns` 없음 → 같은 날 반영 확인(완료)
-> - [B000170-review](../review/B000170_warping_compare_p1-3_r2.md) — 2026-12-19, `Act_Move`: 입력 핀 · 연결 방향 맞음. 정의 노드와 호출 노드의 구분, `Get Forward Vector` 는 호출 쪽으로 옮겨 잇기 → 반영 대기
-> - [B000180-review](../review/B000180_warping_compare_p1-3_r3.md) — 2026-12-19, 카메라 방향에 따라 이동이 느림 = `Act_Move` 호출의 `World Direction` 에 Forward 의 Y · Right 의 X 만 이어짐 → `Recombine Struct Pin` 뒤 벡터 전체를 잇기, 반영 대기
+> - [B000170-review](../review/B000170_warping_compare_p1-3_r2.md) — 2026-12-19, `Act_Move`: 입력 핀 · 연결 방향 맞음. 정의 노드와 호출 노드의 구분, `Get Forward Vector` 는 호출 쪽으로 옮겨 잇기 → 반영 확인(완료)
+> - [B000180-review](../review/B000180_warping_compare_p1-3_r3.md) — 2026-12-19, 카메라 방향에 따라 이동이 느림 = `Act_Move` 호출의 `World Direction` 에 Forward 의 Y · Right 의 X 만 이어짐 → `Recombine Struct Pin` 뒤 벡터 전체를 잇기 → 반영 확인(완료)
+> - [B000190-review](../review/B000190_warping_compare_p1-3_r4.md) — 2026-12-19, `BeginPlay` 컴파일 오류 = 캐릭터에 `MirrorPawns` 가 없어 컨트롤러의 변수를 꺼냄. 두 번째 `Ignore Actor when Moving` 의 `Actor` 도 비어 있음 → 반영 대기
 
 **(c) 입력 이벤트를 고친다** — 계산은 한 번만 하고, 같은 값을 자신과 거울에게 준다.
 
@@ -219,6 +221,7 @@ Event BeginPlay (지금 있는 것 뒤에)
 ```
 
 - `Ignore Actor when Moving` 은 **양쪽 다** 불러야 한다 — 한쪽만 부르면 다른 쪽 캡슐은 여전히 막힌다.
+- `Actor = Self` 는 우클릭 → **`Get a reference to self`** 노드를 이어야 한다. `Target` 이 아닌 입력 핀은 비워 두면 self 가 아니라 **없음**이라, 오류 없이 아무 일도 하지 않는다.
 - 거울은 목록이 비어 있어 이 묶음이 아무 일도 하지 않는다. 빙의와 무관하므로 `BeginPlay` 순서 문제도 없다.
 
 **`BP_JUN_PlayerController` 에서 걷어낼 것** — `Get All Actors Of Class` 와 그 뒤 노드, 변수 `MirrorPawns`. `Add Mapping Context` 는 남긴다.

@@ -2,7 +2,7 @@
 id: B000170-review
 title: A000030-plan 1.3 피드백 2회차 — Act_Move 입력 핀과 Add Movement Input 연결 · 기존 선을 옮기는 법
 type: review
-status: 진행
+status: 완료
 created: 2026-12-19
 updated: 2026-12-19
 target: A000030-plan
@@ -13,7 +13,7 @@ tags: [unreal, blueprint, custom-event, add-movement-input, enhanced-input, mirr
 
 # B000170 — A000030-plan 1.3 피드백 2회차 (`Act_Move` 와 행동 이벤트)
 
-> **상태** 진행 (반영 대기 3개)
+> **상태** 완료 (4회차에서 반영 확인)
 > **대상** [A000030-plan](../plan/A000030_locomotion_warping_compare_plan.md) 1.3 풀이 1)-(a) · **작업** 사용자, 에디터 · **피드백** 2026-12-19
 > **이전 회차** [B000160-review](B000160_warping_compare_p1-3_r1.md) (1회차, 완료) · **다음 회차** [B000180-review](B000180_warping_compare_p1-3_r3.md)
 
@@ -123,6 +123,6 @@ Act_Move (비어 있음)
 | 항목 | 상태 | 확인 회차 |
 |------|------|-----------|
 | 2.2 — `Act_Move` 정의 (`Add Movement Input` 하나) | ✅ | 3회차 (B000180) |
-| 2.2 — `IA_Move` 에서 `Act_Move` 호출 두 개 | ◐ 방향 벡터가 한 성분만 이어짐 | 3회차 (B000180) |
-| 2.3 — `Act_Jump` · `Act_StopJump` · `Act_SetSprint` | ☐ | |
-| 2.3 — `Act_Attack` | ☐ | |
+| 2.2 — `IA_Move` 에서 `Act_Move` 호출 두 개 | ✅ | 4회차 (B000190) |
+| 2.3 — `Act_Jump` · `Act_StopJump` · `Act_SetSprint` | ✅ | 4회차 (B000190) |
+| 2.3 — `Act_Attack` | ✅ | 4회차 (B000190) |

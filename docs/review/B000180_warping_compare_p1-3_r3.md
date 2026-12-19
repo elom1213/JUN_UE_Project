@@ -2,7 +2,7 @@
 id: B000180-review
 title: A000030-plan 1.3 피드백 3회차 — 카메라 방향에 따라 이동이 느려짐 = 방향 벡터의 한 축만 이어짐
 type: review
-status: 진행
+status: 완료
 created: 2026-12-19
 updated: 2026-12-19
 target: A000030-plan
@@ -13,9 +13,9 @@ tags: [unreal, blueprint, vector, split-struct-pin, add-movement-input, control-
 
 # B000180 — A000030-plan 1.3 피드백 3회차 (방향에 따라 느려지는 이동)
 
-> **상태** 진행 (반영 대기 1개)
+> **상태** 완료 (4회차에서 반영 확인)
 > **대상** [A000030-plan](../plan/A000030_locomotion_warping_compare_plan.md) 1.3 풀이 1)-(a) · **작업** 사용자, 에디터 · **피드백** 2026-12-19
-> **이전 회차** [B000170-review](B000170_warping_compare_p1-3_r2.md) (2회차)
+> **이전 회차** [B000170-review](B000170_warping_compare_p1-3_r2.md) (2회차) · **다음 회차** [B000190-review](B000190_warping_compare_p1-3_r4.md) (4회차)
 
 ---
 
@@ -115,4 +115,4 @@ IA_Move [Triggered] ─► Act_Move ①                          ─► Act_Move
 
 | 항목 | 상태 | 확인 회차 |
 |------|------|-----------|
-| 2.2 — 방향 벡터를 통째로 잇기 (앞뒤 · 좌우) | ☐ | |
+| 2.2 — 방향 벡터를 통째로 잇기 (앞뒤 · 좌우) | ✅ 연결 확인 (PIE 는 안 봄) | 4회차 (B000190) |

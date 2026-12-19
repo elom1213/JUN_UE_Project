@@ -27,6 +27,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-19
 
+> [!summary] **A000030 1.3 피드백 4회차 — `Get MirrorPawns` 컴파일 오류** `#warping` `#blueprint` `#review`
+- 요청: "계획서 2) 까지 작업했는데 오류가 났다. `BP_JUN_CharacterBase` 를 분석해 원인과 고치는 방법을 알려 달라".
+- 원인(`unreal-mcp` · 로그): 캐릭터에 `MirrorPawns` 변수가 없어 `BeginPlay` 의 `Get MirrorPawns` 가 컨트롤러의 변수를 가리키고, `Target` 이 비어 있다. `GetMirrors` 도 예전 `Cast` 그대로다.
+- 함께 찾은 것: 두 번째 `Ignore Actor when Moving` 의 `Actor` 핀이 비어 있다. 컴파일 오류는 없지만 동작하지 않는다(5.8 소스 확인).
+- 한 일: [B000190-review](review/B000190_warping_compare_p1-3_r4.md) 작성, B000170 · B000180 → `완료`, [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 에 두 함정 추가, README 트리. 블루프린트는 고치지 않았다.
+- 확인 못 한 것: PIE, 레벨에 놓은 캐릭터의 값.
+
 > [!summary] **A000030 1.3 — `Get All Actors Of Class` 를 직접 참조로 교체 · 계획서 노드 추천 규칙** `#warping` `#blueprint` `#optimization` `#plan`
 - 요청: "`Get All Actors Of Class` 는 무거워서 실제 게임에서 잘 안 쓰이는 걸로 안다. 더 가벼운 노드를 추천해 달라. 앞으로 계획서에는 실제 게임에서 쓰이고 최적화에 맞는 노드를 위주로 언급하라".
 - 확인(5.8 엔진 소스): 게임 빌드에서 이 노드는 전체 액터가 아니라 그 클래스의 객체만 모은다. `BeginPlay` 에 한 번이면 무시할 비용이고, `Tick` 호출 · 많은 개수에서 무거워진다.
