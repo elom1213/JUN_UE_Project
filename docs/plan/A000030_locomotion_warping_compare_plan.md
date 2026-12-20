@@ -4,7 +4,7 @@ title: Distance Matching · Orientation / Stride Warping ON/OFF 비교 장치 �
 type: plan
 status: 계획
 created: 2026-12-11
-updated: 2026-12-19
+updated: 2026-12-20
 engine: UE 5.8.4
 tags: [unreal, distance-matching, stride-warping, orientation-warping, comparison, vivian]
 ---
@@ -320,8 +320,21 @@ P1 에서 만든 패드 위치([P1 배치 결과](#p1-배치-결과-2026-12-18-u
 |------|-----------|
 | DM | 예측 정지 지점에 구 하나, 남은 거리 숫자 (Print / Text Render) |
 | SW · OW | 엔진의 노드 디버그 콘솔 변수(`a.AnimNode.StrideWarping.Debug` · `a.AnimNode.OrientationWarping.Debug` 계열 — **이름은 P0 에서 5.8 로 확인**) |
-| Foot IK | Control Rig `bDebugDraw` (트레이스 · 맞은 점 · 법선) |
+| Foot IK | Control Rig 변수 `bDebugDraw` + 콘솔 변수 두 개 — 아래 "Foot IK 디버그 선 켜기". 지금 리그에서는 트레이스 선만 나온다 (맞은 점 · 법선은 아직 노드가 없다) |
 | 공통 | 바닥에 1m 눈금 · 정지 목표선 — 미끄러짐이 눈금 대비로 보이게 |
+
+**Foot IK 디버그 선 켜기** — `bDebugDraw` 는 **콘솔 명령이 아니다.** `CR_Vivian_FootIK` 안의 변수라 콘솔에 쳐도 아무 일도 없다.
+
+1. `CR_Vivian_FootIK` → Variables → `bDebugDraw` 의 기본값 ✅ → Compile → Save.
+2. PIE 에서 콘솔(`` ` ``)에 두 줄을 각각 입력한다. 끌 때는 `0`.
+
+```
+ControlRig.EnableDrawInterfaceInGame 1
+a.AnimNode.ControlRig.Debug 1
+```
+
+셋 중 하나라도 꺼져 있으면 안 보이고, `4` 키로 Foot IK 를 꺼서 리그 노드가 실행되지 않을 때도 안 보인다.
+각 설정이 하는 일과 근거는 [A000020-plan](A000020_foot_ik_control_rig_plan.md) 의 "P3 풀이" B "PIE 에서 디버그 선 보기" (엔진 소스로 확인, PIE 실행은 아직).
 
 ---
 

@@ -27,6 +27,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-20
 
+> [!summary] **Foot IK 디버그 선 켜는 절차 — 계획서 두 곳 보충** `#foot-ik` `#control-rig`
+- 요청: `bDebugDraw` 를 콘솔에 쳐도 디버그 선이 안 나온다. 켜는 방법을 계획서에 적는다.
+- 한 일: [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) "P3 풀이" B 와 [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.4 에 절차를 더했다.
+- 알게 된 것: `bDebugDraw` 는 리그 변수다. PIE 에서는 `ControlRig.EnableDrawInterfaceInGame 1` 과 `a.AnimNode.ControlRig.Debug 1` 도 켜야 보인다 (UE 5.8 소스).
+- 확인 못 한 것: PIE 에서 선이 실제로 나오는지.
+
 > [!summary] **"SelfCol 세팅" 용어 · 손으로 하는 절차 문서** `#selfcol`
 - 요청: 마네킹이 아닌 아바타에 같은 세팅을 손으로 하는 안내 문서와, 이 세팅을 부르는 이름.
 - 한 일: 이름을 **SelfCol 세팅**으로 정하고 메모리에 저장. 문서는 `JUN_Study` 의 `Graphics/005387`.

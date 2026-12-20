@@ -4,7 +4,7 @@ title: 발 · 지면 정렬 Control Rig (Foot IK) 작업 계획서
 type: plan
 status: 계획
 created: 2026-12-11
-updated: 2026-12-19
+updated: 2026-12-20
 engine: UE 5.8.4
 tags: [unreal, control-rig, foot-ik, ik, vivian, anim-layer]
 ---
@@ -305,7 +305,7 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 | `MaxPelvisDrop` | Float | 40 | 골반을 최대 몇 cm 내릴지 |
 | `MaxFootAngle` | Float | 30 | 바닥 법선에 맞출 최대 각(도) |
 | `FootInterpSpeed` · `PelvisInterpSpeed` | Float | 15 · 8 | 보간 속도 — **클수록 빠르다**(풀이 D 의 표). 골반을 더 느리게 — 몸이 출렁이지 않게 |
-| `bDebugDraw` | Bool | false | 트레이스 선 · 맞은 점 · 법선 그리기 |
+| `bDebugDraw` | Bool | false | 트레이스 선 · 맞은 점 · 법선 그리기. **콘솔 명령이 아니라 리그 변수다** — PIE 에서 보려면 콘솔 변수 두 개가 더 필요하다 ("P3 풀이" B 의 "PIE 에서 디버그 선 보기") |
 
 **그래프 (Forwards Solve)** — 발마다 같은 블록을 두 번(L/R) 쓰거나 함수 `SolveFoot` 로 묶는다.
 
@@ -405,6 +405,25 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 - 트레이스는 **자기 캐릭터를 자동으로 무시**하고(소유 액터를 무시 목록에 넣는다) **Complex 콜리전**으로 쏜다 — 따로 설정할 핀이 없다.
 - 결과 핀 — `Hit`(Bool) · `Hit Location`(Vector, 리그 공간) · `Hit Normal`(Vector, 리그 공간). `Hit Location` 은 구의 중심이 아니라 **닿은 점**이라 반지름을 뺄 필요가 없다.
 - **확인** — `bDebugDraw` 를 켜고 컴파일 → 프리뷰에서 왼발을 지나는 세로선이 보인다. 선이 발에서 벗어나 있으면 ① 의 `Space` 가 Local 이다.
+- **PIE 에서 디버그 선 보기** — 엔진은 PIE 중에 Control Rig 의 디버그 선을 기본으로 숨긴다. 아래 **셋이 모두** 켜져야 보인다.
+  1. `CR_Vivian_FootIK` → My Blueprint → Variables → `bDebugDraw` 의 기본값 ✅ → Compile → Save.
+  2. PIE 에서 콘솔(`` ` ``)을 열고 두 줄을 각각 입력한다. 끌 때는 `0`.
+
+     ```
+     ControlRig.EnableDrawInterfaceInGame 1
+     a.AnimNode.ControlRig.Debug 1
+     ```
+
+  | 설정 | 하는 일 |
+  |------|---------|
+  | `bDebugDraw` | 리그의 `Draw Line` 노드를 켠다 |
+  | `ControlRig.EnableDrawInterfaceInGame` | PIE 중에도 리그가 선을 만들게 한다 (기본 0) |
+  | `a.AnimNode.ControlRig.Debug` | 만든 선을 게임 월드에 그린다 (기본 0) |
+
+  - 프리뷰(Control Rig 에디터)에서는 콘솔 변수 없이 `bDebugDraw` 만으로 보인다. 프리뷰에서도 안 보이면 `bDebugDraw` 값이나 `Draw Line` 의 실행 선을 본다.
+  - Foot IK 가 꺼져 리그 노드가 실행되지 않으면 선도 안 나온다.
+  - 지금 리그에는 `Draw Line` 두 개(왼발 · 오른발)만 있어 **트레이스 선만** 나온다. 맞은 점 · 법선은 `Hit Location` · `Hit Normal` 에 그리기 노드를 더해야 보인다.
+  - 근거: 5.8 엔진 소스 `ControlRig.cpp`(`CVarControlRigEnableDrawInterfaceInGame`) · `AnimNode_ControlRigBase.cpp`(`CVarAnimNodeControlRigDebug`). **PIE 로 직접 돌려 보지는 않았다.**
 - Control Rig 에디터의 프리뷰 장면에서 트레이스가 바닥을 맞히는지는 **확인하지 못했다.** 안 맞으면 보정량이 0 이라 포즈가 안 변한다 — 그래서 C 단계는 **가짜 값**으로 먼저 확인한다.
 
 ##### C. 다리를 푼다 — `Basic IK` (왼발, 보간 없이)
