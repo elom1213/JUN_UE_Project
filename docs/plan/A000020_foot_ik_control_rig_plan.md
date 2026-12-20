@@ -311,7 +311,7 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 
 | 순서 | 블록 | 노드 (계열) |
 |------|------|-------------|
-| 1 | 입력 위치 읽기 | `Get Transform`(발목 `Left_ankle`, Global) — Warping 을 붙일 때 `ik_foot_l` 로 바꾼다 |
+| 1 | 입력 위치 읽기 | `Get Transform`(발목 `Left_ankle`, Global) — Warping 을 붙일 때도 그대로 둔다 (2026-12-20 — **바꾸지 않는다.** Warping 뒤에 Leg IK 를 두어 발목이 이미 옮겨져 있다. [A000030-plan](A000030_locomotion_warping_compare_plan.md) "P3 풀이" E) |
 | 2 | 트레이스 | `Sphere Trace By Trace Channel` (Visibility) — 리그 공간에서 시작 = (발 X, 발 Y, `TraceUp`), 끝 = (발 X, 발 Y, −`TraceDown`). 리그 공간 Z = 0 이 캡슐 바닥이다 |
 | 3 | 보정량 | 맞음 → `dZ = Hit.Z` (+ `FootSoleOffset`), 안 맞음 → 0. 법선 → `From Two Vectors(Up, Normal)` → 각 `MaxFootAngle` 로 제한 |
 | 4 | 골반 | `P = Clamp(min(dZ_L, dZ_R), −MaxPelvisDrop, 0)` |
@@ -382,7 +382,7 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 
 - `ik_foot_l` · `ik_foot_r` (P1 의 가상 본)이 계층에 **없어도 P3 는 끝까지 갈 수 있다.** 아래는 발목 본 `Left_ankle` 을 직접 읽는다 —
   Warping 이 없는 지금은 `ik_foot_l` 의 위치가 발목과 같기 때문이다. 가상 본이 Control Rig 계층에 들어오는지는 P0 의 미확인 항목 그대로이고,
-  [A000030-plan](A000030_locomotion_warping_compare_plan.md) 의 Warping 을 붙일 때 B 단계 ①의 `Item` 하나만 `ik_foot_l` 로 바꾼다.
+  [A000030-plan](A000030_locomotion_warping_compare_plan.md) 의 Warping 을 붙일 때도 B 단계 ①의 `Item` 은 `Left_ankle` 그대로 둔다 (2026-12-20 에 바꿈 — Warping 뒤의 Leg IK 가 발목을 옮겨 놓는다. 그 문서 "P3 풀이" E).
 
 ##### B. 한 발의 바닥 찾기 (왼발) — 트레이스 + 디버그 선
 

@@ -27,6 +27,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-20
 
+> [!summary] **Stride Warping 작업 순서를 풀어 씀 — A000030 "P3 풀이"** `#stride-warping` `#anim-blueprint`
+- 요청: "템플릿에서 `StrideScale = …`" 이 무슨 뜻인지 몰라 진행할 수 없다. 부족한 설명을 구체적으로 보완.
+- 한 일: [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) P3 에 변수 · 노드 · 핀 · 본 설정 · 확인 방법을 순서대로 적었다. 3장 노드 순서에 Leg IK 를 더하고 [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) 의 "`ik_foot_l` 로 바꾼다" 를 거둬들였다.
+- 고친 계획: 나누는 값을 걷기 · 뛰기 속도 중 하나가 아니라 지금 재생 중인 속도(`MoveAnimSpeed`)로. 블렌드스페이스가 이미 맞춘 보폭을 두 번 늘이지 않기 위해서다.
+- 알게 된 것: 뛰기 클립의 실제 속도는 578 인데 블렌드스페이스 · `RunSpeed` 는 544. 메시가 Yaw −90° 라 `Stride Direction` 은 (0, 1, 0). `ik_foot_*` 은 걷기 · 뛰기 클립에서만 발목에 붙어 있다.
+- 확인 못 한 것: 풀이대로 만들어 PIE 로 돌려 보기. 에셋은 바꾸지 않았다.
+
 > [!summary] **Foot IK 디버그 선 켜는 절차 — 계획서 두 곳 보충** `#foot-ik` `#control-rig`
 - 요청: `bDebugDraw` 를 콘솔에 쳐도 디버그 선이 안 나온다. 켜는 방법을 계획서에 적는다.
 - 한 일: [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) "P3 풀이" B 와 [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.4 에 절차를 더했다.

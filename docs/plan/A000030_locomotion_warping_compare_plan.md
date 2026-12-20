@@ -398,10 +398,167 @@ a.AnimNode.ControlRig.Debug 1
 | ☐ | 작업 |
 |---|------|
 | ☐ | `ABP_Vivian_Layers` 의 `LL_SkeletalControls` 에 **Stride Warping** 노드 — Foot IK(Control Rig) **앞** |
-| ☐ | 모드 **Manual**, `Stride Scale` ← 레이어 입력 `StrideScale` |
-| ☐ | 템플릿에서 `StrideScale = Clamp(GroundSpeed / 애니메이션 원래 속도, 0.5, 1.5)` — 원래 속도는 A000010 P2 에서 기록한 걷기 · 뛰기 속도 (자식이 채우는 `AnimSet` 변수 `WalkAnimSpeed` · `RunAnimSpeed` 로 추가) |
-| ☐ | Alpha ← `bUseStrideWarping` |
-| ☐ | 비교: 키 `]` 로 속도 1.4 배 / `[` 로 0.6 배 — OFF 는 발이 미끄러지고 ON 은 보폭이 바뀌어야 한다 |
+| ☐ | 모드 **Manual**, `Stride Scale` ← 레이어 입력 `StrideScale`, 본 · `Stride Direction` 지정, 뒤에 **Leg IK** — 풀이 E |
+| ☐ | 템플릿 `ABP_Template_Humanoid` 에 변수 `StrideScale` 을 **새로 만들고** 매 프레임 Set 한다 — `Clamp(GroundSpeed ÷ MoveAnimSpeed, 0.5, 1.5)`. `MoveAnimSpeed` 는 지금 재생 중인 애니메이션 속도로, 자식이 채우는 변수 `WalkAnimSpeed` · `RunAnimSpeed` (범주 `AnimSet`) 로 구한다 — 풀이 A ~ D |
+| ☐ | Alpha ← `bUseStrideWarping` (걷고 뛸 때만 켠다) — 풀이 C · E |
+| ☐ | 비교: **걷기 0.6 배 · 뛰기 1.4 배** — OFF 는 발이 미끄러지고 ON 은 보폭이 바뀌어야 한다 — 풀이 F |
+
+> 위 표만으로는 만들 수 없다 — 아래 **"P3 풀이"** 를 A 부터 차례로 따라간다 (2026-12-20 추가).
+
+#### P3 풀이 — `StrideScale` 을 계산해서 노드까지 보내기 (2026-12-20)
+
+표의 *"템플릿에서 `StrideScale = …`"* 은 **"`ABP_Template_Humanoid` 에 변수 `StrideScale` 을 새로 만들고, 매 프레임 이 식의 결과를 Set 하라"** 는 뜻이다.
+지금 템플릿에 그 변수는 **없다**(보이는 `StrideScale` 은 레이어 `LL_SkeletalControls` 의 **입력 핀 이름**이다). 만드는 것부터 빠져 있었다.
+
+| 헷갈리는 말 | 뜻 |
+|------|------|
+| `StrideScale` | **보폭 배율.** 1 = 원래 보폭, 0.5 = 절반, 1.4 = 1.4배. 이름이 같은 것이 셋 있다 — 템플릿 **변수**(새로 만든다) → 레이어의 **입력 핀** → Stride Warping 노드의 **핀**. 값이 이 순서로 흐른다 |
+| `GroundSpeed` | 캐릭터가 **실제로 움직이는** 속도 (템플릿에 이미 있다) |
+| 애니메이션 원래 속도 | 그 클립이 **발이 안 미끄러지게 나아가는** 속도 = 루트 이동 거리 ÷ 길이. 사람이 재서 적어 넣는 숫자다 |
+| `AnimSet` | 변수 이름이 아니라 **범주(Category) 이름**이다. 그 범주에 변수 두 개를 만든다는 말이다 |
+| `Clamp(…, 0.5, 1.5)` | 결과를 0.5 ~ 1.5 안에 가둔다. 더 늘이거나 줄이면 다리 모양이 망가진다 |
+
+```
+캐릭터 속도 176, 걷기 클립의 원래 속도 294 → 176 ÷ 294 = 0.6 → 보폭을 0.6 배로 줄이면 발이 안 미끄러진다
+```
+
+**값이 흐르는 길**
+
+```
+ABP_Template_Humanoid                                                  ABP_Vivian_Layers
+ Thread Safe Update                          AnimGraph                  LL_SkeletalControls
+  GroundSpeed ─► MoveAnimSpeed ───────────► Move 상태의 블렌드스페이스 X
+       └──────────► ÷ ─► StrideScale ─────► 레이어 노드 StrideScale 핀 ─► Stride Warping ─► Leg IK ─► Control Rig
+  AnimFeatures.bStrideWarping ─► bUseStrideWarping ─► 레이어 노드 핀 ──► 두 노드의 Alpha
+```
+
+**식을 하나 고친다 — 나누는 값은 "지금 재생 중인 속도" 다.**
+걷기 · 뛰기 속도가 둘인데 원래 식은 어느 것으로 나누는지 적지 않았다. 게다가 `Move` 상태의 블렌드스페이스는 이미 `GroundSpeed` 로 걷기와 뛰기를 섞어 속도를 맞추므로,
+412 로 달릴 때 `412 ÷ 294` 를 하면 **이미 맞은 보폭을 한 번 더 늘인다.**
+
+```
+MoveAnimSpeed = Clamp(GroundSpeed, WalkAnimSpeed, RunAnimSpeed)      ← 블렌드스페이스에도 이 값을 넣는다
+StrideScale   = Clamp(GroundSpeed ÷ MoveAnimSpeed, 0.5, 1.5)
+```
+
+| `GroundSpeed` | `MoveAnimSpeed` | `StrideScale` | 뜻 |
+|------|------|------|------|
+| 100 | 294 | 0.5 (0.34 를 가둠) | 너무 느려 조금 미끄러진다 |
+| 176 (걷기 × 0.6) | 294 | **0.60** | 걷기 클립 + 보폭 0.6배 |
+| 294 (걷기) | 294 | 1.00 | 그대로 |
+| 412 (걷기 × 1.4) | 412 | 1.00 | 걷기와 뛰기가 섞여 맞춘다 — SW 가 할 일이 없다 |
+| 578 (뛰기) | 578 | 1.00 | 그대로 |
+| 809 (뛰기 × 1.4) | 578 | **1.40** | 뛰기 클립 + 보폭 1.4배 |
+
+**A. 먼저 — 속도 숫자 맞추기**
+
+| 클립 | 잰 값 (2026-12-20, 루트 이동 ÷ 길이) | 지금 세팅 | 할 일 |
+|------|------|------|------|
+| `AS_Vivian_Loco_Walk_Fwd` | 441.6cm ÷ 1.5초 = **294** | 샘플 294 · `WalkSpeed` 294 | 없음 |
+| `AS_Vivian_Loco_Run_Fwd` | 1040.7cm ÷ 1.8초 = **578** | 샘플 · 축 최댓값 · `RunSpeed` 모두 544 | 셋 다 **578** 로 |
+
+- 뛰기 클립이 세팅보다 약 6% 빠르다. `BS_Vivian_Loco_WalkRun` 의 Maximum Axis Value 를 먼저 578 로 올린 뒤 Run 샘플을 578 로 옮기고, `BP_Vivian` 의 `RunSpeed` 를 578 로 한다.
+- 달리는 속도를 544 로 두고 싶으면 `RunSpeed` 만 544 로 남긴다. 샘플과 `RunAnimSpeed` 는 클립의 성질이라 578 이어야 한다.
+
+**B. 템플릿 — 변수 5개** (`ABP_Template_Humanoid` → My Blueprint → Variables `+`)
+
+| 범주 | 이름 | 타입 | 기본값 | 설명 |
+|------|------|------|------|------|
+| `AnimSet` | `WalkAnimSpeed` | Float, **Instance Editable ✅** | 0 | 걷기 클립의 원래 속도. 자식이 채운다 |
+| `AnimSet` | `RunAnimSpeed` | Float, **Instance Editable ✅** | 0 | 뛰기 클립의 원래 속도. 자식이 채운다 |
+| `State` | `MoveAnimSpeed` | Float | 0 | 지금 재생하는 애니메이션 속도 (계산 결과) |
+| `State` | `StrideScale` | Float | **1** | 보폭 배율 (계산 결과) |
+| `Features` | `bUseStrideWarping` | Bool | false | 켜졌는가 (계산 결과) |
+
+컴파일한 뒤 **자식 `ABP_Vivian`** → Class Defaults → `AnimSet` → `WalkAnimSpeed` = **294**, `RunAnimSpeed` = **578**.
+템플릿에 숫자를 적지 않는 이유는 아바타마다 클립이 다르기 때문이다.
+
+**C. 템플릿 — `Blueprint Thread Safe Update Animation` 함수에서 계산**
+
+먼저 [A000020-plan](A000020_foot_ik_control_rig_plan.md) "스위치 연결" 의 **①**(변수 `Character` 의 타입을 `BP JUN Character Base` 로)을 한다. 지금 타입은 엔진 `Character` 라 `AnimFeatures` 를 꺼낼 수 없다.
+
+함수의 **맨 끝**(`Set FootIKAlpha` 뒤)에 실행 선을 이어 붙인다. 앞에 두면 `bShouldMove` · `bIsFalling` 이 한 프레임 전 값이다.
+
+| 순서 | 노드 | 연결 |
+|------|------|------|
+| ① | **Clamp (Float)** | `Value` ← `Get GroundSpeed`, `Min` ← `Get WalkAnimSpeed`, `Max` ← `Get RunAnimSpeed` |
+| ② | **Set MoveAnimSpeed** ← ① | 실행: `Set FootIKAlpha` → 이 노드 |
+| ③ | **Safe Divide** | `A` ← `Get GroundSpeed`, `B` ← ① 의 결과 (0 으로 나눠도 오류가 나지 않는 나누기) |
+| ④ | **Clamp (Float)** | `Value` ← ③, `Min` = **0.5**, `Max` = **1.5** |
+| ⑤ | **Set StrideScale** ← ④ | 실행: ② → 이 노드 |
+| ⑥ | **Property Access** | 경로 `Character` → `AnimFeatures` → `bStrideWarping` |
+| ⑦ | **Is Slot Active** → **NOT Boolean** | `Slot Node Name` = `DefaultSlot` |
+| ⑧ | **AND Boolean** (핀 4개) | ⑥ · `Get bShouldMove` · (`Get bIsFalling` → NOT) · ⑦ |
+| ⑨ | **Set bUseStrideWarping** ← ⑧ | 실행: ⑤ → 이 노드 |
+
+- **⑧ 이 스위치 하나로 끝나지 않는 이유** — SW 는 `ik_foot_l` · `ik_foot_r` 가 발목에 붙어 있다고 믿는다. 재 보니 **걷기 · 뛰기 클립만** 붙어 있다.
+
+  | 클립 | 발목과 `ik_foot` 의 최대 거리 |
+  |------|------|
+  | Walk · Run | 0.4cm · 1.1cm ✅ |
+  | Idle | 16cm ❌ |
+  | Jump Start · FallLoop · Land | 61 · 30 · 18cm ❌ |
+  | Atk Combo 01 · 02 · 03 | 64 · 65 · 174cm ❌ |
+
+  그래서 걷고 뛸 때만 켠다. 나머지 클립도 마야에서 `ik_foot` 을 발목에 붙여 다시 베이크하면 이 조건을 줄일 수 있다.
+- `Is Slot Active` 는 엔진에 `BlueprintThreadSafe` 로 표시돼 있다(5.8 소스 확인). 비슷한 `Is Any Montage Playing` 은 그 표시가 없으니 쓰지 않는다.
+
+**D. 템플릿 — AnimGraph 에 값 꽂기** (두 곳)
+
+| 어디 | 할 일 |
+|------|-------|
+| `LocomotionSM` → `Move` 상태 → 블렌드스페이스 노드 | X(`Speed`) 입력을 `GroundSpeed` → **`MoveAnimSpeed`** 로 바꾼다 |
+| `AnimGraph` → `LL_SkeletalControls` 노드 | 노드 선택 → Details 에서 `bUseStrideWarping` · `StrideScale` 의 핀 표시를 켠다(지금은 `FootIKAlpha` 핀만 나와 있다) → 같은 이름의 변수를 각각 Get 해서 잇는다 |
+
+- **둘째 줄을 빠뜨리면** 레이어는 템플릿의 변수가 아니라 핀의 기본값 `false` · `0.0` 을 받는다. 이름이 같다고 저절로 이어지지 않는다.
+- 첫 줄은 ON / OFF **양쪽에 똑같이** 적용된다. 그래야 차이가 SW 하나만 남는다. 대신 걷기보다 느릴 때(스틱을 살짝 민 경우) 대기 포즈와 섞이지 않고 걷기 클립이 그대로 나오므로, SW 가 꺼진 쪽은 전보다 더 미끄러진다.
+
+**E. `ABP_Vivian_Layers` → `LL_SkeletalControls` — 노드 설정**
+
+이미 놓은 배치(`Input Pose → Local To Component → Stride Warping → Component To Local → Control Rig`)와 `StrideScale` 연결은 맞다. 아래를 채운다.
+
+| Stride Warping 노드 (Details) | 값 | 지금 |
+|------|------|------|
+| `Mode` | Manual | ✅ |
+| **`Stride Direction`** | **(0, 1, 0)** | ❌ (1, 0, 0) |
+| `Pelvis Bone` | `Hips` | ❌ None |
+| `IK Foot Root Bone` | `Armature` | ❌ None |
+| `Foot Definitions` [0] | IK Foot `ik_foot_l` · FK Foot `Left_ankle` · Thigh `Left_leg` | ❌ 빈 배열 |
+| `Foot Definitions` [1] | IK Foot `ik_foot_r` · FK Foot `Right_ankle` · Thigh `Right_leg` | ❌ 빈 배열 |
+| `Alpha Input Type` | **Bool Value** → 새로 나온 Bool 핀 ← `Input Pose` 의 `bUseStrideWarping` | ❌ Float, 1 고정 |
+| `Alpha Bool Blend` | Blend In Time · Blend Out Time **0.15** | ❌ 0 |
+
+- **`Stride Direction` 이 X 가 아니라 Y 인 이유** — 이 값은 캐릭터가 아니라 **메시 기준** 방향이다. Vivian 은 메시를 Yaw −90° 돌려 붙여서 메시의 앞이 +Y 다(걷기 클립의 루트도 +Y 로 나아간다). (1, 0, 0) 이면 보폭이 아니라 **다리 사이 폭**이 바뀐다.
+- 본이 비어 있으면 노드는 **경고 없이 건너뛴다.** 지금 아무 변화가 없는 것은 이 때문이다.
+
+그다음 Stride Warping 과 `Component To Local` **사이에 `Leg IK` 노드**를 넣는다.
+
+| Leg IK 노드 (Details) | 값 |
+|------|------|
+| `Legs Definition` [0] | IK Foot `ik_foot_l` · FK Foot `Left_ankle` · Num Bones In Limb **2** · Foot Bone Forward Axis **X** |
+| `Legs Definition` [1] | IK Foot `ik_foot_r` · FK Foot `Right_ankle` · Num Bones In Limb **2** · Foot Bone Forward Axis **X** |
+| `Alpha Input Type` · `Alpha Bool Blend` | Stride Warping 과 같게 (같은 `bUseStrideWarping`, 0.15) |
+
+- **왜 필요한가** — Stride Warping 은 목표 본 `ik_foot_*` 을 옮기고 허벅지를 그쪽으로 돌릴 뿐, **무릎은 굽히지 않는다.** 보폭을 줄이면 다리가 남아 발이 바닥을 파고든다. Leg IK 가 무릎을 굽혀 발목을 목표에 맞춘다.
+- `Foot Bone Forward Axis` 의 기본값은 Y 다. Vivian 의 발목은 X 축이 발끝을 향한다(잰 값).
+- **`CR_Vivian_FootIK` 는 고치지 않는다.** Leg IK 를 지나면 `Left_ankle` 이 이미 옮긴 자리에 있으므로, 리그는 지금처럼 `Left_ankle` 을 읽으면 된다. `ik_foot_l` 로 바꾸면 대기 · 점프에서 발이 16 ~ 61cm 엉뚱한 곳으로 간다.
+
+**F. 확인** — 쌍둥이의 `Vivian_Play` 만 `AnimFeatures` → `bStrideWarping` ✅, 둘 다 `bFootIK` 는 꺼서 SW 만 본다.
+
+| ☐ | 확인 | 기대 |
+|---|------|------|
+| ☐ | 컴파일 | 템플릿 · `ABP_Vivian` · `ABP_Vivian_Layers` 모두 경고 0 |
+| ☐ | 보통 속도로 걷기 · 뛰기 | 둘이 **거의 같다** — `StrideScale` 이 1 이다. 고장이 아니다 |
+| ☐ | `BP_Vivian` 의 `WalkSpeed` 를 **176** 으로 바꾸고 걷기 | OFF 는 발이 미끄러지고, ON 은 보폭이 짧아져 발이 붙는다 |
+| ☐ | `RunSpeed` 를 **809** 로 바꾸고 뛰기 | OFF 는 스케이트처럼 미끄러지고, ON 은 보폭이 길어진다 |
+| ☐ | 콘솔 `a.AnimNode.StrideWarping.Debug 1` | 빨간 화살표가 **캐릭터 앞쪽**을 향하고 `Stride Scale` 숫자가 위 표와 같다. 옆을 향하면 `Stride Direction` 이 틀린 것 |
+| ☐ | 서기 · 점프 · 공격 | ON 도 OFF 와 같은 포즈 |
+
+- `[` · `]` 키는 **아직 동작하지 않는다** — `IA_Debug_SpeedScale` 에셋만 있고 캐릭터 · 컨트롤러 블루프린트에 연결이 없다. 만들기 전에는 위처럼 숫자를 직접 바꾸고, 끝나면 294 · 578 로 되돌린다.
+- `[` · `]` 를 만든 뒤에도 **걷기 × 0.6** 과 **뛰기 × 1.4** 에서만 차이가 보인다. 걷기 × 1.4 · 뛰기 × 0.6 은 블렌드스페이스가 맞춰 준다.
+
+> **확인 수준** — 변수 · 노드 · 핀 · 속도 세팅은 `unreal-mcp` 로, 클립 속도 · 본 거리 · 발목 축은 애니메이션을 직접 샘플링해 쟀다. 노드의 동작은 5.8 소스(`AnimNode_StrideWarping` · `AnimNode_LegIK`)로 확인했다.
+> **이 풀이대로 만들어 PIE 로 돌려 보지는 않았다.** `Move` 상태의 X 연결 방식과 핀 표시 칸의 정확한 자리도 화면으로 보지 못했다.
 
 > **Graph 모드**는 루트모션 시퀀스에서 속도를 스스로 계산한다(공식 문서). 루트 본이 확정되면(A000010 P0) Graph 모드와 Manual 모드도 비교해 본다.
 > 실무에서는 재생 속도(Play Rate)를 어느 범위까지 맞추고 나머지를 SW 로 맡기는 조합을 많이 쓴다 — P6 선택 과제.
@@ -467,11 +624,12 @@ LL_SkeletalControls (ABP_Vivian_Layers)
   Input Pose
     → Orientation Warping   (Alpha ← bUseOrientationWarping, Angle ← LocomotionAngle 나머지)
     → Stride Warping        (Alpha ← bUseStrideWarping,     Scale ← StrideScale)
+    → Leg IK                (Alpha ← Warping 과 같은 스위치 — 발목을 옮긴 ik_foot 에 맞춘다)
     → Control Rig  CR_Vivian_FootIK   (Alpha ← FootIKAlpha)
   Output Pose
 ```
 
-- Warping 둘은 **발 IK 본을 옮기고**, Control Rig 는 **그 본 위치 + 바닥 높이**로 다리를 푼다 ([A000020-plan](A000020_foot_ik_control_rig_plan.md) 결정 ④).
+- Warping 둘은 **발 IK 본을 옮기고**, **Leg IK** 가 발목을 그 본에 맞추고, Control Rig 는 **그 발목 위치 + 바닥 높이**로 다리를 푼다 (2026-12-20 — Leg IK 추가, 이유는 "P3 풀이" E · [A000020-plan](A000020_foot_ik_control_rig_plan.md) 결정 ④).
 - Distance Matching 은 레이어가 아니라 **템플릿 상태기계 안**(재생 시간을 정하는 일)이다.
 
 ---
