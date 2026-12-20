@@ -27,6 +27,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-20
 
+> [!summary] **"SelfCol 세팅" 용어 · 손으로 하는 절차 문서** `#selfcol`
+- 요청: 마네킹이 아닌 아바타에 같은 세팅을 손으로 하는 안내 문서와, 이 세팅을 부르는 이름.
+- 한 일: 이름을 **SelfCol 세팅**으로 정하고 메모리에 저장. 문서는 `JUN_Study` 의 `Graphics/005387`.
+- 알게 된 것: `PHY_Vivian_v001` 은 바디 36개의 모든 쌍(630개)이 충돌 꺼짐이라, 그대로 쓰면 손이 판정되지 않는다. 사본에서 켜고 다시 재니 손 – 머리 1.9 → 0 cm.
+- 확인 못 한 것: 편집기에서 손으로 끝까지 따라 하기. 프로젝트 에셋은 바꾸지 않았다.
+
 > [!summary] **팔이 몸을 뚫지 않게 하는 보정 — Manny 시험 에셋** `#self-penetration` `#retarget` `#post-process`
 - 요청: C++ 플러그인 없이 진행, `JUN_UE` 에 도구 추가, 시험 폴더 생성. Vivian 등에 의존하지 않고 Third Person 에셋만으로 동작할 것.
 - 한 일: `/Game/JUN/000020_Manny/` 에셋 6개(메시 사본 · 판정용 피직스 에셋 · IK Rig · IK Retargeter · Post Process 애님 블푸 · 비교 레벨), `.uproject` 에 엔진 플러그인 `RelativeIKOp` 추가. 도구는 `JUN_UE` 의 `A00560_retarget_toolset`.
