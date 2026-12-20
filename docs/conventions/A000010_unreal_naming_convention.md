@@ -3,13 +3,13 @@ id: A000010-convention
 title: 언리얼 에셋 이름 규칙 — Project_JUN
 type: convention
 created: 2026-12-10
-updated: 2026-12-11
+updated: 2026-12-20
 tags: [unreal, naming, convention]
 ---
 
 # A000010 — 언리얼 에셋 이름 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-11 (문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사, 폴더 번호 6자리 · 공격 IA)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-20 (2.5 시험용 애니메이션 이름 · 이전: 문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사, 폴더 번호 6자리 · 공격 IA)
 > 경로 규칙은 [A000020-convention](A000020_unreal_folder_structure.md). 이 문서는 **파일 이름**만 다룬다.
 
 ---
@@ -83,6 +83,7 @@ AS_<Avatar>_<Group>_<Action>[_<Dir>][_<Phase>][_<Index>]
 | `Hit` | 피격 | `Front` · `Back` |
 | `Death` | 사망 | `Front` |
 | `Emote` | 감정 · 연출 | `Wave` |
+| `Test` | 기능 시험용. 게임에 쓰지 않는다 (2.5) | `SelfCol_ArmWrap` |
 
 - **방향(`Dir`)** — `Fwd` · `Bwd` · `Left` · `Right` · `FwdLeft` · `FwdRight` · `BwdLeft` · `BwdRight`.
 - **단계(`Phase`)** — `Start` · `Loop` · `Stop` · `Pivot` · `Land`.
@@ -115,6 +116,23 @@ AS_<Avatar>_<Group>_<Action>[_<Dir>][_<Phase>][_<Index>]
 | `AnimSet` | `Anim_<Slot>` · `BS_<Slot>` | `Anim_Idle` · `BS_Locomotion` · `Anim_JumpStart` | **자식 애님 블푸** (Class Defaults) |
 | `State` | 명사 · `b` 접두 불리언 | `GroundSpeed` · `Velocity` · `bIsFalling` · `bShouldMove` | 템플릿이 매 프레임 계산 |
 | `Refs` | 참조 | `Character` · `MovementComponent` | 템플릿 초기화 |
+
+### 2.5 시험용 애니메이션 (2026-12-20)
+
+```
+/Game/JUN/<아바타 폴더>/Animation/Test/<Topic>/AS_<Avatar>_Test_<Topic>_<Motion>_<Index>
+```
+
+| 토큰 | 뜻 | 예 |
+|------|----|----|
+| `Topic` | **무엇을 시험하나.** 폴더 이름 · 비교 레벨 이름과 같게 쓴다 | `SelfCol` → `LVL_Manny_SelfCol` |
+| `Motion` | 동작을 보이는 대로 | `ArmWrap` (두 팔로 머리와 몸을 감쌈) |
+| `Index` | 같은 동작의 변형. 하나뿐이어도 `01` 부터 | `01` |
+
+- 예: `Animation/Test/SelfCol/AS_Manny_Test_SelfCol_ArmWrap_01`
+- `test` · `new` · `final` 처럼 내용을 알 수 없는 이름은 쓰지 않는다.
+- 게임 애니메이션은 `Test/` 를 참조하지 않는다. 그래야 시험이 끝나면 폴더째 지울 수 있다.
+- `Level/` 폴더에는 레벨만 둔다. 레벨 안의 액터 이름은 `<Motion>_<Index>_Original` · `_Fixed`.
 
 ---
 
