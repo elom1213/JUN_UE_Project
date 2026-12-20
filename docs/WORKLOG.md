@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -24,6 +24,14 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 > 에셋 없는 변경은 `origin/main` 기반 임시 브랜치로 푸시한 뒤 로컬 `main` 에 병합한다.
 
 ---
+
+## 2026-12-21
+
+> [!summary] **Stride Warping 풀이 C — `bStrideWarping` 이 안 보이는 원인** `#stride-warping` `#anim-blueprint`
+- 요청: C 단계 ⑥ 의 Property Access 에서 `Character` → `AnimFeatures` → `bStrideWarping` 을 찾을 수 없다.
+- 원인(`unreal-mcp`): 템플릿 변수 `Character` 가 아직 엔진 `Character` 타입이다. `AnimFeatures` 는 `BP_JUN_CharacterBase` 에만 있다. 계획서가 타입 변경을 C 첫머리 한 문장으로만 적어 놓치기 쉬웠다.
+- 한 일: [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) "P3 풀이" C 에 **C-0**(변수 타입 · Cast 노드 바꾸기 → Compile) 단계를 넣고, F 에 발 IK 를 끄려면 A000020 "스위치 연결" ② 가 먼저 필요하다고 적었다.
+- 확인 못 한 것: 타입을 바꾼 뒤 목록에 나오는지 화면으로 보기. 에셋은 바꾸지 않았다.
 
 ## 2026-12-20
 

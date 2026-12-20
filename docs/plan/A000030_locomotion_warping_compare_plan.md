@@ -475,7 +475,21 @@ StrideScale   = Clamp(GroundSpeed ÷ MoveAnimSpeed, 0.5, 1.5)
 
 **C. 템플릿 — `Blueprint Thread Safe Update Animation` 함수에서 계산**
 
-먼저 [A000020-plan](A000020_foot_ik_control_rig_plan.md) "스위치 연결" 의 **①**(변수 `Character` 의 타입을 `BP JUN Character Base` 로)을 한다. 지금 타입은 엔진 `Character` 라 `AnimFeatures` 를 꺼낼 수 없다.
+**C-0. 먼저 — 변수 `Character` 의 타입을 바꾼다.** 이것을 건너뛰면 아래 ⑥ 에서 **`AnimFeatures` 와 `bStrideWarping` 이 목록에 나오지 않는다** (2026-12-20 실제로 겪음).
+템플릿의 `Character` 는 엔진 기본 타입(`Character`)이고, `AnimFeatures` 는 우리가 만든 `BP_JUN_CharacterBase` 에만 있기 때문이다.
+
+| 순서 | 어디 | 할 일 |
+|------|------|-------|
+| 1 | My Blueprint → Variables → `Character` | Details → Variable Type → **`BP JUN Character Base`** → **Object Reference**. 경고 창이 나오면 진행한다 |
+| 2 | **Event Graph** | `Cast To Character` 를 지우고 **`Cast To BP_JUN_CharacterBase`** 를 놓는다. `Object` ← `Try Get Pawn Owner` |
+| 3 | 〃 | 실행 선: `Event Blueprint Initialize Animation` → `Cast` → `Set Character` → `Set MovementComponent` |
+| 4 | 〃 | `As BP JUN Character Base` → `Set Character` 의 입력, 그리고 → `Get Character Movement` 의 `Target` → `Set MovementComponent` 의 입력 |
+| 5 | 툴바 | **Compile** → PIE 로 걷기 · 점프가 예전과 같은지 본다 |
+
+Property Access 목록은 **컴파일한 뒤에** 새 타입으로 바뀐다. ⑥ 노드를 이미 만들어 두었으면 경로를 다시 고른다.
+
+**C-1. 계산**
+
 
 함수의 **맨 끝**(`Set FootIKAlpha` 뒤)에 실행 선을 이어 붙인다. 앞에 두면 `bShouldMove` · `bIsFalling` 이 한 프레임 전 값이다.
 
@@ -486,7 +500,7 @@ StrideScale   = Clamp(GroundSpeed ÷ MoveAnimSpeed, 0.5, 1.5)
 | ③ | **Safe Divide** | `A` ← `Get GroundSpeed`, `B` ← ① 의 결과 (0 으로 나눠도 오류가 나지 않는 나누기) |
 | ④ | **Clamp (Float)** | `Value` ← ③, `Min` = **0.5**, `Max` = **1.5** |
 | ⑤ | **Set StrideScale** ← ④ | 실행: ② → 이 노드 |
-| ⑥ | **Property Access** | 경로 `Character` → `AnimFeatures` → `bStrideWarping` |
+| ⑥ | **Property Access** | 경로 `Character` → `AnimFeatures` → `bStrideWarping`. `AnimFeatures` 가 안 보이면 C-0 이 빠졌거나 컴파일하지 않은 것이다 |
 | ⑦ | **Is Slot Active** → **NOT Boolean** | `Slot Node Name` = `DefaultSlot` |
 | ⑧ | **AND Boolean** (핀 4개) | ⑥ · `Get bShouldMove` · (`Get bIsFalling` → NOT) · ⑦ |
 | ⑨ | **Set bUseStrideWarping** ← ⑧ | 실행: ⑤ → 이 노드 |
@@ -544,6 +558,8 @@ StrideScale   = Clamp(GroundSpeed ÷ MoveAnimSpeed, 0.5, 1.5)
 - **`CR_Vivian_FootIK` 는 고치지 않는다.** Leg IK 를 지나면 `Left_ankle` 이 이미 옮긴 자리에 있으므로, 리그는 지금처럼 `Left_ankle` 을 읽으면 된다. `ik_foot_l` 로 바꾸면 대기 · 점프에서 발이 16 ~ 61cm 엉뚱한 곳으로 간다.
 
 **F. 확인** — 쌍둥이의 `Vivian_Play` 만 `AnimFeatures` → `bStrideWarping` ✅, 둘 다 `bFootIK` 는 꺼서 SW 만 본다.
+
+`bFootIK` 로 끄려면 [A000020-plan](A000020_foot_ik_control_rig_plan.md) "스위치 연결" 의 **②**(`Set bUseFootIK` ← Property Access `Character` → `AnimFeatures` → `bFootIK`)까지 되어 있어야 한다. 그 전에는 레벨에서 `bFootIK` 를 꺼도 템플릿의 `bUseFootIK` 기본값(true)이 쓰여 발 IK 가 켜져 있다. C-0 을 했으면 바로 할 수 있다.
 
 | ☐ | 확인 | 기대 |
 |---|------|------|
