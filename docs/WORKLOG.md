@@ -33,6 +33,11 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 - 결과(스크래치 프로젝트에서 PIE): 최대 침투 10.5 → 0.04 cm, 벽 차기는 위팔이 1.8 cm 남음. 자세한 것은 `JUN_Study` 의 `Graphics/005375`.
 - 확인 못 한 것: 이 프로젝트의 켜진 에디터에서의 실행(플러그인 적용에 재시작 필요), 화면에서 자연스러운지, 패키지 빌드.
 
+> [!summary] **시험용 애니메이션 이름 · 폴더 규칙, `ArmWrap_01` 비교 배치** `#A000010` `#self-penetration`
+- 요청: `Animation/test` 를 `LVL_Manny_SelfCol` 에 원본 · 보정으로 배치하고, 시험용 애니메이션의 이름 · 폴더 규칙을 정해 적용한다.
+- 한 일: `test` → `Animation/Test/SelfCol/AS_Manny_Test_SelfCol_ArmWrap_01`. 레벨 맨 앞줄에 배치하고 `PlayerStart` 를 뒤로 옮김. 규칙은 [A000010](conventions/A000010_unreal_naming_convention.md) 2.5.
+- 결과: 최대 침투 왼팔 15.9 → 2.3 cm, 오른팔 17.0 → 1.5 cm. 그러나 깊이 들어간 순간 밀어내는 방향이 뒤집혀 **한 프레임(60 fps)에 34 ~ 41 cm 튄다.**
+
 ## 2026-12-19
 
 > [!summary] **Foot IK — `Accumulate Lerp` 의 `Blend` 와 보간 속도 풀이** `#foot-ik` `#control-rig` `#plan`

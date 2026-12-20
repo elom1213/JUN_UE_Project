@@ -43,7 +43,8 @@ tags: [unreal, folder, convention, build]
 │   │       └── LVL_JUN_AnimTest            애니메이션 검증용 레벨
 │   │
 │   ├── 000020_Manny/                   ← 시험용. 템플릿 `Characters/Mannequins` 참조를 허용하는 예외 (2026-12-20)
-│   │   └── Rig/ · Blueprint/ · Level/      팔 침투 보정 시험 (`JUN_Study` 의 Graphics/005375)
+│   │   ├── Rig/ · Blueprint/ · Level/      팔 침투 보정 시험 (`JUN_Study` 의 Graphics/005375)
+│   │   └── Animation/Test/<Topic>/         시험용 애니메이션 (이름은 A000010 2.5)
 │   │
 │   ├── 000010_Vivian/                  ← 아바타 하나 = 폴더 하나
 │   │   ├── Rig/          SK_Vivian_v001 · SKEL_Vivian_v001 · PHY_Vivian_v001 · CR_Vivian_FootIK
