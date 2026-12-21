@@ -27,6 +27,11 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-21
 
+> [!summary] **A000030 — Vivian 메시가 Yaw −90° 인 이유와 `Stride Direction` = Y** `#stride-warping` `#anim-blueprint`
+- 요청: Vivian 메시를 처음에 Yaw −90° 돌린 이유를 묻고, 그 설명을 계획서에 넣어 달라.
+- 한 일: [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 풀이 E 의 "`Stride Direction` 이 X 가 아니라 Y 인 이유" 아래에 설명을 덧붙였다 — 액터의 앞은 +X, 메시 에셋은 +Y(FBX 축 변환 · 마네킹도 같음), 컴포넌트를 −90° 돌려 맞춤, 그래서 메시 기준인 노드는 (0, 1, 0).
+- 확인 못 한 것: `unreal-mcp` 연결이 끊겨 Vivian 메시가 +Y 를 보는지 에디터에서 다시 보지 않았다(계획서의 기존 기록과 엔진 관례를 근거로 함).
+
 > [!summary] **`Content/` 를 git 관리에서 뺌 — 당분간 압축 파일로 PC 간 이동** `#git` `#gitignore`
 - 요청: Content 아래 에셋은 자주 바뀌니 당분간 GitHub 관리 대상에서 빼고 압축 파일로 옮기겠다.
 - 한 일: `.gitignore` 를 `Content/JUN/` 화이트리스트에서 `Project_JUN/Content/` 전체 제외로 바꿈(예전 두 줄은 주석으로 남김). 추적 중이던 26개는 `git rm --cached` 로 추적만 해제 — 로컬 파일은 그대로.
