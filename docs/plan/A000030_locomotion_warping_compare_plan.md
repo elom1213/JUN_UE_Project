@@ -79,6 +79,7 @@ tags: [unreal, distance-matching, stride-warping, orientation-warping, compariso
 | `4` | `IA_Debug_ToggleFootIK` | Foot IK 토글 |
 | `5` | `IA_Debug_ToggleStrafe` | 이동 방향 회전 ↔ 스트레이프(카메라 방향) 모드 |
 | `[` · `]` | `IA_Debug_SpeedScale` | `MaxWalkSpeed` 배율 0.6 ~ 1.4 (SW 시험용) |
+| `6` | `IA_Debug_ToggleVectors` | 벡터 디버그 화살표 켜고 끄기 — 조작 캐릭터와 거울 모두 (1.4 풀이) |
 
 - `IMC_JUN_Debug` 는 `BP_JUN_PlayerController` 가 **개발 빌드에서만** 추가한다 (우선순위를 기본 IMC 보다 높게).
 - 위치 `000000_Common/Input/` · `Input/Action/`.
@@ -322,6 +323,7 @@ P1 에서 만든 패드 위치([P1 배치 결과](#p1-배치-결과-2026-12-18-u
 | SW · OW | 엔진의 노드 디버그 콘솔 변수(`a.AnimNode.StrideWarping.Debug` · `a.AnimNode.OrientationWarping.Debug` 계열 — **이름은 P0 에서 5.8 로 확인**) |
 | Foot IK | Control Rig 변수 `bDebugDraw` + 콘솔 변수 두 개 — 아래 "Foot IK 디버그 선 켜기". 지금 리그에서는 트레이스 선만 나온다 (맞은 점 · 법선은 아직 노드가 없다) |
 | 공통 | 바닥에 1m 눈금 · 정지 목표선 — 미끄러짐이 눈금 대비로 보이게 |
+| 공통 · 벡터 | 속도 · 가속도 · 캐릭터 앞 · 카메라 앞을 화살표 + 이름 + 길이로. 엔진 기본은 `p.VisualizeMovement 1`, 직접 만드는 것은 아래 **"1.4 풀이 — 벡터 디버그 세팅"** |
 
 **Foot IK 디버그 선 켜기** — `bDebugDraw` 는 **콘솔 명령이 아니다.** `CR_Vivian_FootIK` 안의 변수라 콘솔에 쳐도 아무 일도 없다.
 
@@ -335,6 +337,98 @@ a.AnimNode.ControlRig.Debug 1
 
 셋 중 하나라도 꺼져 있으면 안 보이고, `4` 키로 Foot IK 를 꺼서 리그 노드가 실행되지 않을 때도 안 보인다.
 각 설정이 하는 일과 근거는 [A000020-plan](A000020_foot_ik_control_rig_plan.md) 의 "P3 풀이" B "PIE 에서 디버그 선 보기" (엔진 소스로 확인, PIE 실행은 아직).
+
+#### 1.4 풀이 — 벡터 디버그 세팅 (2026-12-21)
+
+`Velocity` 같은 벡터가 플레이 중에 어떤 값인지 **화살표로** 보는 일반 세팅이다. 세 층으로 나눈다 — 위에서부터 쓰고, 모자라면 다음 층으로 간다.
+
+| 층 | 무엇 | 만들 것 | 언제 |
+|----|------|---------|------|
+| 1 | 엔진 기본 도구 | 없음 | 캐릭터 이동 벡터를 바로 볼 때 · 지난 프레임을 되감아 볼 때 |
+| 2 | 함수 `BPFL_JUN_Debug` → `DrawDebugVector` | Blueprint Function Library 1개 | 어떤 벡터든 노드 하나로 그릴 때 |
+| 3 | 컴포넌트 `BPC_JUN_DebugVectors` | Actor Component 1개 + IA 1개 | 자주 보는 벡터를 키 하나로 두 아바타에 함께 |
+
+**층 1 — 만들지 않고 쓰는 것**
+
+| 도구 | 보여 주는 것 | 쓰는 법 |
+|------|--------------|---------|
+| `p.VisualizeMovement 1` (콘솔) | 캡슐 위에 **초록 화살표 = `Velocity`**(길이 = 속도 cm/초), 노란 화살표 = 가속도(입력 방향, 최대 가속도 대비 비율), 글자로 위치 · `Velocity` · `Speed` · `MaxSpeed` · `MovementMode` · 점프 상태. 캐릭터 무브먼트마다 그려서 **두 아바타 모두** 나온다 | PIE 에서 `` ` `` → 입력. 끌 때 `0`. Shipping · Test 빌드에는 없다 |
+| Visual Logger | 기록해 둔 화살표 · 점 · 글자를 **프레임 단위로 되감아** 본다 ("착지 순간 속도가 어땠나") | 블루프린트 `VisLog Arrow` · `VisLog Location` 노드로 남기고, Tools → Debug → **Visual Logger** 에서 녹화 → 타임라인을 움직인다 |
+| Rewind Debugger | **애님 블푸 변수**(`Velocity` · `GroundSpeed` · `StrideScale`)를 프레임별로 | Tools → Debug → **Rewind Debugger** 에서 녹화 |
+
+- 템플릿의 `Velocity` 변수는 무브먼트 컴포넌트의 `Velocity` 를 Property Access 로 복사한 값이다. 그래서 `p.VisualizeMovement` 의 초록 화살표가 곧 그 값이고, `GroundSpeed` 는 그 수평(XY) 길이다.
+- 화살표가 속도 그대로라 길다 — 걷기(294) 약 3m, 뛰기(578) 약 6m. 길이를 줄이고 싶으면 층 2 · 3 으로 간다.
+
+**층 2 — 함수 `BPFL_JUN_Debug` → `DrawDebugVector`**
+
+위치 `000000_Common/Blueprint/`. 콘텐츠 브라우저 우클릭 → Blueprint → **Blueprint Function Library** → 이름 `BPFL_JUN_Debug` → 함수 `DrawDebugVector` 를 만든다.
+
+| 입력 | 타입 · 기본값 | 뜻 |
+|------|---------------|----|
+| `Origin` | Vector | 화살표 시작점 |
+| `Vector` | Vector | 그릴 벡터 |
+| `Scale` | Float : **0.3** | 길이 배율. 속도처럼 큰 값은 줄이고, 방향 벡터(길이 1)는 100 쯤으로 키운다 |
+| `Color` | Linear Color : 초록 | 색 |
+| `Label` | String | 화면에 쓸 이름 |
+
+| 순서 | 노드 | 연결 |
+|------|------|------|
+| ① | `Multiply (Vector * Float)` → `Add (Vector + Vector)` | `Vector` × `Scale` + `Origin` = 화살표 끝 |
+| ② | **Draw Debug Arrow** | `Line Start` : `Origin`<br>`Line End` : ①<br>`Arrow Size` : 20<br>`Line Color` : `Color`<br>`Duration` : 0<br>`Thickness` : 2 |
+| ③ | `Vector Length` → `To Text (Float)` (`Maximum Fractional Digits` : 1) → `To String` | 벡터의 길이(배율 적용 전) |
+| ④ | `Append` | `Label` + ` ` + ③ |
+| ⑤ | **Draw Debug String** | `Text Location` : ①<br>`Text` : ④<br>`Text Color` : `Color`<br>`Duration` : 0 |
+
+- `Duration` 0 = 한 프레임만 그린다. 매 프레임 부르면 따라다니는 화살표가 된다.
+- Function Library 의 함수는 World Context 를 알아서 채운다 — 어느 블루프린트에서든 노드 하나로 부를 수 있다.
+- Draw Debug 노드는 Shipping 빌드에서 빠진다. 호출을 남겨 둬도 출시 빌드 비용은 없다.
+
+**층 3 — 컴포넌트 `BPC_JUN_DebugVectors`**
+
+위치 `000000_Common/Blueprint/`. Blueprint Class → **Actor Component** → `BPC_JUN_DebugVectors` → `BP_JUN_CharacterBase` 의 Components 에 추가한다(자식 `BP_Vivian` 은 물려받는다).
+
+| 어디 | 설정 · 노드 |
+|------|-------------|
+| Class Defaults → Component Tick | `Start with Tick Enabled` : ☐ (**꺼 둔다** — 꺼져 있으면 비용 0)<br>`Tick Group` : **Post Update Work** (그 프레임의 이동 · 애님 계산이 끝난 뒤에 그린다) |
+| 변수 | `AnimInstance` : `ABP_Template_Humanoid` Object Reference (범주 `Debug`) |
+| 함수 `Toggle` | `Set Component Tick Enabled` ← `NOT (Is Component Tick Enabled)`. 켤 때 한 번 `Get Owner` → `Cast To Character` → `Get Mesh` → `Get Anim Instance` → `Cast To ABP_Template_Humanoid` → `Set AnimInstance` |
+| `Event Tick` | 아래 표의 벡터마다 `DrawDebugVector` 한 번. `Origin` = `Get Owner` → `Get Actor Location` + (0, 0, 100) |
+
+| 벡터 | 가져오는 노드 | `Scale` | 색 · `Label` |
+|------|----------------|---------|--------------|
+| 속도 | `Get Owner` → `Get Velocity` | 0.3 | 초록 · `Vel` |
+| 가속도 (입력 방향) | 캐릭터 → `Get Character Movement` → `Get Current Acceleration` | 0.1 | 노랑 · `Acc` |
+| 캐릭터 앞 | `Get Actor Forward Vector` | 100 | 파랑 · `Fwd` |
+| 카메라 앞 | 캐릭터 → `Get Control Rotation` → `Get Forward Vector` | 100 | 흰색 · `Cam` |
+| (필요할 때) 애님 블푸 변수 | `AnimInstance` → `Velocity` 등 | 0.3 | 보라 · `ABP Vel` |
+
+**키 `6` — 두 아바타에 함께**
+
+| 순서 | 할 일 |
+|------|-------|
+| 1 | `000000_Common/Input/Action/` 에 `IA_Debug_ToggleVectors` (Value Type : Digital (bool)) |
+| 2 | 1.2 의 `IMC_JUN_Debug` 에 키 `6` → `IA_Debug_ToggleVectors`. `IMC_JUN_Debug` 가 아직 없으면 그것부터 만든다(1.2) |
+| 3 | `BP_JUN_CharacterBase` 에 `IA_Debug_ToggleVectors` [Started] → `BPC_JUN_DebugVectors` → `Toggle`, 이어서 `For Each Loop` (`MirrorPawns`) → 각 캐릭터의 `BPC_JUN_DebugVectors` → `Toggle` (1.3 의 행동 전달과 같은 모양) |
+
+**왜 이렇게 하나**
+
+- **스레드 세이프 함수 안에서는 그리지 않는다.** `Draw Debug Arrow` · `Draw Debug String` 은 게임 스레드에서만 부를 수 있다. 그 함수는 값을 변수에 Set 하는 데까지만 하고, 그리기는 게임 스레드의 컴포넌트가 그 변수를 읽어서 한다. 템플릿의 `Velocity` · `GroundSpeed` 가 이미 그 구조다.
+  - 예외 — `VisLog Arrow` 같은 Visual Logger 노드는 엔진에 `BlueprintThreadSafe` 로 표시돼 있어 그 함수 안에서도 부를 수 있다(5.8 `VisualLoggerKismetLibrary.h`). 시작점 위치를 그 함수 안에서 얻는 방법은 확인하지 않았다 — 기록이 필요하면 먼저 컴포넌트의 Tick 에서 남긴다.
+- **매 프레임 Tick 을 쓰는 이유** — 화살표가 캐릭터를 따라오려면 매 프레임 그려야 한다(`Duration` 0). 대신 **켰을 때만** 돈다(`Start with Tick Enabled` ✗ + `Toggle`). 출시 게임에서도 디버그 그리기는 이렇게 켤 때만 돌게 둔다.
+- **`Tick Group` = Post Update Work** — 기본(Pre Physics)이면 이동 계산 전에 읽어 한 프레임 늦은 값을 그린다. 애님 블푸 변수도 애님 계산이 끝난 뒤에 읽게 된다.
+- **애님 블푸는 템플릿으로 Cast** — 아바타별 `ABP_Vivian` 을 몰라도 되고, 의존 방향(Common → Common)도 그대로다. Cast 는 켤 때 한 번만 한다.
+
+**확인**
+
+| ☐ | 확인 | 기대 |
+|---|------|------|
+| ☐ | PIE → 콘솔 `p.VisualizeMovement 1` → W 로 걷기 | 초록 화살표가 이동 방향으로 약 3m, 글자 `Speed` 가 약 294 |
+| ☐ | 키 `6` | 두 아바타에 화살표 4개. 다시 누르면 사라진다 |
+| ☐ | 서 있기 | `Vel` · `Acc` 화살표가 없어지고(길이 0) `Fwd` · `Cam` 만 남는다 |
+| ☐ | 점프 | `Vel` 이 위 → 아래로 방향이 바뀐다 |
+
+> **확인 수준** — 노드 이름과 성질은 UE 5.8 엔진 소스에서 확인했다: `p.VisualizeMovement` 의 그리기 내용(`CharacterMovementComponent.cpp` `VisualizeMovement()`), `VisLog Arrow` 의 `BlueprintThreadSafe` · `DevelopmentOnly`(`VisualLoggerKismetLibrary.h`), `Draw Debug Arrow` · `Draw Debug String`(`KismetSystemLibrary.h`), `Set Component Tick Enabled`(`ActorComponent.h`), `Get Current Acceleration`(`CharacterMovementComponent.h`).
+> **에디터에서 만들어 보지 않은 안내다.** PIE 실행도 아직이다.
 
 ---
 

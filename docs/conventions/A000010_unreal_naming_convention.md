@@ -3,13 +3,13 @@ id: A000010-convention
 title: 언리얼 에셋 이름 규칙 — Project_JUN
 type: convention
 created: 2026-12-10
-updated: 2026-12-20
+updated: 2026-12-21
 tags: [unreal, naming, convention]
 ---
 
 # A000010 — 언리얼 에셋 이름 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-20 (2.5 시험용 애니메이션 이름 · 이전: 문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사, 폴더 번호 6자리 · 공격 IA)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-21 (`BPFL_` · `BPC_` 접두사 · 이전: 2.5 시험용 애니메이션 이름, 문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사, 폴더 번호 6자리 · 공격 IA)
 > 경로 규칙은 [A000020-convention](A000020_unreal_folder_structure.md). 이 문서는 **파일 이름**만 다룬다.
 
 ---
@@ -58,6 +58,8 @@ tags: [unreal, naming, convention]
 | IK Rig / Retargeter | `IKR_` / `RTG_` | `IKR_Vivian` · `RTG_Mannequin_To_Vivian` | |
 | Blueprint (Actor) | `BP_` | `BP_Vivian` · `BP_JUN_CharacterBase` | |
 | Blueprint Interface | `BPI_` | `BPI_JUN_Combat` | |
+| Blueprint Function Library | `BPFL_` | `BPFL_JUN_Debug` | 외부 스타일 가이드(Allar)와 같다 |
+| Blueprint Component (Actor Component) | `BPC_` | `BPC_JUN_DebugVectors` | `AC_` 는 위의 Animation Composite 가 쓰므로 쓰지 않는다 |
 | Enum / Struct | `E_` / `F_` | `E_JUN_Gait` · `F_JUN_AnimSet` | |
 | Input Action / Mapping Context | `IA_` / `IMC_` | `IA_Attack_Combo` · `IA_Attack_Empower` · `IMC_JUN_Default` | Input Action 은 Owner 생략 (게임 전체 공용). **IA 하나 = 버튼(입력 의도) 하나** — 콤보의 각 타는 IA 가 아니라 몽타주 섹션으로 나눈다 |
 | Material / Instance / Function | `M_` / `MI_` / `MF_` | `M_Vivian_Toon` · `MI_Vivian_Body` | ⚠ `MF_` 는 마테리얼 함수 — 애니메이션에 쓰지 않는다 |

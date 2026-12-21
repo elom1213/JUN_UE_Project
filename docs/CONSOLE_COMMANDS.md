@@ -30,6 +30,7 @@ updated: 2026-12-21
 | `a.AnimNode.OrientationWarping.Debug` | Orientation Warping 노드의 디버그 그림을 켠다 | `1` 켬 · `0` 끔 (기본 0) | 디버그 전용 | [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.4 디버그 표 |
 | `a.AnimNode.ControlRig.Debug` | 애님 블푸의 Control Rig 노드가 만든 디버그 선(`Draw Line` 등)을 게임 월드에 그린다. 아래 `ControlRig.EnableDrawInterfaceInGame` 과 **둘 다** 켜야 PIE 에서 보인다 | `1` 켬 (기본 0) | 디버그 전용 | [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P3 풀이 B (트레이스 + 디버그 선)<br>[WORKLOG](WORKLOG.md) 2026-12-20 |
 | `ControlRig.EnableDrawInterfaceInGame` | PIE · 게임 중에도 Control Rig 이 디버그 선을 만들게 한다. 리그 변수 `bDebugDraw` 와 위 `a.AnimNode.ControlRig.Debug` 가 함께 필요 | `1` 켬 (기본 0) | — | [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P3 풀이 B (트레이스 + 디버그 선)<br>[WORKLOG](WORKLOG.md) 2026-12-20 |
+| `p.VisualizeMovement` | 캐릭터 무브먼트의 상태를 캡슐 위에 그린다 — **초록 화살표 = `Velocity`**(길이 = 속도 cm/초), 노란 화살표 = 가속도(입력 방향), 글자로 위치 · 속도 · `MaxSpeed` · `MovementMode` · 점프 상태. 캐릭터마다 그려서 쌍둥이 둘 다 나온다 | `1` 켬 · `0` 끔 (기본 0) | 디버그 전용 (Shipping · Test 빌드에서 그리지 않는다) | [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.4 풀이 "벡터 디버그 세팅" 층 1<br>[WORKLOG](WORKLOG.md) 2026-12-21 |
 | `ShowDebug Animation` | 화면에 애님 인스턴스 정보를 글자로 띄운다 — 재생 중인 상태 · 애니메이션 · 가중치. Thread Safe 경고 확인에도 썼다 | 다시 입력하면 꺼짐 | Development 까지 | [A000010-plan](plan/A000010_template_anim_blueprint_plan.md) P6 검증 표 "스레드"<br>[B000010-plan](plan/B000010_windows_packaging_build_plan.md) "알아 둘 조작"<br>[B000120-review](review/B000120_jump_restart_foot_ik_blend_r1.md) (글자가 화면에 안 나왔다는 기록) |
 
 ## 2. 시간 · 재생
@@ -66,6 +67,7 @@ updated: 2026-12-21
 | `a.AnimNode.OrientationWarping.Verbose` | Orientation Warping 의 디버그 정보를 자세히 |
 
 > **확인 수준** — 1장 · 5장의 `a.AnimNode.*` 와 `ControlRig.EnableDrawInterfaceInGame` 은 UE 5.8 엔진 소스에서 이름 · 기본값 · `ENABLE_ANIM_DEBUG` 조건을 확인했다(2026-12-21, `AnimNode_StrideWarping.cpp` · `AnimNode_OrientationWarping.cpp` · `AnimNode_ControlRigBase.cpp` · `ControlRig.cpp`).
+> `p.VisualizeMovement` 는 `CharacterMovementComponent.cpp` 에서 그리는 내용과 `!(UE_BUILD_SHIPPING || UE_BUILD_TEST)` 조건을 확인했다(2026-12-21).
 > 나머지(`ShowDebug` · `slomo` · `stat` · `r.*`)는 엔진 기본 커맨드라 소스를 따로 보지 않았다. "빌드" 칸은 콘솔이 Shipping 에 없다는 사실에서 적은 것이다.
 
 ---
@@ -76,4 +78,5 @@ updated: 2026-12-21
 
 | 날짜 | 더한 커맨드 | 계기 |
 |------|-------------|------|
+| 2026-12-21 | `p.VisualizeMovement` (1장) | A000030-plan 1.4 풀이 "벡터 디버그 세팅" — `Velocity` 를 화살표로 보는 엔진 기본 도구 |
 | 2026-12-21 | 처음 만듦 — 1 ~ 4장의 10개, 5장 참고 4개 | 사용자 요청. 기존 `docs/` 전체에서 커맨드를 찾아 모았다 |

@@ -27,6 +27,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-21
 
+> [!summary] **A000030 1.4 풀이 — 벡터 디버그 세팅 (화살표로 `Velocity` 보기)** `#debug` `#anim-blueprint`
+- 요청: 템플릿 스레드 세이프 함수의 `MovementComponent.Velocity` 를 플레이 중 화살표로 보고 싶다 → 벡터를 디버깅하는 편한 일반 세팅 → 1.4 에 추가.
+- 한 일: [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.4 에 "1.4 풀이 — 벡터 디버그 세팅" — 층 1 엔진 도구(`p.VisualizeMovement 1` · Visual Logger · Rewind Debugger), 층 2 `BPFL_JUN_Debug` → `DrawDebugVector`(화살표 + 이름 + 길이), 층 3 `BPC_JUN_DebugVectors`(Tick 은 켤 때만, `Post Update Work`, 키 `6` 으로 쌍둥이 함께). 1.2 키 표에 `6` `IA_Debug_ToggleVectors`.
+- 판단: Draw Debug 는 게임 스레드 전용이라 스레드 세이프 함수 안에서 그리지 않는다(값만 Set). `VisLog Arrow` 는 `BlueprintThreadSafe` 라 예외. `AC_` 는 Animation Composite 접두사라 컴포넌트는 `BPC_` — [A000010-convention](conventions/A000010_unreal_naming_convention.md) 에 `BPFL_` · `BPC_` 를 더함.
+- 근거: UE 5.8 소스 — `CharacterMovementComponent.cpp` `VisualizeMovement()`, `VisualLoggerKismetLibrary.h`, `KismetSystemLibrary.h`, `ActorComponent.h`. 에디터에서 만들어 보지 않았다. [CONSOLE_COMMANDS](CONSOLE_COMMANDS.md) 에 `p.VisualizeMovement` 추가.
+
 > [!summary] **B000220 반영 확인 → 완료, A000030 P3 · A000020 스위치 연결 진행 표시** `#stride-warping` `#foot-ik` `#review`
 - 요청: B000220 내용을 반영했으니 문서의 진행 체크박스 등을 갱신.
 - 확인(`unreal-mcp`): `Set bIsFalling` → **`Set bUseFootIK`** ← Property Access → `Set FootIKAlpha`. Leg IK `Alpha Bool Blend` 0.15 / 0.15. `Move` 상태의 남은 `Get GroundSpeed` 삭제. 선택 항목 `Stride Scale Modifier` → `Interp Result` 도 켬.
