@@ -27,6 +27,11 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-21
 
+> [!summary] **`Content/` 를 git 관리에서 뺌 — 당분간 압축 파일로 PC 간 이동** `#git` `#gitignore`
+- 요청: Content 아래 에셋은 자주 바뀌니 당분간 GitHub 관리 대상에서 빼고 압축 파일로 옮기겠다.
+- 한 일: `.gitignore` 를 `Content/JUN/` 화이트리스트에서 `Project_JUN/Content/` 전체 제외로 바꿈(예전 두 줄은 주석으로 남김). 추적 중이던 26개는 `git rm --cached` 로 추적만 해제 — 로컬 파일은 그대로.
+- 주의: 이 커밋을 받은(pull) PC 에서는 git 이 그 26개 파일을 **작업 폴더에서 지운다.** pull 한 뒤 압축 파일을 풀어 덮는다. LFS 에 이미 올라간 객체는 지난 기록에 남아 용량을 계속 차지한다.
+
 > [!summary] **Stride Warping 풀이 C — `bStrideWarping` 이 안 보이는 원인** `#stride-warping` `#anim-blueprint`
 - 요청: C 단계 ⑥ 의 Property Access 에서 `Character` → `AnimFeatures` → `bStrideWarping` 을 찾을 수 없다.
 - 원인(`unreal-mcp`): 템플릿 변수 `Character` 가 아직 엔진 `Character` 타입이다. `AnimFeatures` 는 `BP_JUN_CharacterBase` 에만 있다. 계획서가 타입 변경을 C 첫머리 한 문장으로만 적어 놓치기 쉬웠다.

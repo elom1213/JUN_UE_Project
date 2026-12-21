@@ -2,8 +2,14 @@
 name: feedback-no-unreal-asset-push
 description: "언리얼 에셋(.uasset/.umap, LFS 대상)은 \"언리얼 에셋 푸시해\" 같은 명시 요청 전까지 푸시 금지 — 그냥 \"푸시해\" 로는 안 됨"
 metadata:
+  node_type: memory
   type: feedback
+  originSessionId: 1a1203b0-889d-4c60-ae4a-6fbb03813d69
+  modified: 2026-12-21T00:08:23.443Z
 ---
+
+**2026-12-21 부터 `Project_JUN/Content/` 전체가 `.gitignore` 대상**이다 — 에셋은 압축 파일로 PC 사이를 옮긴다.
+다시 git 으로 공유하기로 하면(`.gitignore` 의 주석 참고) 아래 규칙이 다시 쓰인다.
 
 `JUN_UE_Project` 저장소에서 언리얼 에셋(`Project_JUN/Content/**` 의 `.uasset` · `.umap`, Git LFS 대상)은
 사용자가 **"언리얼 에셋 푸시해"** 처럼 에셋을 콕 집어 말하기 전까지 원격에 올리지 않는다.
