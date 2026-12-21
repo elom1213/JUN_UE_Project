@@ -27,6 +27,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-21
 
+> [!summary] **B000220 반영 확인 → 완료, A000030 P3 · A000020 스위치 연결 진행 표시** `#stride-warping` `#foot-ik` `#review`
+- 요청: B000220 내용을 반영했으니 문서의 진행 체크박스 등을 갱신.
+- 확인(`unreal-mcp`): `Set bIsFalling` → **`Set bUseFootIK`** ← Property Access → `Set FootIKAlpha`. Leg IK `Alpha Bool Blend` 0.15 / 0.15. `Move` 상태의 남은 `Get GroundSpeed` 삭제. 선택 항목 `Stride Scale Modifier` → `Interp Result` 도 켬.
+- 한 일: [B000220-review](review/B000220_warping_compare_p3_r1.md) 반영 결과 4줄 ✅ → `완료`. [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) `status: 진행`, P3 표 ✅ 4 · ◐ 1(제목 ◐), 풀이 F 확인 표 2줄 ✅ · 발 IK 스위치 연결 완료 메모 · 확인 수준 보강, 피드백 기록에 "반영 확인(완료)". [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) "스위치 연결" 에 ① ② ✅ · ③ ☐ 진행 줄.
+- 확인 못 한 것: F 표의 컴파일 경고 · `RunSpeed` 809 · `a.AnimNode.StrideWarping.Debug 1` · 서기 · 점프 · 공격 줄은 사용자 확인 여부를 몰라 ☐ 로 둠. Property Access 경로 문자열은 MCP 로 읽히지 않음.
+
 > [!summary] **콘솔 커맨드 색인 `docs/CONSOLE_COMMANDS.md` 신설** `#docs` `#console`
 - 요청: 문서마다 나오는 디버그용 등 콘솔 커맨드를 커맨드 · 언급 문서 · 용도 표로, 작업 일지처럼 계속 쌓이는 문서로. JUN_Study 가 좋은지, 더 나은 위치가 있으면 제안.
 - 판단: "언급된 문서" 가 전부 이 저장소의 `docs/` 라 상대 링크가 동작하고 같은 커밋으로 갱신할 수 있는 **이 저장소 `docs/`** 를 제안 → 사용자 선택. JUN_Study 에 두면 링크를 글자로만 적어야 하고 커밋이 두 저장소로 갈린다.

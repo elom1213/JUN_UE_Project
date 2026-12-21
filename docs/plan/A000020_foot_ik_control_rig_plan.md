@@ -220,6 +220,10 @@ bIsFalling ─NOT                                          ▲ Current = 지난 
 
 ##### 스위치 연결 — `AnimFeatures.bFootIK` → `bUseFootIK` (2026-12-19)
 
+> **진행** (2026-12-21, `unreal-mcp` 로 확인) — ① ✅ (A000030 P3 풀이 C-0 으로 함) · ② ✅ ([B000220-review](../review/B000220_warping_compare_p3_r1.md) 2.2 ①) · ③ ☐ · 확인 표 ☐
+> ② 의 `Set bUseFootIK` 는 "함수 입구 바로 뒤" 가 아니라 `Set bIsFalling` 과 `Set FootIKAlpha` 사이에 있다. `Set FootIKAlpha` 보다 앞이라 같은 프레임 값을 쓰는 것은 같다.
+> 지금 레벨은 A000030 P3 비교용이라 두 아바타 모두 `bFootIK` ✗ 다 — ③ 을 할 때 위치 · 값을 바꾼다.
+
 [A000030-plan](A000030_locomotion_warping_compare_plan.md) 의 쌍둥이가 같이 움직인 뒤에 한다. **고칠 블루프린트는 `ABP_Template_Humanoid` 하나**이고, Control Rig 와 `ABP_Vivian_Layers` 는 건드리지 않는다.
 
 ```

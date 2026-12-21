@@ -2,7 +2,7 @@
 id: B000220-review
 title: A000030-plan P3 피드백 1회차 — Stride Warping 구현 점검 (계획대로 완성 · 발 IK 스위치 미연결)
 type: review
-status: 진행
+status: 완료
 created: 2026-12-21
 updated: 2026-12-21
 target: A000030-plan
@@ -13,7 +13,7 @@ tags: [unreal, stride-warping, leg-ik, anim-blueprint, thread-safe, review]
 
 # B000220 — A000030-plan P3 피드백 1회차 (Stride Warping 구현 점검)
 
-> **상태** 진행 — 2.2 의 고칠 것 1개가 반영 대기
+> **상태** 완료 (2026-12-21, 2.2 · 2.3 모두 반영 확인 — 4장)
 > **대상** [A000030-plan](../plan/A000030_locomotion_warping_compare_plan.md) P3 · "P3 풀이" A ~ F · **작업** 사용자, 에디터 · **피드백** 2026-12-21
 > **이전 회차** 없음 (P3 첫 회차. 1.3 은 [B000210-review](B000210_warping_compare_p1-3_r6.md) 까지)
 
@@ -120,6 +120,10 @@ tags: [unreal, stride-warping, leg-ik, anim-blueprint, thread-safe, review]
 
 | 항목 | 상태 | 확인 회차 |
 |------|------|-----------|
-| 2.2 ① — `Set bUseFootIK` ← `AnimFeatures.bFootIK` | ☐ | |
-| 2.3 ① — Leg IK `Alpha Bool Blend` 0.15 | ☐ | |
-| 2.3 ② — `Move` 상태의 남은 `Get GroundSpeed` 삭제 | ☐ | |
+| 2.2 ① — `Set bUseFootIK` ← `AnimFeatures.bFootIK` | ✅ 실행 선 `Set bIsFalling` → **`Set bUseFootIK`** → `Set FootIKAlpha`, 입력 ← Property Access | 2026-12-21 (`unreal-mcp`) |
+| 2.3 ① — Leg IK `Alpha Bool Blend` 0.15 | ✅ `Blend In Time` : 0.15<br>`Blend Out Time` : 0.15 | 2026-12-21 (`unreal-mcp`) |
+| 2.3 ② — `Move` 상태의 남은 `Get GroundSpeed` 삭제 | ✅ `Move` 상태의 노드 = 결과 · 블렌드스페이스 · `Get BS_Locomotion` · `Get MoveAnimSpeed` | 2026-12-21 (`unreal-mcp`) |
+| 2.3 ③ (선택) — `Stride Scale Modifier` → `Interp Result` | ✅ `Interp Result` : 켬<br>`Interp Speed Increasing` : 10<br>`Interp Speed Decreasing` : 10 | 2026-12-21 (`unreal-mcp`) |
+
+- Property Access 의 경로 문자열은 MCP 로 읽히지 않는다(1장 "확인하지 못한 것"). `bFootIK` 를 가리키는지는 A000020-plan "스위치 연결" 의 확인 표(계단에서 `IK` / `OFF` 비교)로 본다.
+- `Set bUseFootIK` 의 자리는 A000020-plan ② 의 "함수 입구 바로 뒤" 가 아니라 `Set FootIKAlpha` 바로 앞이다. 둘 다 `Set FootIKAlpha` 보다 앞이라 **같은 프레임 값을 쓰는 것은 같다.**

@@ -26,7 +26,7 @@ updated: 2026-12-21
 
 | 커맨드 | 용도 | 값 | 빌드 | 언급된 문서 |
 |--------|------|----|------|-------------|
-| `a.AnimNode.StrideWarping.Debug` | Stride Warping 노드의 디버그 그림을 켠다 — 보폭 방향 화살표와 `Stride Scale` 숫자. 화살표가 캐릭터 옆을 향하면 `Stride Direction` 이 틀린 것 | `1` 켬 · `0` 끔 (기본 0) | 디버그 전용 | [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.4 디버그 표 · P3 풀이 F<br>[B000220-review](review/B000220_warping_compare_p3_r1.md) |
+| `a.AnimNode.StrideWarping.Debug` | Stride Warping 노드의 디버그 그림을 켠다 — 보폭 방향 화살표와 `Stride Scale` 숫자. 화살표가 캐릭터 옆을 향하면 `Stride Direction` 이 틀린 것 | `1` 켬 · `0` 끔 (기본 0) | 디버그 전용 | [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.4 디버그 표 · P3 풀이 F<br>[B000220-review](review/B000220_warping_compare_p3_r1.md)<br>[WORKLOG](WORKLOG.md) 2026-12-21 |
 | `a.AnimNode.OrientationWarping.Debug` | Orientation Warping 노드의 디버그 그림을 켠다 | `1` 켬 · `0` 끔 (기본 0) | 디버그 전용 | [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.4 디버그 표 |
 | `a.AnimNode.ControlRig.Debug` | 애님 블푸의 Control Rig 노드가 만든 디버그 선(`Draw Line` 등)을 게임 월드에 그린다. 아래 `ControlRig.EnableDrawInterfaceInGame` 과 **둘 다** 켜야 PIE 에서 보인다 | `1` 켬 (기본 0) | 디버그 전용 | [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P3 풀이 B (트레이스 + 디버그 선)<br>[WORKLOG](WORKLOG.md) 2026-12-20 |
 | `ControlRig.EnableDrawInterfaceInGame` | PIE · 게임 중에도 Control Rig 이 디버그 선을 만들게 한다. 리그 변수 `bDebugDraw` 와 위 `a.AnimNode.ControlRig.Debug` 가 함께 필요 | `1` 켬 (기본 0) | — | [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P3 풀이 B (트레이스 + 디버그 선)<br>[WORKLOG](WORKLOG.md) 2026-12-20 |

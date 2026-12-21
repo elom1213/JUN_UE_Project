@@ -2,16 +2,16 @@
 id: A000030-plan
 title: Distance Matching · Orientation / Stride Warping ON/OFF 비교 장치 작업 계획서
 type: plan
-status: 계획
+status: 진행
 created: 2026-12-11
-updated: 2026-12-20
+updated: 2026-12-21
 engine: UE 5.8.4
 tags: [unreal, distance-matching, stride-warping, orientation-warping, comparison, vivian]
 ---
 
 # A000030 — Distance Matching · Orientation / Stride Warping ON/OFF 비교 장치 작업 계획서
 
-> **상태** 계획 · **생성** 2026-12-11 · **엔진** UE 5.8.4
+> **상태** 진행 (P3 Stride Warping 구현까지, 2026-12-21) · **생성** 2026-12-11 · **엔진** UE 5.8.4
 > **규칙** [이름 A000010-convention](../conventions/A000010_unreal_naming_convention.md) · [경로 A000020-convention](../conventions/A000020_unreal_folder_structure.md)
 > **선행 계획서** [A000010-plan](A000010_template_anim_blueprint_plan.md) (템플릿 · 캐릭터) · [A000020-plan](A000020_foot_ik_control_rig_plan.md) (P1 발 IK 본 · P2 레이어 구조)
 
@@ -393,20 +393,22 @@ a.AnimNode.ControlRig.Debug 1
 
 **완료 조건** — 기능이 아직 하나도 없는 상태에서도 쌍둥이가 같은 입력으로 나란히 움직이고, 키 `1~5` 로 라벨이 바뀐다.
 
-### P3. Stride Warping (반나절, 새 애니메이션 없음) ☐
+### P3. Stride Warping (반나절, 새 애니메이션 없음) ◐
+
+> **진행** (2026-12-21) — 구현 완료, 피드백 [B000220-review](../review/B000220_warping_compare_p3_r1.md) 반영까지 확인(`unreal-mcp`). 남은 것은 풀이 F 확인 표의 ☐ 줄(사용자 PIE).
 
 | ☐ | 작업 |
 |---|------|
-| ☐ | `ABP_Vivian_Layers` 의 `LL_SkeletalControls` 에 **Stride Warping** 노드 — Foot IK(Control Rig) **앞** |
-| ☐ | 모드 **Manual**, `Stride Scale` ← 레이어 입력 `StrideScale`, 본 · `Stride Direction` 지정, 뒤에 **Leg IK** — 풀이 E |
-| ☐ | 템플릿 `ABP_Template_Humanoid` 에 변수 `StrideScale` 을 **새로 만들고** 매 프레임 Set 한다 — `Clamp(GroundSpeed ÷ MoveAnimSpeed, 0.5, 1.5)`. `MoveAnimSpeed` 는 지금 재생 중인 애니메이션 속도로, 자식이 채우는 변수 `WalkAnimSpeed` · `RunAnimSpeed` (범주 `AnimSet`) 로 구한다 — 풀이 A ~ D |
-| ☐ | Alpha ← `bUseStrideWarping` (걷고 뛸 때만 켠다) — 풀이 C · E |
-| ☐ | 비교: **걷기 0.6 배 · 뛰기 1.4 배** — OFF 는 발이 미끄러지고 ON 은 보폭이 바뀌어야 한다 — 풀이 F |
+| ✅ | `ABP_Vivian_Layers` 의 `LL_SkeletalControls` 에 **Stride Warping** 노드 — Foot IK(Control Rig) **앞** |
+| ✅ | 모드 **Manual**, `Stride Scale` ← 레이어 입력 `StrideScale`, 본 · `Stride Direction` 지정, 뒤에 **Leg IK** — 풀이 E |
+| ✅ | 템플릿 `ABP_Template_Humanoid` 에 변수 `StrideScale` 을 **새로 만들고** 매 프레임 Set 한다 — `Clamp(GroundSpeed ÷ MoveAnimSpeed, 0.5, 1.5)`. `MoveAnimSpeed` 는 지금 재생 중인 애니메이션 속도로, 자식이 채우는 변수 `WalkAnimSpeed` · `RunAnimSpeed` (범주 `AnimSet`) 로 구한다 — 풀이 A ~ D |
+| ✅ | Alpha ← `bUseStrideWarping` (걷고 뛸 때만 켠다) — 풀이 C · E |
+| ◐ | 비교: **걷기 0.6 배 · 뛰기 1.4 배** — OFF 는 발이 미끄러지고 ON 은 보폭이 바뀌어야 한다 — 풀이 F. 숫자를 직접 바꿔 육안 비교는 함(사용자, 2026-12-21). `[` · `]` 키는 1.2 에서 |
 
 > 위 표만으로는 만들 수 없다 — 아래 **"P3 풀이"** 를 A 부터 차례로 따라간다 (2026-12-20 추가).
 
 > **피드백 기록**
-> - [B000220-review](../review/B000220_warping_compare_p3_r1.md) — 2026-12-21, A ~ F 구현 점검: 켜는 조건 4개까지 계획대로 완성. `bFootIK` 스위치 미연결(A000020 ②), Leg IK blend 0, 남은 `Get GroundSpeed` 노드 (같은 날 정정 — 처음에는 AND 조건 2개가 빠졌다고 잘못 적음)
+> - [B000220-review](../review/B000220_warping_compare_p3_r1.md) — 2026-12-21, A ~ F 구현 점검: 켜는 조건 4개까지 계획대로 완성. `bFootIK` 스위치 미연결(A000020 ②), Leg IK blend 0, 남은 `Get GroundSpeed` 노드 (같은 날 정정 — 처음에는 AND 조건 2개가 빠졌다고 잘못 적음) → 같은 날 전부 반영 확인(완료)
 
 #### P3 풀이 — `StrideScale` 을 계산해서 노드까지 보내기 (2026-12-20)
 
@@ -568,12 +570,13 @@ Property Access 목록은 **컴파일한 뒤에** 새 타입으로 바뀐다. �
 **F. 확인** — 쌍둥이의 `Vivian_Play` 만 `AnimFeatures` → `bStrideWarping` ✅, 둘 다 `bFootIK` 는 꺼서 SW 만 본다.
 
 `bFootIK` 로 끄려면 [A000020-plan](A000020_foot_ik_control_rig_plan.md) "스위치 연결" 의 **②**(`Set bUseFootIK` ← Property Access `Character` → `AnimFeatures` → `bFootIK`)까지 되어 있어야 한다. 그 전에는 레벨에서 `bFootIK` 를 꺼도 템플릿의 `bUseFootIK` 기본값(true)이 쓰여 발 IK 가 켜져 있다. C-0 을 했으면 바로 할 수 있다.
+→ **2026-12-21 연결 완료**([B000220-review](../review/B000220_warping_compare_p3_r1.md) 2.2 ①). 그 전의 육안 비교는 두 아바타 모두 발 IK 가 켜진 상태였다(둘이 같아 SW 비교는 유효). 이제 레벨의 `bFootIK` 가 그대로 적용된다.
 
 | ☐ | 확인 | 기대 |
 |---|------|------|
 | ☐ | 컴파일 | 템플릿 · `ABP_Vivian` · `ABP_Vivian_Layers` 모두 경고 0 |
-| ☐ | 보통 속도로 걷기 · 뛰기 | 둘이 **거의 같다** — `StrideScale` 이 1 이다. 고장이 아니다 |
-| ☐ | `BP_Vivian` 의 `WalkSpeed` 를 **176** 으로 바꾸고 걷기 | OFF 는 발이 미끄러지고, ON 은 보폭이 짧아져 발이 붙는다 |
+| ✅ | 보통 속도로 걷기 · 뛰기 | 둘이 **거의 같다** — `StrideScale` 이 1 이다. 고장이 아니다 |
+| ✅ | `BP_Vivian` 의 `WalkSpeed` 를 **176** 으로 바꾸고 걷기 | OFF 는 발이 미끄러지고, ON 은 보폭이 짧아져 발이 붙는다 (사용자 육안 비교, 2026-12-21. `WalkSpeed` 는 294 로 되돌려 둠) |
 | ☐ | `RunSpeed` 를 **809** 로 바꾸고 뛰기 | OFF 는 스케이트처럼 미끄러지고, ON 은 보폭이 길어진다 |
 | ☐ | 콘솔 `a.AnimNode.StrideWarping.Debug 1` | 빨간 화살표가 **캐릭터 앞쪽**을 향하고 `Stride Scale` 숫자가 위 표와 같다. 옆을 향하면 `Stride Direction` 이 틀린 것 |
 | ☐ | 서기 · 점프 · 공격 | ON 도 OFF 와 같은 포즈 |
@@ -583,6 +586,7 @@ Property Access 목록은 **컴파일한 뒤에** 새 타입으로 바뀐다. �
 
 > **확인 수준** — 변수 · 노드 · 핀 · 속도 세팅은 `unreal-mcp` 로, 클립 속도 · 본 거리 · 발목 축은 애니메이션을 직접 샘플링해 쟀다. 노드의 동작은 5.8 소스(`AnimNode_StrideWarping` · `AnimNode_LegIK`)로 확인했다.
 > **이 풀이대로 만들어 PIE 로 돌려 보지는 않았다.** `Move` 상태의 X 연결 방식과 핀 표시 칸의 정확한 자리도 화면으로 보지 못했다.
+> → 2026-12-21 사용자가 이 풀이대로 만들어 PIE 에서 ON / OFF 를 육안 비교했다. 만든 결과는 [B000220-review](../review/B000220_warping_compare_p3_r1.md) 가 `unreal-mcp` 로 점검했다.
 
 > **Graph 모드**는 루트모션 시퀀스에서 속도를 스스로 계산한다(공식 문서). 루트 본이 확정되면(A000010 P0) Graph 모드와 Manual 모드도 비교해 본다.
 > 실무에서는 재생 속도(Play Rate)를 어느 범위까지 맞추고 나머지를 SW 로 맡기는 조합을 많이 쓴다 — P6 선택 과제.
