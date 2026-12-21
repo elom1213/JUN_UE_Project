@@ -405,6 +405,9 @@ a.AnimNode.ControlRig.Debug 1
 
 > 위 표만으로는 만들 수 없다 — 아래 **"P3 풀이"** 를 A 부터 차례로 따라간다 (2026-12-20 추가).
 
+> **피드백 기록**
+> - [B000220-review](../review/B000220_warping_compare_p3_r1.md) — 2026-12-21, A ~ F 구현 점검: 걷기 · 뛰기 SW 는 계획대로. C-1 ⑧ 의 AND 에 NOT `bIsFalling` · NOT `Is Slot Active` 가 빠져 움직이며 점프 · 공격할 때도 켜짐, `bFootIK` 스위치 미연결, Leg IK blend 0
+
 #### P3 풀이 — `StrideScale` 을 계산해서 노드까지 보내기 (2026-12-20)
 
 표의 *"템플릿에서 `StrideScale = …`"* 은 **"`ABP_Template_Humanoid` 에 변수 `StrideScale` 을 새로 만들고, 매 프레임 이 식의 결과를 Set 하라"** 는 뜻이다.

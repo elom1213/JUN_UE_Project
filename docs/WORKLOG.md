@@ -27,6 +27,11 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-21
 
+> [!summary] **A000030 P3 리뷰 — Stride Warping 구현 점검 (B000220)** `#stride-warping` `#review`
+- 요청: "P3 풀이" F 까지 작업하고 두 아바타로 ON / OFF 육안 비교를 마쳤다. 문서와 비교해 빠진 작업 · 개선점 리뷰.
+- 확인(`unreal-mcp`): A · B · C-0 · C-1 ① ~ ⑤ · D · E · 레벨 지정은 계획대로. **C-1 ⑧ 의 AND 가 입력 2개**(`bStrideWarping` · `bShouldMove`)뿐 — 움직이며 점프 · 공격할 때도 SW · Leg IK 가 켜져, 발목이 18 ~ 174cm 떨어진 `ik_foot` 으로 끌려갈 수 있다. `bUseFootIK` 를 `AnimFeatures.bFootIK` 로 Set 하는 노드가 없어 발 IK 는 두 아바타 모두 켜져 있다. Leg IK blend 0(SW 는 0.15), `Move` 상태에 쓰지 않는 `Get GroundSpeed` 노드.
+- 한 일: [B000220-review](review/B000220_warping_compare_p3_r1.md) 작성, 계획서 P3 에 피드백 기록 링크, `docs/README.md` 트리에 추가. 에셋은 고치지 않았고 PIE 도 돌리지 않았다.
+
 > [!summary] **설정 값 표기를 "이름 : 값" 한 줄씩으로** `#docs`
 - 요청: "IK Foot `ik_foot_l` · FK Foot `Left_ankle` · …" 처럼 이름과 값을 `·` 로 잇는 표기는 읽기 어렵다 → "이름 : 값" 을 줄마다.
 - 한 일: [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 풀이 E 의 `Foot Definitions` · `Alpha Bool Blend` · `Legs Definition` 칸을 `<br>` 로 줄을 나눠 고침. 이름은 엔진 소스(UE 5.4/5.5 헤더의 `IKFootBone` · `FKFootBone` · `ThighBone`)에 맞춰 Details 라벨로 통일. 앞으로의 규칙은 메모리 `feedback-setting-value-format`.
