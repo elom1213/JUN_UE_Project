@@ -27,6 +27,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-21
 
+> [!summary] **B000220 정정 — AND 조건은 4개 모두 연결돼 있었다** `#review` `#unreal-mcp`
+- 요청: 리뷰가 "AND 에 조건 2개가 빠졌다" 고 했는데 ThreadSafe 함수에는 4개가 다 꽂혀 있다. 다시 진단.
+- 원인: `read_graph_dsl` 이 핀을 더한 AND 노드를 A · B 두 핀만 보여 준다. 그 출력을 `get_node_infos` 로 다시 확인하지 않았다.
+- 확인: AND 의 C = NOT `bIsFalling`, D = NOT `Is Slot Active(DefaultSlot)`. 실행 선을 노드 정보로 따라가 `Set bUseFootIK` 가 없다는 진단은 그대로임을 확인.
+- 한 일: [B000220-review](review/B000220_warping_compare_p3_r1.md) 를 고침(정정 상자, 2.2 ① 삭제 → 2.1 로, 다음 작업 순서 갱신). 계획서 링크 · `docs/README.md` 한 줄 요약도 고침.
+
 > [!summary] **A000030 P3 리뷰 — Stride Warping 구현 점검 (B000220)** `#stride-warping` `#review`
 - 요청: "P3 풀이" F 까지 작업하고 두 아바타로 ON / OFF 육안 비교를 마쳤다. 문서와 비교해 빠진 작업 · 개선점 리뷰.
 - 확인(`unreal-mcp`): A · B · C-0 · C-1 ① ~ ⑤ · D · E · 레벨 지정은 계획대로. **C-1 ⑧ 의 AND 가 입력 2개**(`bStrideWarping` · `bShouldMove`)뿐 — 움직이며 점프 · 공격할 때도 SW · Leg IK 가 켜져, 발목이 18 ~ 174cm 떨어진 `ik_foot` 으로 끌려갈 수 있다. `bUseFootIK` 를 `AnimFeatures.bFootIK` 로 Set 하는 노드가 없어 발 IK 는 두 아바타 모두 켜져 있다. Leg IK blend 0(SW 는 0.15), `Move` 상태에 쓰지 않는 `Get GroundSpeed` 노드.
