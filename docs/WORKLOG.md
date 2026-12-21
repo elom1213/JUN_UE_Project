@@ -27,6 +27,10 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-21
 
+> [!summary] **설정 값 표기를 "이름 : 값" 한 줄씩으로** `#docs`
+- 요청: "IK Foot `ik_foot_l` · FK Foot `Left_ankle` · …" 처럼 이름과 값을 `·` 로 잇는 표기는 읽기 어렵다 → "이름 : 값" 을 줄마다.
+- 한 일: [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 풀이 E 의 `Foot Definitions` · `Alpha Bool Blend` · `Legs Definition` 칸을 `<br>` 로 줄을 나눠 고침. 이름은 엔진 소스(UE 5.4/5.5 헤더의 `IKFootBone` · `FKFootBone` · `ThighBone`)에 맞춰 Details 라벨로 통일. 앞으로의 규칙은 메모리 `feedback-setting-value-format`.
+
 > [!summary] **A000030 — Vivian 메시가 Yaw −90° 인 이유와 `Stride Direction` = Y** `#stride-warping` `#anim-blueprint`
 - 요청: Vivian 메시를 처음에 Yaw −90° 돌린 이유를 묻고, 그 설명을 계획서에 넣어 달라.
 - 한 일: [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 풀이 E 의 "`Stride Direction` 이 X 가 아니라 Y 인 이유" 아래에 설명을 덧붙였다 — 액터의 앞은 +X, 메시 에셋은 +Y(FBX 축 변환 · 마네킹도 같음), 컴포넌트를 −90° 돌려 맞춤, 그래서 메시 기준인 노드는 (0, 1, 0).

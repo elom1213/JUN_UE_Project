@@ -537,10 +537,10 @@ Property Access 목록은 **컴파일한 뒤에** 새 타입으로 바뀐다. �
 | **`Stride Direction`** | **(0, 1, 0)** | ❌ (1, 0, 0) |
 | `Pelvis Bone` | `Hips` | ❌ None |
 | `IK Foot Root Bone` | `Armature` | ❌ None |
-| `Foot Definitions` [0] | IK Foot `ik_foot_l` · FK Foot `Left_ankle` · Thigh `Left_leg` | ❌ 빈 배열 |
-| `Foot Definitions` [1] | IK Foot `ik_foot_r` · FK Foot `Right_ankle` · Thigh `Right_leg` | ❌ 빈 배열 |
+| `Foot Definitions` [0] | `IK Foot Bone` : `ik_foot_l`<br>`FK Foot Bone` : `Left_ankle`<br>`Thigh Bone` : `Left_leg` | ❌ 빈 배열 |
+| `Foot Definitions` [1] | `IK Foot Bone` : `ik_foot_r`<br>`FK Foot Bone` : `Right_ankle`<br>`Thigh Bone` : `Right_leg` | ❌ 빈 배열 |
 | `Alpha Input Type` | **Bool Value** → 새로 나온 Bool 핀 ← `Input Pose` 의 `bUseStrideWarping` | ❌ Float, 1 고정 |
-| `Alpha Bool Blend` | Blend In Time · Blend Out Time **0.15** | ❌ 0 |
+| `Alpha Bool Blend` | `Blend In Time` : **0.15**<br>`Blend Out Time` : **0.15** | ❌ 0 |
 
 - **`Stride Direction` 이 X 가 아니라 Y 인 이유** — 이 값은 캐릭터가 아니라 **메시 기준** 방향이다. Vivian 은 메시를 Yaw −90° 돌려 붙여서 메시의 앞이 +Y 다(걷기 클립의 루트도 +Y 로 나아간다). (1, 0, 0) 이면 보폭이 아니라 **다리 사이 폭**이 바뀐다.
   - **액터의 앞은 +X 다.** `Get Actor Forward Vector`, 캡슐의 파란 화살표(`Arrow`), `Orient Rotation to Movement` 가 모두 액터의 +X 를 앞으로 본다.
@@ -554,8 +554,8 @@ Property Access 목록은 **컴파일한 뒤에** 새 타입으로 바뀐다. �
 
 | Leg IK 노드 (Details) | 값 |
 |------|------|
-| `Legs Definition` [0] | IK Foot `ik_foot_l` · FK Foot `Left_ankle` · Num Bones In Limb **2** · Foot Bone Forward Axis **X** |
-| `Legs Definition` [1] | IK Foot `ik_foot_r` · FK Foot `Right_ankle` · Num Bones In Limb **2** · Foot Bone Forward Axis **X** |
+| `Legs Definition` [0] | `IK Foot Bone` : `ik_foot_l`<br>`FK Foot Bone` : `Left_ankle`<br>`Num Bones In Limb` : **2**<br>`Foot Bone Forward Axis` : **X** |
+| `Legs Definition` [1] | `IK Foot Bone` : `ik_foot_r`<br>`FK Foot Bone` : `Right_ankle`<br>`Num Bones In Limb` : **2**<br>`Foot Bone Forward Axis` : **X** |
 | `Alpha Input Type` · `Alpha Bool Blend` | Stride Warping 과 같게 (같은 `bUseStrideWarping`, 0.15) |
 
 - **왜 필요한가** — Stride Warping 은 목표 본 `ik_foot_*` 을 옮기고 허벅지를 그쪽으로 돌릴 뿐, **무릎은 굽히지 않는다.** 보폭을 줄이면 다리가 남아 발이 바닥을 파고든다. Leg IK 가 무릎을 굽혀 발목을 목표에 맞춘다.
