@@ -27,6 +27,11 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-21
 
+> [!summary] **콘솔 커맨드 색인 `docs/CONSOLE_COMMANDS.md` 신설** `#docs` `#console`
+- 요청: 문서마다 나오는 디버그용 등 콘솔 커맨드를 커맨드 · 언급 문서 · 용도 표로, 작업 일지처럼 계속 쌓이는 문서로. JUN_Study 가 좋은지, 더 나은 위치가 있으면 제안.
+- 판단: "언급된 문서" 가 전부 이 저장소의 `docs/` 라 상대 링크가 동작하고 같은 커밋으로 갱신할 수 있는 **이 저장소 `docs/`** 를 제안 → 사용자 선택. JUN_Study 에 두면 링크를 글자로만 적어야 하고 커밋이 두 저장소로 갈린다.
+- 한 일: 기존 `docs/` 전체에서 커맨드 10개를 찾아 분류별 표(애니메이션 디버그 · 시간 · 성능 · 화면)로 정리, 같은 계열 참고 4개. `a.AnimNode.*` · `ControlRig.EnableDrawInterfaceInGame` 은 UE 5.8 소스로 이름 · 기본값 · `ENABLE_ANIM_DEBUG` 조건 확인. `docs/README.md` 트리, 저장소 `CLAUDE.md` 에 "커맨드를 적으면 같은 커밋에서 색인도" 규칙.
+
 > [!summary] **B000220 정정 — AND 조건은 4개 모두 연결돼 있었다** `#review` `#unreal-mcp`
 - 요청: 리뷰가 "AND 에 조건 2개가 빠졌다" 고 했는데 ThreadSafe 함수에는 4개가 다 꽂혀 있다. 다시 진단.
 - 원인: `read_graph_dsl` 이 핀을 더한 AND 노드를 A · B 두 핀만 보여 준다. 그 출력을 `get_node_infos` 로 다시 확인하지 않았다.
