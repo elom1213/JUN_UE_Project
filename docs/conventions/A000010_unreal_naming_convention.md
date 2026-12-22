@@ -9,7 +9,7 @@ tags: [unreal, naming, convention]
 
 # A000010 — 언리얼 에셋 이름 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-22 (2.6 피직스 에셋 이름 — `DA_` 접두사 · `ABP_<Avatar>_PostProcess` · `PHY_<Avatar>_RigidBody` · 이전: `BPFL_` · `BPC_` 접두사, 2.5 시험용 애니메이션 이름, 문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사, 폴더 번호 6자리 · 공격 IA)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-22 (2.6 피직스 에셋 · 변수 이름 — `KPS_` · `KLD_`, `DA_` 접두사 · `ABP_<Avatar>_PostProcess` · `PHY_<Avatar>_RigidBody` · 이전: `BPFL_` · `BPC_` 접두사, 2.5 시험용 애니메이션 이름, 문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사, 폴더 번호 6자리 · 공격 IA)
 > 경로 규칙은 [A000020-convention](A000020_unreal_folder_structure.md). 이 문서는 **파일 이름**만 다룬다.
 
 ---
@@ -158,6 +158,20 @@ DA_<Owner>_Kawaii<Kind>[_<Group>]
 - **`Rigid Body` 노드 전용 Physics Asset** 은 `PHY_<Avatar>_RigidBody`. 에디터에서 만드는 것이라 버전을 붙이지 않는다.
   메시의 기본 Physics Asset `PHY_<Avatar>_v###` 은 몸 충돌체만 담고, 흔들 몸체는 전용 에셋에 둔다.
 - Kawaii 가 아닌 Data Asset 도 같은 틀이다 — `DA_<Owner>_<클래스 종류>[_<Variant>]`.
+
+**`ABP_<Avatar>_PostProcess` 안의 변수** — Category 는 모두 `Physics`
+
+| 변수 | 타입 | 담는 것 | KWI creator 가 붙인 이름 | 예 |
+|------|------|---------|--------------------------|----|
+| `KPS_<Group>` | `KawaiiPhysicsSettings` (구조체) | 흔들림 세팅 값 | `PS_base_0` | `KPS_Skirt` · `KPS_Hair_Back` |
+| `KLD_<Group>` | `KawaiiPhysicsLimitsDataAsset` (오브젝트 참조) | 쓸 충돌체 에셋 | `LD_base_1` | `KLD_Skirt` · `KLD_Hair` |
+| `bEnablePhysics` | Bool | 피직스 전체 켜고 끄기 | — | |
+
+- 줄임말 — `KPS` = **K**awaii **P**hysics **S**ettings, `KLD` = **K**awaii **L**imits **D**ata Asset.
+- `KPS_` 는 **노드마다 하나**, `KLD_` 는 **충돌체 에셋마다 하나**다. 앞 · 옆 · 뒷머리와 리본 노드는 `KLD_Hair` 하나를 같이 쓴다.
+- `KLD_<Group>` 의 `Group` 은 기본값으로 넣는 에셋의 끝 이름과 같게 한다 — `KLD_Skirt` ← `DA_Vivian_KawaiiLimits_Skirt`.
+- 변수에는 아바타 이름을 넣지 않는다. 다음 아바타의 포스트 프로세스 애님 블푸에서도 같은 이름을 쓴다.
+- **KWI creator 의 노드를 붙여 넣으면 다음 그룹을 붙이기 전에 이름부터 바꾼다.** 툴은 그룹이 달라도 늘 `PS_base_0` · `LD_base_1` 로 만들어서, 그대로 두면 다음 그룹의 노드가 **앞 그룹의 세팅에 연결된다.**
 
 ---
 

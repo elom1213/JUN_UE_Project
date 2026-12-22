@@ -33,6 +33,7 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 - 평가에서 나온 것: `Rigid Body` 노드는 `Simulated` 몸체만 흔들어서 F1 정리 뒤의 `PHY_Vivian_v001` 로는 할 일이 없다 · 치마 15줄은 **노드 하나**에 넣어야 Bone Constraints 가 걸린다 · Kawaii Physics 1.22.1 에 UE 5.8 용 배포본이 있다.
 - 이어서 (사용자 "반영해"): [A000040-plan](plan/A000040_vivian_physics_ambient_overlay_plan.md) 에 보완 6가지를 넣었다 — 그룹마다 Kawaii 노드 하나(30개+ → 7개), `Limits` Data Asset 3개, 치마는 노드 하나, `Rigid Body` 는 양 끝 고정 끈에만, `Teleport Rotation Threshold` 30, 튜닝은 A000070 P1 뒤.
 - 이어서 (사용자 질문 "컨스트레인트용 Control Rig 도 포스트 프로세스 애님 블푸에?"): 그렇다, 피직스보다 **앞에**. A000040 에 **F2.5 부착** 단계, 두 규칙 문서에 `CR_Vivian_Attach`(`Rig/`) 추가.
+- 이어서: 사용자가 `ABP_Vivian_PostProcess` 와 치마 Kawaii 노드(15줄을 노드 하나로)를 만듦. KWI creator 가 남긴 변수 `PS_base_0` · `LD_base_1` 의 이름을 `KPS_<Group>` · `KLD_<Group>` 으로 정해 A000010-convention 2.6 에 추가.
 
 > [!summary] **멈춤 동작 계획서 A000070 — Stop 전이 + 발 고정** `#plan` `#locomotion` `#foot-locking`
 - 요청: Stride Warping 은 당분간 멈추고, 멈출 때 idle 로 선형 보간되는 느낌을 GameAnimationSample 처럼(발이 딛고 버텼다가 살짝 떼어 idle 자리로) 바꾸고 싶다. 용어 · 공부 주제 · 작업 계획서 · 관련 문서 링크.
