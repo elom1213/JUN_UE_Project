@@ -4,14 +4,14 @@ title: Vivian 피직스 세팅 + 앰비언트 오버레이(대기 중 바람 루
 type: plan
 status: 계획
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-22
 engine: UE 5.8.4
 tags: [unreal, physics, kawaii-physics, physics-asset, post-process-anim-blueprint, additive, ambient, wind, vivian]
 ---
 
 # A000040 — Vivian 피직스 세팅 + 앰비언트 오버레이(대기 중 바람 루프) 작업 계획서
 
-> **상태** 계획 · **생성** 2026-12-15 · **엔진** UE 5.8.4
+> **상태** 계획 · **생성** 2026-12-15 · **최종 갱신** 2026-12-22 (피직스 보완 6가지 — 0장 끝) · **엔진** UE 5.8.4
 > **규칙** [이름 A000010-convention](../conventions/A000010_unreal_naming_convention.md) · [경로 A000020-convention](../conventions/A000020_unreal_folder_structure.md)
 > **선행** [A000010-plan](A000010_template_anim_blueprint_plan.md) (템플릿 · `ABP_Vivian` · 조작 가능한 Vivian) · **함께 보는 문서** [A000020-plan](A000020_foot_ik_control_rig_plan.md) (Foot IK — 같은 프레임에서 피직스보다 먼저 돈다) · [B000010-plan](B000010_windows_packaging_build_plan.md) (플러그인을 더하면 빌드를 다시 확인)
 > **근거 문서** `JUN_Study/Graphics/` — 006000 · 006012 · 006025 · 006050 · 006075 (본 피직스) · 005050 (additive 누적) · 005087 (Slot) · 005206 (Inertialization)
@@ -38,13 +38,24 @@ tags: [unreal, physics, kawaii-physics, physics-asset, post-process-anim-bluepri
 | # | 결정 | 이유 |
 |---|------|------|
 | ① | 피직스는 **Post Process 애님 블푸 `ABP_Vivian_PostProcess`** 에 둔다 (`SK_Vivian_v001` 의 Post Process Anim Blueprint) | 메인 애님 블푸(상태기계 · 몽타주 · Foot IK)가 끝난 **최종 포즈**를 받아 흔든다. 상태가 몇 개든 셋업은 한 벌이고, 템플릿은 스켈레톤을 계속 모른다. Persona 미리보기 · 시퀀서에서도 똑같이 돈다 (006075 5.1) |
-| ② | 주 솔버는 **Kawaii Physics** — 헤어 · 리본 · 소매 · 스카프는 체인별, **치마는 Bone Constraint 로 가로 연결** | 셋업 · 튜닝 경험이 이미 있고(`A00080_KWI_creator_V03` 가 노드 · Constraints 를 만들어 준다), 치마는 15줄 × 11본의 원형이라 세로 체인만으로는 줄끼리 벌어진다 (006012 위상 이야기) |
-| ③ | Physics Asset `PHY_Vivian_v001` 은 **충돌체 전용으로 정리**한다 | 임포트 때 자동 생성되어 `dyn_*` 본 15개에 몸체가 아무렇게나 붙어 있다. Kawaii 의 다리 · 몸통 충돌 기준으로 쓰려면 몸 본만 남긴다 |
+| ② | 주 솔버는 **Kawaii Physics** — **그룹마다 노드 하나**(모두 7개), **치마는 Bone Constraint 로 가로 연결**. `Rigid Body` 노드는 F5 에서 필요할 때만 | 셋업 · 튜닝 경험이 이미 있고(`A00080_KWI_creator_V03` 가 노드 · Constraints 를 만들어 준다), 치마는 15줄 × 11본의 원형이라 세로 체인만으로는 줄끼리 벌어진다 (006012 위상 이야기) |
+| ③ | Physics Asset `PHY_Vivian_v001` 은 **몸 몸체만 남기고**, Kawaii 의 충돌체는 그룹별 **`DA_Vivian_KawaiiLimits_*`** 로 따로 만든다 | 임포트 때 자동 생성되어 `dyn_*` 본 15개에 몸체가 아무렇게나 붙어 있다. Kawaii 에 Physics Asset 을 넣으면 **몸체를 전부** 가져와 머리카락이 정강이까지 검사하므로, 그룹에 필요한 충돌체만 Data Asset 에 담는다 |
 | ④ | 앰비언트는 **Slot · 몽타주가 아니라 `Apply Additive` 노드**로, **템플릿 상태기계의 `Idle` 상태 안에서** 더한다 | 4장. 한 줄 요약 — Idle 에 들어가고 나갈 때의 블렌드를 상태기계가 공짜로 해 주고, 몽타주 시작 · 정지 이벤트를 짤 필요가 없고, 공격 몽타주와 서로 끊지 않는다 |
 | ⑤ | 앰비언트 에셋은 **Additive (Local Space, 기준 = 스켈레톤 레퍼런스 포즈)** 로 임포트한다 | A 포즈(= 레퍼런스 포즈)인 몸 본은 차이가 0 이라 **Idle 을 건드리지 않는다.** additive 가 아닌 채로 겹치면 몸 전체가 A 포즈로 덮인다 (4.2) |
 | ⑥ | 순서는 **앰비언트 → 피직스** (앰비언트가 피직스의 입력이 된다) | Kawaii 는 들어온 포즈를 "쉬는 자세" 로 보고 그 주위로 흔든다. 앰비언트가 만든 모양을 따라가되, 몸이 움직이면 관성이 그 위에 얹힌다. 반대 순서는 F8 비교 과제 |
 
 > **질문 기록** — [A000020-review](../review/A000020_physics_post_process_vs_alternatives_review.md) — 2026-12-16, Post Process 없이 하는 길(Linked Anim Layer) · 메인 → Post Process 평가 순서(엔진 소스 확인). 결정 ① 유지
+
+> **2026-12-22 보완** — 사용자가 "`Input Pose` → Kawaii Physics → Rigid Body → `Output Pose`" 구성을 물어, UE 5.8 과 Kawaii Physics 1.22.1 소스를 읽고 고쳤다. 에디터에서 실행해 보지는 않았다.
+>
+> 1. `Rigid Body` 노드는 전용 Physics Asset 이 있어야 흔든다 → F5
+> 2. 본 하나는 노드 하나만 맡는다 → 6장
+> 3. 치마 15줄은 Kawaii 노드 **하나**에 넣는다 → 6장 · F4
+> 4. 충돌체는 그룹별 `Limits` Data Asset → F1
+> 5. `Teleport Rotation Threshold` 를 올린다 → F3
+> 6. 세부 튜닝은 정지 거리를 정한 뒤에 → F3
+>
+> 에셋 이름 · 경로는 [A000010-convention](../conventions/A000010_unreal_naming_convention.md) 2.6 을 따른다.
 
 > **언제 하나** — [A000010-plan](A000010_template_anim_blueprint_plan.md) P5-8 · P6 와 [B000010-plan](B000010_windows_packaging_build_plan.md) 첫 빌드(K0 ~ K4)가 끝난 뒤.
 > [A000020-plan](A000020_foot_ik_control_rig_plan.md)(Foot IK)과는 **서로 독립**이다 — Foot IK 는 메인 애님 블푸의 레이어, 피직스는 그 뒤의 Post Process 라서 어느 쪽을 먼저 해도 다른 쪽을 고치지 않는다.
@@ -199,8 +210,8 @@ additive 의 값 = **앰비언트 포즈 − 기준 포즈**. 몸 본이 A 포�
 
 | # | 위험 | 영향 | 대응 |
 |---|------|------|------|
-| 1 | **KawaiiPhysics 는 C++ 플러그인**이다. 프로젝트는 블루프린트 전용 | Fab(엔진 설치)이면 엔진 플러그인으로 들어가 영향이 작다. 프로젝트 `Plugins/` 에 소스로 넣으면 **패키징 때 프로젝트를 C++ 로 컴파일**해야 할 수 있다 — [B000010-plan](B000010_windows_packaging_build_plan.md) 4장 위험 1 과 같은 종류 | F0 에서 5.8 용 배포본이 어느 형태로 있는지 보고 고른다. 설치 후 B000010 K3 ~ K4 를 한 번 다시 |
-| 2 | UE 5.8 용 KawaiiPhysics 배포본이 아직 없을 수 있다 | F3 ~ F5 막힘 | 대안 순서: **AnimDynamics**(엔진 내장, 노드 하나에 체인 하나) → `ControlRigPhysics`(5.8 Experimental, 로드됨). 그룹표(6장)는 그대로 쓴다 |
+| 1 | **KawaiiPhysics 는 C++ 플러그인**이다. 프로젝트는 블루프린트 전용 | Fab(엔진 설치)이면 엔진 플러그인으로 들어가 영향이 작다. 프로젝트 `Plugins/` 에 소스로 넣으면 **패키징 때 프로젝트를 C++ 로 컴파일**해야 할 수 있다 — [B000010-plan](B000010_windows_packaging_build_plan.md) 4장 위험 1 과 같은 종류 | GitHub 배포본에는 에디터용 DLL 과 소스가 들어 있다(게임용 라이브러리는 없음). F0 에서 설치 형태를 고르고, 설치 후 B000010 K3 ~ K4 를 한 번 다시 |
+| 2 | ~~UE 5.8 용 KawaiiPhysics 배포본이 아직 없을 수 있다~~ → **있다** (2026-12-22 확인, GitHub 릴리스 1.22.1 의 `KawaiiPhysics_5.8_1.22.1.zip`) | 해소 | 설치가 안 될 때의 대안 순서: **AnimDynamics**(엔진 내장, 노드 하나에 체인 하나) → `ControlRigPhysics`(5.8 Experimental, 로드됨). 그룹표(6장)는 그대로 쓴다 |
 | 3 | 기존 애니메이션의 `dyn_*` 트랙에 **움직이는 키**가 있음 | 피직스의 쉬는 자세가 출렁이고, 앰비언트 additive 와 겹쳐 의도가 흐려진다 | F0 에서 확인. 있으면 마야에서 dyn 키를 지우고 재익스포트(규칙: [A000010-plan](A000010_template_anim_blueprint_plan.md) P0 "1단계는 키 없음 권장") |
 | 4 | 앰비언트 → 피직스 순서에서 **Kawaii 가 앰비언트를 깎는다** | 강성 · 감쇠가 크면 의도한 진폭이 줄고 늦어진다 | Kawaii 의 Stiffness 를 높이면 입력 포즈를 더 따른다. 그래도 부족하면 F8 "피직스 뒤에 더하기" 비교 |
 | 5 | 빈 `Anim_IdleAmbient` 의 Sequence Player 출력 | 4.3 표의 추론. 몸이 꺾일 수 있다 | `bHasIdleAmbient` 가드. F6 에서 일부러 비워 보고 확인 |
@@ -213,17 +224,20 @@ additive 의 값 = **앰비언트 포즈 − 기준 포즈**. 몸 본이 A 포�
 
 ## 6. 그룹별 솔버 · 충돌 · 세팅 공유
 
-KWI creator 의 방식 그대로 — **성질이 같은 체인은 `KawaiiPhysicsSettings` 변수 하나를 공유**하고, 노드는 체인(또는 그룹)마다 하나.
+**성질이 같은 체인은 한 그룹으로 묶어 Kawaii 노드 하나에 넣는다** — 첫 체인이 `Root Bone`, 나머지가 `Additional Root Bones`. 노드마다 `KawaiiPhysicsSettings` 변수(`KPS_<Group>`) 하나를 쓴다.
+
+- **본 하나는 노드 하나만 맡는다.** 두 노드가 같은 본을 흔들면 뒤 노드가 앞 결과를 덮어쓴다.
+- **치마는 반드시 노드 하나다.** Bone Constraints 는 같은 노드 안의 본끼리만 걸리고, 다른 노드에 있는 본은 경고 없이 무시된다.
 
 | 그룹 | 솔버 | 세팅 변수 | 충돌 (F1 의 몸체 / Kawaii Limits) | 메모 |
 |------|------|-----------|-----------------------------------|------|
-| 앞머리 | Kawaii, 체인별 | `KPS_Hair_Front` | 머리 구 1 | 짧고 뻣뻣하게. 얼굴을 덮지 않도록 각도 제한 |
-| 옆머리 | Kawaii, 체인별 | `KPS_Hair_Side` | 머리 · 목 · 어깨 | 좌우 길이가 달라 세팅은 같게, 결과는 다르게 보이는 것이 정상 |
-| 뒷머리 | Kawaii, 체인별 | `KPS_Hair_Back` | 머리 · 목 · 가슴 · 등 캡슐 | 가장 긴 체인(9). 뛰기에서 과하게 날리면 중력 ↑ |
-| 머리끈 · 리본 | Kawaii, 그룹 하나 | `KPS_Ribbon` | 머리 | 가볍고 빠르게. 체인이 짧아(2~3) 노드를 묶어도 된다 |
-| 치마 | Kawaii + **Bone Constraints**(가로 이웃 줄 연결, 마지막 줄 ↔ 첫 줄 닫기) | `KPS_Skirt` | `Hips` · 허벅지 · 정강이 캡슐 | 15줄 원형. 가로 구속이 없으면 다리 사이로 줄이 갈라진다. Constraints 데이터는 KWI creator Tab 2 |
-| 소매 | Kawaii, 체인별 | `KPS_Sleeve` | 팔 · 몸통 | 팔이 빨리 도는 공격에서 늘어짐 확인 |
-| 스카프 · 끈 · 테이프 | Kawaii (한쪽 끝 고정일 때만) | `KPS_Accessory` | 가슴 | **양 끝 고정이면** 이 계획에서 제외하고 006025 방식(splineIK 리그)으로 따로 |
+| 앞머리 | Kawaii, 노드 하나 (3 체인) | `KPS_Hair_Front` | 머리 구 1 | 짧고 뻣뻣하게. 얼굴을 덮지 않도록 각도 제한 |
+| 옆머리 | Kawaii, 노드 하나 (2 체인) | `KPS_Hair_Side` | 머리 · 목 · 어깨 | 좌우 길이가 달라 세팅은 같게, 결과는 다르게 보이는 것이 정상 |
+| 뒷머리 | Kawaii, 노드 하나 (2 체인) | `KPS_Hair_Back` | 머리 · 목 · 가슴 · 등 캡슐 | 가장 긴 체인(9). 뛰기에서 과하게 날리면 중력 ↑ |
+| 머리끈 · 리본 | Kawaii, 노드 하나 (13 체인) | `KPS_Ribbon` | 머리 | 가볍고 빠르게. 체인이 짧아(2~3) 노드를 묶어도 된다 |
+| 치마 | Kawaii, **노드 하나 (15 체인)** + **Bone Constraints**(가로 이웃 줄 연결, 마지막 줄 ↔ 첫 줄 닫기) | `KPS_Skirt` | `Hips` · 허벅지 · 정강이 캡슐 | 15줄 원형. 가로 구속이 없으면 다리 사이로 줄이 갈라진다. Constraints 데이터는 KWI creator Tab 2 |
+| 소매 | Kawaii, 노드 하나 (12 체인) | `KPS_Sleeve` | 팔 · 몸통 | 팔이 빨리 도는 공격에서 늘어짐 확인 |
+| 스카프 · 끈 · 테이프 | Kawaii, 노드 하나 (한쪽 끝 고정일 때만) | `KPS_Accessory` | 가슴 | **양 끝 고정이면** Kawaii 로는 끝이 떨어진다 → F5 의 `Rigid Body` 노드, 또는 006025 방식(splineIK 리그)으로 따로 |
 | 힐 | 없음 (F0 결과에 따라) | — | — | 굽 · 장식이면 흔들지 않는다 |
 
 **노드 순서** (`ABP_Vivian_PostProcess` AnimGraph)
@@ -231,14 +245,16 @@ KWI creator 의 방식 그대로 — **성질이 같은 체인은 `KawaiiPhysics
 ```
 Input Pose
   → Kawaii (치마)                     ← 다리 충돌이 가장 중요한 것부터
-  → Kawaii (뒷머리 ×2) → Kawaii (옆머리 ×2) → Kawaii (앞머리 ×3)
+  → Kawaii (뒷머리) → Kawaii (옆머리) → Kawaii (앞머리)
   → Kawaii (머리끈 · 리본)
-  → Kawaii (소매 ×12) → Kawaii (스카프 · 끈)
+  → Kawaii (소매) → Kawaii (스카프 · 끈)
+  → (필요할 때만) Rigid Body (양 끝 고정 끈)
   → Output Pose
 ```
 
-- 서로 겹치는 본이 없으므로 순서가 결과를 바꾸지는 않는다. **켜고 끄며 확인할 때 찾기 쉬운 순서**로 둔 것이다.
-- 노드 수가 30개를 넘는다. 손으로 만들지 말고 KWI creator 로 만들어 붙여 넣는다 — 이 프로젝트에서 그 툴을 실제로 쓰는 첫 사례가 된다(포트폴리오 화면 거리).
+- 서로 겹치는 본이 없으므로 순서가 결과를 바꾸지는 않는다. **켜고 끄며 확인할 때 찾기 쉬운 순서**로 둔 것이다. 단, 흔들리는 본 **아래에** 다른 그룹이 매달려 있으면 부모 쪽 노드를 먼저 둔다.
+- 노드는 7개다. KWI creator 에서 **그룹마다 `Create type` 을 `Single Node` 로** 두고 한 번씩 만들어 붙여 넣는다 — 이 프로젝트에서 그 툴을 실제로 쓰는 첫 사례가 된다(포트폴리오 화면 거리).
+  `One node per setting node` 는 쓰지 않는다. 본을 목록 순서대로 번갈아 나눠 담아서, 체인 수가 다른 그룹이 섞인다.
 
 ---
 
@@ -250,8 +266,8 @@ Input Pose
 
 | ☐ | 확인 | 왜 | 실패 시 |
 |---|------|----|---------|
-| ☐ | **KawaiiPhysics 설치** — Fab 에 5.8 용이 있으면 엔진에 설치, 없으면 GitHub 릴리스. Edit → Plugins 에서 켜고 재시작 | 3장: 이 PC 에는 없다 | 5장 위험 2 의 대안 순서 |
-| ☐ | 설치 형태 기록 — 엔진(`Engine/Plugins/Marketplace`)인가, 프로젝트(`Project_JUN/Plugins`)인가 | 프로젝트 쪽이면 `.uproject` · 저장소에 들어가고 다른 PC · 빌드에 영향 | 5장 위험 1 |
+| ☐ | **KawaiiPhysics 설치** — Fab 에 5.8 용이 있으면 엔진에 설치, 없으면 GitHub 릴리스 **1.22.1 의 5.8 용**. Edit → Plugins 에서 켜고 재시작 | 3장: 이 PC 에는 없다 | 5장 위험 2 의 대안 순서 |
+| ☐ | 설치 형태 기록 — 엔진(`Engine/Plugins/Marketplace`)인가, 프로젝트(`Project_JUN/Plugins`)인가 | `.uproject` 의 플러그인 항목은 git 으로 가지만 `Project_JUN/Plugins/` 는 git 에서 제외된다 → 프로젝트 쪽에 두면 **PC 마다 따로 설치**해야 한다 | 5장 위험 1 |
 | ☐ | **기존 애니메이션의 dyn 트랙** — `AS_Vivian_Loco_Idle` 을 열고 `dyn_Hair_bckL_01_05` · `dyn_skirt_n_01_08` 을 선택해 재생 중 움직이는지 | 5장 위험 3 | 움직이면 마야에서 dyn 키 삭제 → 재익스포트 → 재임포트 (전 애니메이션) |
 | ☐ | 스켈레톤 트리에서 **그룹표(3장)의 체인 계층** 확인 — 특히 `skirt_n` 의 루트 쪽 본 구성, `Hair_r_01`(8) vs `Hair_l_01`(4) | 노드의 Root Bone · Constraints 의 이웃 관계가 여기서 정해진다 | 3장 표를 고친다 |
 | ☐ | `strap_*` · `chestTape_*` · `Scarf_*` · `heel_*` — **한쪽 끝만 붙었나, 양 끝이 붙었나, 흔들 대상인가** | 6장 표 마지막 두 줄 | 6장 표를 고친다 |
@@ -259,7 +275,7 @@ Input Pose
 
 **완료 조건** — Kawaii 노드를 AnimGraph 에서 만들 수 있고, 6장 그룹표의 "솔버" 열이 확정됐다.
 
-### F1. Physics Asset 정리 — 충돌체 전용 (반나절) ☐
+### F1. 충돌체 — Physics Asset 정리 + Kawaii `Limits` (반나절) ☐
 
 `PHY_Vivian_v001` 을 연다.
 
@@ -271,9 +287,18 @@ Input Pose
 | ☐ | 모든 몸체 **Physics Type = Kinematic** | 애니메이션을 따르기만 한다. 시뮬하지 않는다 |
 | ☐ | 저장 → `SK_Vivian_v001` 의 Physics Asset 칸이 이 에셋인지 확인 | |
 
-**Kawaii 가 이 몸체를 충돌로 쓰는 방법** — Kawaii 노드에 Physics Asset 을 충돌 기준으로 지정하는 옵션이 있으면 그것을, 없으면 `KawaiiPhysicsLimitsDataAsset` 에 같은 위치 · 크기의 구 · 캡슐을 만든다(KWI creator 의 Limits 변수 방식). 어느 쪽인지는 설치한 버전에서 확인해 이 줄에 적는다.
+**Kawaii 의 충돌체는 `Limits` Data Asset 으로 따로 만든다** — 콘텐츠 브라우저 `000010_Vivian/Physics/` 우클릭 → Miscellaneous → Data Asset → `KawaiiPhysicsLimitsDataAsset`.
 
-**완료 조건** — Physics Asset 에디터에서 dyn 몸체 0개, 몸 몸체 전부 Kinematic, 저장됨.
+| ☐ | 에셋 | 쓰는 노드 | 충돌체 |
+|---|------|-----------|--------|
+| ☐ | `DA_Vivian_KawaiiLimits_Hair` | 앞 · 옆 · 뒷머리, 리본 | 머리 구, 목 · 가슴 · 등 · 어깨 캡슐 |
+| ☐ | `DA_Vivian_KawaiiLimits_Skirt` | 치마 | `Hips` · 허벅지 · 정강이 캡슐 |
+| ☐ | `DA_Vivian_KawaiiLimits_Sleeve` | 소매, 스카프 · 끈 | 팔 · 몸통 캡슐 |
+
+- `Skeleton` 칸에 `SKEL_Vivian_v001` 을 먼저 넣어야 본을 고를 수 있다. 위치 · 크기는 정리한 `PHY_Vivian_v001` 의 값을 보고 맞춘다.
+- Kawaii 노드에는 `Physics Asset For Limits` 칸도 있다. 지정하면 그 에셋의 **몸체를 모두** 가져오고 고를 수 없어서 쓰지 않는다. 처음에 빨리 확인하는 용도로는 괜찮다.
+
+**완료 조건** — Physics Asset 에디터에서 dyn 몸체 0개, 몸 몸체 전부 Kinematic. `Limits` 3개가 저장됨.
 
 ### F2. Post Process 애님 블푸 연결 — 빈 상태로 먼저 (1시간) ☐
 
@@ -292,11 +317,16 @@ Input Pose
 
 | ☐ | 작업 |
 |---|------|
-| ☐ | KWI creator Tab 1 — 루트 본 목록(앞머리 3 · 옆머리 2 · 뒷머리 2 · 머리끈 · 리본 13)을 넣어 노드 텍스트 생성 → `ABP_Vivian_PostProcess` AnimGraph 에 붙여 넣기 |
+| ☐ | KWI creator Tab 1, `Single Node` — 앞머리(3) · 옆머리(2) · 뒷머리(2) · 머리끈 · 리본(13)을 **그룹마다 한 번씩** 넣어 노드 4개의 텍스트 생성 → `ABP_Vivian_PostProcess` AnimGraph 에 붙여 넣기 |
 | ☐ | 세팅 변수 `KPS_Hair_Front` · `KPS_Hair_Side` · `KPS_Hair_Back` · `KPS_Ribbon` 생성, 노드에 연결 |
-| ☐ | 충돌 — F1 의 머리 · 목 · 가슴 · 등 |
+| ☐ | 충돌 — 네 노드의 `Limits Data Asset` 에 `DA_Vivian_KawaiiLimits_Hair` |
+| ☐ | `Teleport Rotation Threshold` 를 10 → **30** (모든 Kawaii 노드. F4 · F5 도 같다) — 아래 설명 |
 | ☐ | 모든 노드 Alpha ← `bEnablePhysics` (Bool → Float 변환 또는 노드의 Bool Alpha 모드) |
 | ☐ | 튜닝 순서: **Idle → 걷기 → 뛰기 → 급정지 → 점프 · 착지 → 공격 1타** (뒤로 갈수록 입력이 거칠다) |
+
+**`Teleport Rotation Threshold` 를 올리는 이유** — 한 프레임에 이 각도보다 많이 돌면 순간이동으로 보고 그 회전을 흔들림에 넣지 않는다. `BP_Vivian` 은 초당 500도로 도므로 기본값 10 은 **50fps 아래**에서 넘고, 그러면 방향을 틀 때 머리 · 치마가 안 쏠린다. 30 이면 약 17fps 까지 괜찮다.
+
+**튜닝 시점** — 여기서는 뚫림과 튐만 잡고, 급정지의 쏠림은 [A000070-plan](A000070_stop_transition_foot_lock_plan.md) **P1(정지 거리)을 정한 뒤** 맞춘다. 지금은 뛰다가 0.11초 만에 서서 쏠림이 과하게 나온다. 감속이 바뀌면 다시 해야 한다.
 
 **완료 조건** — 6가지 동작에서 머리카락이 머리 · 얼굴을 뚫지 않고, 급정지에서 앞으로 쏠렸다 돌아온다. 화면 녹화 1개(전 · 후 비교의 "후").
 
@@ -304,9 +334,9 @@ Input Pose
 
 | ☐ | 작업 |
 |---|------|
-| ☐ | 15줄 노드 생성 (KWI creator) — 세팅 `KPS_Skirt` 하나 공유 |
-| ☐ | **Bone Constraints** — KWI creator Tab 2 로 같은 높이의 이웃 본끼리(줄 k ↔ 줄 k+1) 거리 구속 데이터 생성, **줄 15 ↔ 줄 1 도 연결**(원형을 닫는다) |
-| ☐ | 다리 충돌 — 허벅지 · 정강이 캡슐 |
+| ☐ | **노드 하나에 15줄** — KWI creator `Single Node`. `Root Bone` 1개 + `Additional Root Bones` 14개, 세팅 `KPS_Skirt`. 줄마다 노드를 나누면 다음 줄의 구속이 걸리지 않는다 |
+| ☐ | **Bone Constraints** — KWI creator Tab 2 로 같은 높이의 이웃 본끼리(줄 k ↔ 줄 k+1) 거리 구속 데이터 생성, **줄 15 ↔ 줄 1 도 연결**(원형을 닫는다). `000010_Vivian/Physics/DA_Vivian_KawaiiConstraints_Skirt` 에 붙여 넣고 노드의 `Bone Constraints Data Asset` 에 지정 |
+| ☐ | 다리 충돌 — `Limits Data Asset` 에 `DA_Vivian_KawaiiLimits_Skirt` |
 | ☐ | 확인: 걷기 · 뛰기에서 앞 줄이 허벅지를 넘어가지 않는가, 줄 사이가 벌어지지 않는가, 점프 상승 중 치마가 뒤집히지 않는가 |
 | ☐ | (비교) Constraints 끄고 같은 동작 녹화 — 가로 구속의 값어치를 그림으로 남긴다 |
 
@@ -316,9 +346,20 @@ Input Pose
 
 | ☐ | 작업 |
 |---|------|
-| ☐ | 소매 12 체인 — `KPS_Sleeve`, 충돌 팔 · 몸통 |
+| ☐ | 소매 12 체인을 노드 하나로 — `KPS_Sleeve`, `DA_Vivian_KawaiiLimits_Sleeve` |
 | ☐ | 스카프 · 끈 · 테이프 — F0 에서 "한쪽 끝 고정" 으로 판정된 것만 `KPS_Accessory` |
 | ☐ | 공격 1타에서 소매가 늘어나 보이지 않는가 |
+
+**(필요할 때만) 양 끝이 붙은 끈 — `Rigid Body` 노드**
+
+F0 에서 양 끝 고정으로 나온 `strap_*` · `chestTape_*` 이 있고, 흔들림이 꼭 필요할 때만 한다. 없으면 이 노드는 넣지 않는다.
+
+| ☐ | 작업 | 이유 |
+|---|------|------|
+| ☐ | `000010_Vivian/Physics/PHY_Vivian_RigidBody` 생성 — 끈의 **양 끝 몸체는 `Kinematic`**, 가운데는 `Simulated`. 끝 몸체와 이웃 사이의 구속을 직접 만든다 | 이 노드는 `Simulated` 몸체만 흔든다. F1 뒤의 `PHY_Vivian_v001` 에는 흔들 몸체가 없다 |
+| ☐ | 노드의 `Override Physics Asset` 에 지정 | 비워 두면 메시의 `PHY_Vivian_v001` 을 쓴다 |
+| ☐ | `Sim Space Settings` → `World Alpha` 를 0.3 쯤에서 시작해 올린다 | 기본값 0 이면 컴포넌트 공간에서 돌아 **캐릭터가 이동해도 관성이 전달되지 않는다.** 0.3 은 시험할 시작값 |
+| ☐ | Alpha ← `bEnablePhysics` | Kawaii 와 같은 스위치 |
 
 **완료 조건** — 6장 그룹표에서 "제외" 가 아닌 체인이 전부 흔들린다.
 
@@ -374,7 +415,7 @@ Input Pose
 | ☐ | Idle 에서 공격 1타 | 공격 몽타주(전신 Slot)가 Idle 상태를 덮는 동안 앰비언트가 사라지고 피직스만 남는다 — **정상 동작** (몽타주가 dyn 본까지 덮으므로) |
 | ☐ | Idle 10초 이상 | 앰비언트 이음매가 보이지 않는다. 피직스가 앰비언트를 과하게 깎지 않는다 (5장 위험 4) |
 | ☐ | `bEnablePhysics` = false | 애니메이션 미리보기용 스위치 동작 |
-| ☐ | `stat anim` 으로 프레임 비용 | 노드 30개+ 의 비용을 기록만 해 둔다 (지금은 캐릭터 1명) |
+| ☐ | `stat anim` 으로 프레임 비용 | 피직스 노드 7개의 비용을 기록만 해 둔다 (지금은 캐릭터 1명) |
 | ☐ | **빌드** — [B000010-plan](B000010_windows_packaging_build_plan.md) K3 ~ K4 다시 | 플러그인 · Post Process 애님 블푸가 빌드에 들어가는지 |
 
 **완료 조건** — 위 표 전부 통과, 전 · 후 비교 녹화(F2 직후의 "피직스 없음" vs 지금).
