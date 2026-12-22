@@ -20,6 +20,7 @@ docs/
 │   ├── A000040_vivian_physics_ambient_overlay_plan.md   Vivian 피직스(Kawaii · Post Process 애님 블푸) + 앰비언트 오버레이
 │   ├── A000050_attack_combo_montage_plan.md      콤보 공격 — `AM_*_Atk_Combo` 섹션 · 입력 창 · 선입력
 │   ├── A000060_idle_break_plan.md                아이들 브레이크 — 가만히 둘 때 나오는 1회성 대기 모션 (무작위 · 대기 시간)
+│   ├── A000070_stop_transition_foot_lock_plan.md   멈춤 동작 — Stop 전이 + 발 고정 (Foot Lock)
 │   ├── B000010_windows_packaging_build_plan.md   Windows 실행 파일 빌드(패키징) — LVL_JUN_AnimTest
 │   └── B000020_window_size_presets_plan.md       빌드 화면 크기 전환 — 작은 · 중간 · 큰 창 (.bat · 키 · 첫 실행 기본값)
 └── review/                    ← 만든 결과물에 대한 질문 · 검토 기록. 번호 = 검토 순서

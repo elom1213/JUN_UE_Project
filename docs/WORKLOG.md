@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -24,6 +24,14 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 > 에셋 없는 변경은 `origin/main` 기반 임시 브랜치로 푸시한 뒤 로컬 `main` 에 병합한다.
 
 ---
+
+## 2026-12-22
+
+> [!summary] **멈춤 동작 계획서 A000070 — Stop 전이 + 발 고정** `#plan` `#locomotion` `#foot-locking`
+- 요청: Stride Warping 은 당분간 멈추고, 멈출 때 idle 로 선형 보간되는 느낌을 GameAnimationSample 처럼(발이 딛고 버텼다가 살짝 떼어 idle 자리로) 바꾸고 싶다. 용어 · 공부 주제 · 작업 계획서 · 관련 문서 링크.
+- 알게 된 것: 버텼다가 떼어 옮기는 발은 GASP 의 **Stop 클립 안에** 있고 `Foot Placement` 는 딛은 발을 붙들 뿐이다. 지금 `BP_Vivian` 은 뛰다가 0.11초 · 22cm 만에 서서 Stop 동작이 나올 자리가 없다. 노티파이 · 싱크 마커는 보조이고 접촉 정보는 커브로 쓴다.
+- 한 일: [A000070-plan](plan/A000070_stop_transition_foot_lock_plan.md) (P1 정지 거리 → P2 클립 → P3 `Stop` 상태 → P4 발 고정 → P5 다듬기), `JUN_Study` 의 `Graphics/005267_stop_transition_foot_locking_plant_and_settle.md`. A000030 은 잠시 멈춤 표시, P4 의 Stop 은 A000070 으로 넘김. 콘솔 커맨드 색인 2개 추가.
+- 확인하지 못한 것: 계획대로 만들어 PIE 로 돌려 보지는 않았다. `unreal-mcp` 가 연결되지 않아 애님 블푸 그래프의 현재 값도 못 읽었다.
 
 ## 2026-12-21
 

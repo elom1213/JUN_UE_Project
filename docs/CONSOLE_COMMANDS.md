@@ -3,7 +3,7 @@ title: 콘솔 커맨드 색인 — Project_JUN 문서에 나온 커맨드
 aliases: [CONSOLE_COMMANDS, 콘솔 커맨드, 콘솔 명령, console commands, cvar]
 tags: [unreal, console, debug, index]
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # 콘솔 커맨드 색인 — Project_JUN 문서에 나온 커맨드
@@ -28,6 +28,8 @@ updated: 2026-12-21
 |--------|------|----|------|-------------|
 | `a.AnimNode.StrideWarping.Debug` | Stride Warping 노드의 디버그 그림을 켠다 — 보폭 방향 화살표와 `Stride Scale` 숫자. 화살표가 캐릭터 옆을 향하면 `Stride Direction` 이 틀린 것 | `1` 켬 · `0` 끔 (기본 0) | 디버그 전용 | [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.4 디버그 표 · P3 풀이 F<br>[B000220-review](review/B000220_warping_compare_p3_r1.md)<br>[WORKLOG](WORKLOG.md) 2026-12-21 |
 | `a.AnimNode.OrientationWarping.Debug` | Orientation Warping 노드의 디버그 그림을 켠다 | `1` 켬 · `0` 끔 (기본 0) | 디버그 전용 | [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.4 디버그 표 |
+| `a.AnimNode.FootPlacement.Debug` | Foot Placement 노드의 디버그 그림을 켠다 — 발이 딛은(고정된) 상태인지 볼 때 | `1` 켬 · `0` 끔 (기본 0) | 디버그 전용 | [A000070-plan](plan/A000070_stop_transition_foot_lock_plan.md) P4 확인 |
+| `a.AnimNode.FootPlacement.Enable.Lock` | Foot Placement 의 **발 고정만** 끈다(지면 맞춤은 남는다). **모든 캐릭터**에 적용되므로 쌍둥이 비교에는 쓰지 않는다 | `1` 켬 · `0` 끔 (기본 1) | 디버그 전용 | [A000070-plan](plan/A000070_stop_transition_foot_lock_plan.md) P4 확인 |
 | `a.AnimNode.ControlRig.Debug` | 애님 블푸의 Control Rig 노드가 만든 디버그 선(`Draw Line` 등)을 게임 월드에 그린다. 아래 `ControlRig.EnableDrawInterfaceInGame` 과 **둘 다** 켜야 PIE 에서 보인다 | `1` 켬 (기본 0) | 디버그 전용 | [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P3 풀이 B (트레이스 + 디버그 선)<br>[WORKLOG](WORKLOG.md) 2026-12-20 |
 | `ControlRig.EnableDrawInterfaceInGame` | PIE · 게임 중에도 Control Rig 이 디버그 선을 만들게 한다. 리그 변수 `bDebugDraw` 와 위 `a.AnimNode.ControlRig.Debug` 가 함께 필요 | `1` 켬 (기본 0) | — | [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P3 풀이 B (트레이스 + 디버그 선)<br>[WORKLOG](WORKLOG.md) 2026-12-20 |
 | `p.VisualizeMovement` | 캐릭터 무브먼트의 상태를 캡슐 위에 그린다 — **초록 화살표 = `Velocity`**(길이 = 속도 cm/초), 노란 화살표 = 가속도(입력 방향), 글자로 위치 · 속도 · `MaxSpeed` · `MovementMode` · 점프 상태. 캐릭터마다 그려서 쌍둥이 둘 다 나온다 | `1` 켬 · `0` 끔 (기본 0) | 디버그 전용 (Shipping · Test 빌드에서 그리지 않는다) | [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.4 풀이 "벡터 디버그 세팅" 층 1<br>[WORKLOG](WORKLOG.md) 2026-12-21 |
@@ -78,5 +80,6 @@ updated: 2026-12-21
 
 | 날짜 | 더한 커맨드 | 계기 |
 |------|-------------|------|
+| 2026-12-22 | `a.AnimNode.FootPlacement.Debug` · `a.AnimNode.FootPlacement.Enable.Lock` (1장) | A000070-plan P4 "발 고정" — UE 5.8 `AnimNode_FootPlacement.cpp` 에서 이름 · 기본값 확인 |
 | 2026-12-21 | `p.VisualizeMovement` (1장) | A000030-plan 1.4 풀이 "벡터 디버그 세팅" — `Velocity` 를 화살표로 보는 엔진 기본 도구 |
 | 2026-12-21 | 처음 만듦 — 1 ~ 4장의 10개, 5장 참고 4개 | 사용자 요청. 기존 `docs/` 전체에서 커맨드를 찾아 모았다 |

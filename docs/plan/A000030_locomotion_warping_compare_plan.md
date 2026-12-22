@@ -4,14 +4,14 @@ title: Distance Matching · Orientation / Stride Warping ON/OFF 비교 장치 �
 type: plan
 status: 진행
 created: 2026-12-11
-updated: 2026-12-21
+updated: 2026-12-22
 engine: UE 5.8.4
 tags: [unreal, distance-matching, stride-warping, orientation-warping, comparison, vivian]
 ---
 
 # A000030 — Distance Matching · Orientation / Stride Warping ON/OFF 비교 장치 작업 계획서
 
-> **상태** 진행 (P3 Stride Warping 구현까지, 2026-12-21) · **생성** 2026-12-11 · **엔진** UE 5.8.4
+> **상태** 잠시 멈춤 (P3 Stride Warping 구현까지 · 2026-12-22 부터 [A000070-plan](A000070_stop_transition_foot_lock_plan.md) 먼저) · **생성** 2026-12-11 · **엔진** UE 5.8.4
 > **규칙** [이름 A000010-convention](../conventions/A000010_unreal_naming_convention.md) · [경로 A000020-convention](../conventions/A000020_unreal_folder_structure.md)
 > **선행 계획서** [A000010-plan](A000010_template_anim_blueprint_plan.md) (템플릿 · 캐릭터) · [A000020-plan](A000020_foot_ik_control_rig_plan.md) (P1 발 IK 본 · P2 레이어 구조)
 
@@ -686,6 +686,9 @@ Property Access 목록은 **컴파일한 뒤에** 새 타입으로 바뀐다. �
 > 실무에서는 재생 속도(Play Rate)를 어느 범위까지 맞추고 나머지를 SW 로 맡기는 조합을 많이 쓴다 — P6 선택 과제.
 
 ### P4. Distance Matching (1일 + 애니메이션 제작) ☐
+
+> **2026-12-22 — `Stop` 은 [A000070-plan](A000070_stop_transition_foot_lock_plan.md) 이 맡는다.** 아래에서 `Stop` 상태 · `Anim_WalkStop` · `Anim_RunStop` · Stop 클립은 그 계획서대로 만들고, 여기에는 `Start` 만 남는다.
+> 캡슐이 선 뒤에는 거리가 아니라 시간으로 재생해야 한다는 점(A000070 P3 의 4)이 아래 `Stop` 줄에 빠져 있다.
 
 **애니메이션 (사용자 작업 · 마야)** — 루트모션 있음, 30fps, 이름은 이름 규칙 2장
 
