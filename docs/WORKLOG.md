@@ -27,6 +27,11 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-22
 
+> [!summary] **피직스 에셋 이름 · 경로 규칙 — `DA_` · `Physics/` 폴더** `#convention` `#physics` `#kawaii-physics`
+- 요청: A000040 의 피직스를 포스트 프로세스 애님 블푸(`Input Pose` → Kawaii Physics → Rigid Body → `Output Pose`)로 넣으려는 계획의 평가, Data Asset 의 이름 · 저장 경로 규칙.
+- 한 일: [A000010-convention](conventions/A000010_unreal_naming_convention.md) 2.6 (`DA_<Owner>_Kawaii<Kind>_<Group>` · `PHY_<Avatar>_RigidBody` · `ABP_<Avatar>_PostProcess`), [A000020-convention](conventions/A000020_unreal_folder_structure.md) 트리에 `Physics/`.
+- 평가에서 나온 것 (A000040 에는 아직 반영하지 않음): `Rigid Body` 노드는 `Simulated` 몸체만 흔들어서 F1 정리 뒤의 `PHY_Vivian_v001` 로는 할 일이 없다 · 치마 15줄은 **노드 하나**에 넣어야 Bone Constraints 가 걸린다 · Kawaii Physics 1.22.1 에 UE 5.8 용 배포본이 있다.
+
 > [!summary] **멈춤 동작 계획서 A000070 — Stop 전이 + 발 고정** `#plan` `#locomotion` `#foot-locking`
 - 요청: Stride Warping 은 당분간 멈추고, 멈출 때 idle 로 선형 보간되는 느낌을 GameAnimationSample 처럼(발이 딛고 버텼다가 살짝 떼어 idle 자리로) 바꾸고 싶다. 용어 · 공부 주제 · 작업 계획서 · 관련 문서 링크.
 - 알게 된 것: 버텼다가 떼어 옮기는 발은 GASP 의 **Stop 클립 안에** 있고 `Foot Placement` 는 딛은 발을 붙들 뿐이다. 지금 `BP_Vivian` 은 뛰다가 0.11초 · 22cm 만에 서서 Stop 동작이 나올 자리가 없다. 노티파이 · 싱크 마커는 보조이고 접촉 정보는 커브로 쓴다.

@@ -3,13 +3,13 @@ id: A000010-convention
 title: 언리얼 에셋 이름 규칙 — Project_JUN
 type: convention
 created: 2026-12-10
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [unreal, naming, convention]
 ---
 
 # A000010 — 언리얼 에셋 이름 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-21 (`BPFL_` · `BPC_` 접두사 · 이전: 2.5 시험용 애니메이션 이름, 문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사, 폴더 번호 6자리 · 공격 IA)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-22 (2.6 피직스 에셋 이름 — `DA_` 접두사 · `ABP_<Avatar>_PostProcess` · `PHY_<Avatar>_RigidBody` · 이전: `BPFL_` · `BPC_` 접두사, 2.5 시험용 애니메이션 이름, 문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사, 폴더 번호 6자리 · 공격 IA)
 > 경로 규칙은 [A000020-convention](A000020_unreal_folder_structure.md). 이 문서는 **파일 이름**만 다룬다.
 
 ---
@@ -44,7 +44,8 @@ tags: [unreal, naming, convention]
 |------|--------|----|------|
 | Skeletal Mesh | `SK_` | `SK_Vivian_v001` | 기존 |
 | Skeleton | `SKEL_` | `SKEL_Vivian_v001` | 기존 |
-| Physics Asset | `PHY_` | `PHY_Vivian_v001` | 기존 |
+| Physics Asset | `PHY_` | `PHY_Vivian_v001` | 기존. `Rigid Body` 노드 전용은 2.6 |
+| **Data Asset** | `DA_` | `DA_Vivian_KawaiiLimits_Hair` | 접두사만으로는 어떤 클래스인지 모르므로 `Descriptor` 를 **클래스 종류**로 시작한다 (2.6) |
 | Animation Sequence | `AS_` | `AS_Vivian_Loco_Walk_Fwd` | 외부 스타일 가이드(Allar 등)는 `A_` 지만, 다른 애니메이션 접두사(`BS_`·`AM_`·`AO_`)와 맞춰 `AS_` 로 쓴다. 템플릿 내용물의 `MM_`/`MF_` 는 Epic 마네킹 전용 표기 — 따라 하지 않는다 |
 | Blend Space (1D/2D) | `BS_` | `BS_Vivian_Loco_WalkRun` | |
 | Aim Offset | `AO_` | `AO_Vivian_Look` | |
@@ -53,6 +54,7 @@ tags: [unreal, naming, convention]
 | Pose Asset | `PA_` | | |
 | **Animation Blueprint** | `ABP_` | `ABP_Vivian` | 자식 애님 블푸 = `ABP_<Avatar>` |
 | **템플릿 애님 블푸** | `ABP_Template_` | `ABP_Template_Humanoid` | 2.3 참고 |
+| **포스트 프로세스 애님 블푸** (포프 애님 블푸) | `ABP_<Avatar>_PostProcess` | `ABP_Vivian_PostProcess` | 스켈레탈 메시 에셋에 붙는 것. 아바타마다 하나 |
 | Anim Layer Interface | `ALI_` | `ALI_Humanoid_Layers` | 2단계 확장용 |
 | Control Rig | `CR_` | `CR_Vivian_FootIK` | |
 | IK Rig / Retargeter | `IKR_` / `RTG_` | `IKR_Vivian` · `RTG_Mannequin_To_Vivian` | |
@@ -136,12 +138,33 @@ AS_<Avatar>_<Group>_<Action>[_<Dir>][_<Phase>][_<Index>]
 - 게임 애니메이션은 `Test/` 를 참조하지 않는다. 그래야 시험이 끝나면 폴더째 지울 수 있다.
 - `Level/` 폴더에는 레벨만 둔다. 레벨 안의 액터 이름은 `<Motion>_<Index>_Original` · `_Fixed`.
 
+### 2.6 피직스 에셋 (2026-12-22)
+
+```
+DA_<Owner>_Kawaii<Kind>[_<Group>]
+```
+
+| `Kind` | 고를 클래스 (Kawaii Physics 1.22) | 담는 것 | 예 |
+|--------|-----------------------------------|---------|----|
+| `Limits` | `KawaiiPhysicsLimitsDataAsset` | 충돌체 (구 · 캡슐 · 박스 · 평면) | `DA_Vivian_KawaiiLimits_Hair` |
+| `Constraints` | `KawaiiPhysicsBoneConstraintsDataAsset` | 이웃한 줄을 잇는 본 쌍 | `DA_Vivian_KawaiiConstraints_Skirt` |
+| `Preset` | `KawaiiPhysicsPresetDataAsset` | 노드 설정 한 벌 | `DA_Vivian_KawaiiPreset_Hair_Back` |
+| `Wind` | `KawaiiPhysicsWindPresetDataAsset` | 바람 프리셋 목록 | `DA_JUN_KawaiiWind` |
+
+- **`Group`** 은 노드의 세팅 변수 `KPS_<Group>` 과 같은 말을 쓴다 — `Hair_Front` · `Hair_Side` · `Hair_Back` · `Ribbon` · `Skirt` · `Sleeve` · `Accessory`.
+  여러 그룹이 함께 쓰는 에셋은 공통 부분까지만 적는다 — 앞 · 옆 · 뒷머리가 같이 쓰는 충돌체는 `_Hair`.
+- **`Owner`** — 본 이름이 들어가는 `Limits` · `Constraints` · `Preset` 은 아바타 이름. 본을 모르는 `Wind` 만 공용 `JUN`.
+- **`_v###` 를 붙이지 않는다.** 노드가 이름으로 참조한다 (3장).
+- **`Rigid Body` 노드 전용 Physics Asset** 은 `PHY_<Avatar>_RigidBody`. 에디터에서 만드는 것이라 버전을 붙이지 않는다.
+  메시의 기본 Physics Asset `PHY_<Avatar>_v###` 은 몸 충돌체만 담고, 흔들 몸체는 전용 에셋에 둔다.
+- Kawaii 가 아닌 Data Asset 도 같은 틀이다 — `DA_<Owner>_<클래스 종류>[_<Variant>]`.
+
 ---
 
 ## 3. 버전 접미사 `_v###`
 
-- **붙이는 것**: 마야에서 익스포트되는 **메시 · 스켈레톤 · 피직스**(`SK_` `SKEL_` `PHY_`). 기존 `SK_Vivian_v001` 규칙을 잇는다.
-- **붙이지 않는 것**: 애니메이션 · 블렌드스페이스 · 몽타주 · 애님 블푸 · BP. 이들은 **다른 에셋이 이름으로 참조**하므로
+- **붙이는 것**: 마야에서 익스포트되는 **메시 · 스켈레톤**과 그때 함께 생기는 **피직스**(`SK_` `SKEL_` `PHY_`). 기존 `SK_Vivian_v001` 규칙을 잇는다.
+- **붙이지 않는 것**: 애니메이션 · 블렌드스페이스 · 몽타주 · 애님 블푸 · BP · Data Asset · `PHY_<Avatar>_RigidBody`. 이들은 **다른 에셋이 이름으로 참조**하므로
   버전마다 이름이 바뀌면 참조를 매번 고쳐야 한다. 애니메이션의 버전은 마야 원본 파일 쪽에서 관리하고, 언리얼에서는 **재임포트로 덮어쓴다.**
 - ⚠ 메시 버전을 올릴 때(`v002`)는 **스켈레톤을 새로 만들지 말고 기존 `SKEL_Vivian_v001` 에 임포트**하는 것이 원칙이다.
   스켈레톤이 바뀌면 그 아바타의 모든 애니메이션 · 자식 애님 블푸가 따라 바뀌어야 한다. 스켈레톤 이름의 `_v001` 은 "본 구조 버전" 으로 읽는다.

@@ -1,4 +1,4 @@
-- [애님 블푸 줄임말](abbrev-anim-blueprint.md) — "애님 블푸" = Animation Blueprint
+- [애님 블푸 줄임말](abbrev-anim-blueprint.md) — "애님 블푸" = Animation Blueprint, "포프애님블푸" = Post Process Animation Blueprint
 - [템플릿 애님 블푸 구조](project-template-abp-structure.md) — Template ABP + 아바타별 자식, /Game/JUN 번호 폴더, docs/conventions · docs/plan
 - [언리얼 에셋 푸시 금지](feedback-no-unreal-asset-push.md) — "언리얼 에셋 푸시해" 전까지 .uasset/.umap 푸시 금지, "푸시해" 는 에셋 제외
 - [Control Rig 는 MCP 로 못 읽음](reference-controlrig-mcp-unreadable.md) — 5.8 ControlRigRuntimeAsset 은 ControlRigTools 불가, 저장된 uasset 에서 연결 · 핀 값 · 변수 기본값을 읽는다

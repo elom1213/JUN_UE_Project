@@ -3,14 +3,14 @@ id: A000020-convention
 title: 언리얼 Content 경로 구조 규칙 — Project_JUN
 type: convention
 created: 2026-12-10
-updated: 2026-12-16
+updated: 2026-12-22
 tags: [unreal, folder, convention, build]
 ---
 
 # A000020 — 언리얼 Content 경로 구조 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-16 (5장 패키징 결과물 — 저장소 루트 `Build/` 버전 폴더)
-> 이전 갱신 2026-12-13 (4장 원본 · FBX 관리 규칙 — 원본 루트 미러, FBX 이름 = 에셋 이름, 재임포트 경로) · 2026-12-11 (문서 ID · frontmatter, `AS_` 접두사, 레벨 폴더 `Map` → `Level`, 레벨 접두사 `LVL_`, 폴더 번호 6자리 · 공격 IA · 레이어 에셋)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-22 (아바타 폴더에 `Physics/` — Data Asset · `Rigid Body` 전용 Physics Asset, `ABP_Vivian_PostProcess`)
+> 이전 갱신 2026-12-16 (5장 패키징 결과물 — 저장소 루트 `Build/` 버전 폴더) · 2026-12-13 (4장 원본 · FBX 관리 규칙 — 원본 루트 미러, FBX 이름 = 에셋 이름, 재임포트 경로) · 2026-12-11 (문서 ID · frontmatter, `AS_` 접두사, 레벨 폴더 `Map` → `Level`, 레벨 접두사 `LVL_`, 폴더 번호 6자리 · 공격 IA · 레이어 에셋)
 > 이름 규칙은 [A000010-convention](A000010_unreal_naming_convention.md).
 
 ---
@@ -39,6 +39,7 @@ tags: [unreal, folder, convention, build]
 │   │   ├── Input/
 │   │   │   ├── IMC_JUN_Default
 │   │   │   └── Action/  IA_Move · IA_Look · IA_Jump · IA_Sprint · IA_Attack_Combo · IA_Attack_Empower
+│   │   ├── Physics/                    (필요할 때) DA_JUN_KawaiiWind — 본 이름이 없는 공용 바람 프리셋만
 │   │   └── Level/
 │   │       └── LVL_JUN_AnimTest            애니메이션 검증용 레벨
 │   │
@@ -49,6 +50,7 @@ tags: [unreal, folder, convention, build]
 │   ├── 000010_Vivian/                  ← 아바타 하나 = 폴더 하나
 │   │   ├── Rig/          SK_Vivian_v001 · SKEL_Vivian_v001 · PHY_Vivian_v001 · CR_Vivian_FootIK
 │   │   │                 IKR_Vivian · RTG_Mannequin_To_Vivian   (IK Rig · Retargeter — 리그 데이터라 Rig 에 둔다)
+│   │   ├── Physics/      DA_Vivian_Kawaii* · PHY_Vivian_RigidBody   (흔들림 전용 데이터. 이름은 A000010 2.6)
 │   │   ├── Material/     (기존)
 │   │   ├── Texture/      (기존)
 │   │   ├── Animation/
@@ -58,6 +60,7 @@ tags: [unreal, folder, convention, build]
 │   │   └── Blueprint/
 │   │       ├── ABP_Vivian                  자식 애님 블푸 (부모 = ABP_Template_Humanoid)
 │   │       ├── ABP_Vivian_Layers           본 의존 레이어 (Warping · Foot IK) — A000020 · A000030
+│   │       ├── ABP_Vivian_PostProcess      포스트 프로세스 애님 블푸 (피직스) — SK_Vivian_v001 에 지정, A000040
 │   │       └── BP_Vivian                   플레이어블 (부모 = BP_JUN_CharacterBase)
 │   │
 │   └── 000020_<NextAvatar>/            ← 다음 아바타. 000010_Vivian 과 같은 하위 구조를 복제
@@ -81,6 +84,16 @@ tags: [unreal, folder, convention, build]
 | **자식 애님 블푸는 아바타 폴더에**                                                                      | 자식은 그 아바타의 스켈레톤 · 애니메이션을 하드 참조한다 — 데이터와 같은 곳에 둔다                                                                                                                                   |
 | **템플릿 콘텐츠를 참조하지 않는다**                                                                      | `IA_Move` 같은 것도 `JUN/000000_Common/Input` 으로 **복제해서** 쓴다. 나중에 템플릿 폴더를 지워도 JUN 이 깨지지 않는다                                                                                            |
 | **`Developers/` 를 참조하지 않는다**                                                               | 패키징에서 빠질 수 있는 폴더다                                                                                                                                                                  |
+
+**피직스 데이터를 `Physics/` 에 모으는 이유 (2026-12-22)**
+
+| 에셋 | 자리 | 이유 |
+|------|------|------|
+| `DA_<Avatar>_Kawaii*` | `<아바타>/Physics/` | 폴더를 `DataAsset/` 처럼 **종류**로 나누지 않고 **용도**로 나눈다. Data Asset 은 앞으로 피직스가 아닌 데도 쓰인다 |
+| `PHY_<Avatar>_RigidBody` | `<아바타>/Physics/` | `Rigid Body` 노드 하나만 쓰는 흔들림 데이터 |
+| `PHY_<Avatar>_v###` | `<아바타>/Rig/` (그대로) | `SK_` 를 임포트할 때 함께 생기고 메시가 참조한다 |
+| `ABP_<Avatar>_PostProcess` | `<아바타>/Blueprint/` | 다른 애님 블푸와 같은 자리 |
+| `DA_JUN_KawaiiWind` | `000000_Common/Physics/` | 스켈레톤 · 본을 참조하지 않는다. 나머지 Kawaii 에셋은 본을 참조하므로 Common 에 두지 않는다 |
 
 ### 의존 방향 (화살표 = 하드 참조)
 
@@ -144,6 +157,7 @@ E:\011_Project_JUN_Src\          ↔  /Game/JUN/
 | `SK_` (스켈레탈 메시) → `Rig\` | `SKEL_` · `PHY_` — `SK_` 임포트 때 자동 생성 |
 | `AS_` (애님 시퀀스) → `Animation\<분류>\` | `CR_` · `ABP_` · `BS_` · `AM_` — 에디터에서 생성 |
 | `T_` (텍스처) → `Texture\` | `M_` · `MI_` → `Material/`, `BP_` → `Blueprint/` |
+| | `DA_` · `PHY_<Avatar>_RigidBody` → `Physics/` |
 
 `000000_Common` 은 지금 임포트 에셋이 없어 원본 루트에 **빈 번호 폴더만** 둔다. 공용 FBX 가 생기면 같은 규칙으로 하위 폴더를 만든다.
 
