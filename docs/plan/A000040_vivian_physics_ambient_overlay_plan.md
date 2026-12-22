@@ -11,7 +11,7 @@ tags: [unreal, physics, kawaii-physics, physics-asset, post-process-anim-bluepri
 
 # A000040 — Vivian 피직스 세팅 + 앰비언트 오버레이(대기 중 바람 루프) 작업 계획서
 
-> **상태** 계획 · **생성** 2026-12-15 · **최종 갱신** 2026-12-22 (피직스 보완 6가지 — 0장 끝) · **엔진** UE 5.8.4
+> **상태** 계획 · **생성** 2026-12-15 · **최종 갱신** 2026-12-22 (피직스 보완 6가지 — 0장 끝 · F2.5 부착 단계 추가) · **엔진** UE 5.8.4
 > **규칙** [이름 A000010-convention](../conventions/A000010_unreal_naming_convention.md) · [경로 A000020-convention](../conventions/A000020_unreal_folder_structure.md)
 > **선행** [A000010-plan](A000010_template_anim_blueprint_plan.md) (템플릿 · `ABP_Vivian` · 조작 가능한 Vivian) · **함께 보는 문서** [A000020-plan](A000020_foot_ik_control_rig_plan.md) (Foot IK — 같은 프레임에서 피직스보다 먼저 돈다) · [B000010-plan](B000010_windows_packaging_build_plan.md) (플러그인을 더하면 빌드를 다시 확인)
 > **근거 문서** `JUN_Study/Graphics/` — 006000 · 006012 · 006025 · 006050 · 006075 (본 피직스) · 005050 (additive 누적) · 005087 (Slot) · 005206 (Inertialization)
@@ -244,6 +244,7 @@ additive 의 값 = **앰비언트 포즈 − 기준 포즈**. 몸 본이 A 포�
 
 ```
 Input Pose
+  → Control Rig (CR_Vivian_Attach)    ← 부착 본을 먼저 붙인다 (F2.5). 항상 켜 둔다
   → Kawaii (치마)                     ← 다리 충돌이 가장 중요한 것부터
   → Kawaii (뒷머리) → Kawaii (옆머리) → Kawaii (앞머리)
   → Kawaii (머리끈 · 리본)
@@ -252,7 +253,7 @@ Input Pose
   → Output Pose
 ```
 
-- 서로 겹치는 본이 없으므로 순서가 결과를 바꾸지는 않는다. **켜고 끄며 확인할 때 찾기 쉬운 순서**로 둔 것이다. 단, 흔들리는 본 **아래에** 다른 그룹이 매달려 있으면 부모 쪽 노드를 먼저 둔다.
+- `CR_Vivian_Attach` 는 반드시 맨 앞이다. Kawaii 노드끼리는 서로 겹치는 본이 없으므로 순서가 결과를 바꾸지 않는다. **켜고 끄며 확인할 때 찾기 쉬운 순서**로 둔 것이다. 단, 흔들리는 본 **아래에** 다른 그룹이 매달려 있으면 부모 쪽 노드를 먼저 둔다.
 - 노드는 7개다. KWI creator 에서 **그룹마다 `Create type` 을 `Single Node` 로** 두고 한 번씩 만들어 붙여 넣는다 — 이 프로젝트에서 그 툴을 실제로 쓰는 첫 사례가 된다(포트폴리오 화면 거리).
   `One node per setting node` 는 쓰지 않는다. 본을 목록 순서대로 번갈아 나눠 담아서, 체인 수가 다른 그룹이 섞인다.
 
@@ -311,7 +312,41 @@ Input Pose
 | ☐ | `SK_Vivian_v001` 열기 → Asset Details → **Post Process Anim Blueprint** = `ABP_Vivian_PostProcess` → 저장 | `BP_Vivian` 이 아니라 **메시 에셋**에 지정한다 |
 | ☐ | `LVL_JUN_AnimTest` 에서 Play — 걷기 · 뛰기 · 점프 · 공격이 **연결 전과 똑같은지** | 빈 블푸가 포즈를 그대로 통과시키는지 확인. 여기서 A 포즈가 나오면 `Input Pose` 연결이 빠진 것 |
 
-**완료 조건** — 연결 전과 화면이 같다. 이 상태를 기준으로 F3 부터 하나씩 더한다.
+**완료 조건** — 연결 전과 화면이 같다. 이 상태를 기준으로 F2.5 부터 하나씩 더한다.
+
+### F2.5. 부착 — Control Rig 컨스트레인트 (반나절) ☐
+
+몸의 정해진 자리에 붙어 있어야 하는 본을 Control Rig 의 Constraint 노드로 붙인다. 마야에서 확인한 컨스트레인트를 `A00260_ConstraintConverter` 로 옮긴다.
+
+```
+Input Pose → Control Rig (CR_Vivian_Attach) → Output Pose      ← F3 부터 Kawaii 는 이 노드 뒤에 붙인다
+```
+
+**자리를 이렇게 정한 이유**
+
+| 질문 | 답 |
+|------|----|
+| 왜 피직스보다 앞인가 | Kawaii 는 체인의 뿌리 본 위치를 **들어온 포즈에서** 가져온다. 뿌리가 먼저 붙어야 그 자리에서 흔들린다. `Rigid Body` 노드의 `Kinematic` 몸체도 들어온 포즈를 따른다 |
+| 왜 `ABP_Vivian_Layers` 가 아닌가 | 지금은 레이어 뒤에 `Inertialization` 이 있어 전이할 때 붙여 둔 본이 다시 밀릴 수 있다. 레이어는 플레이할 때만 돌아서 미리보기 · 시퀀서에서는 부착물이 떨어져 보인다 |
+| 왜 `CR_Vivian_FootIK` 에 넣지 않나 | 발 IK 는 메인 그래프에서 돌고 껐다 켤 수 있다. 부착은 항상 켜져 있어야 한다 |
+
+| ☐ | 작업 | 메모 |
+|---|------|------|
+| ☐ | 붙일 본 목록을 정한다 — **여러 본을 비율로 따라야 하는 것만** | 본 하나만 따라가면 스켈레톤에서 그 본의 자식인 것으로 충분하다. 체인이면 **뿌리 본에만** 건다. 중간 본은 뒤의 Kawaii 가 덮어쓴다 |
+| ☐ | 마야 — **바인드 포즈에서** 컨스트레인트를 걸고 몸을 돌려 확인 | 언리얼의 `Maintain Offset` 은 레퍼런스 포즈에서의 상대 위치로 계산한다. 다른 자세에서 걸면 붙는 자리가 달라진다 |
+| ☐ | `000010_Vivian/Rig/CR_Vivian_Attach` 생성, `SK_Vivian_v001` 의 본 계층을 가져온다 | |
+| ☐ | ConstraintConverter — `Constraint Type` : `Parent`<br>`Filter` : Translate X · Y · Z 와 **Rotate X · Y · Z**<br>`Maintain Offset` : ✅<br>`Interpolation Type` : `Shortest` | `Filter` 의 기본값은 Translate 뿐이다. 위치만 따라야 하는 부착물은 나눠서 따로 변환한다 |
+| ☐ | **하나만 먼저** Control Rig 그래프에 붙여 넣고 `Forwards Solve` 에 잇는다 → 본 이름 · 웨이트가 맞는지 확인한 뒤 나머지 | 이 툴의 문서에는 붙여넣기를 확인한 언리얼 버전이 없다. **5.8 에서 되는지부터** 본다. 안 되면 노드를 손으로 만든다 |
+| ☐ | `ABP_Vivian_PostProcess` 의 `Input Pose` 바로 뒤에 Control Rig 노드 → `Control Rig Class` : `CR_Vivian_Attach` | **`bEnablePhysics` 에 연결하지 않는다.** 피직스를 꺼도 부착물은 붙어 있어야 한다 |
+
+**피직스 뒤에도 필요한 경우**
+
+- **흔들리는 본에 매달린 부착물** — 붙을 대상이 피직스 뒤에 정해진다. 그 부착물용 Control Rig 만 피직스 뒤에 하나 더 둔다.
+- **양 끝이 붙은 끈을 Kawaii 로 흔들 때** — 흔들린 뒤 끝이 떨어진다. 끝 본만 다시 붙이면 마지막 마디가 늘어나므로, F5 의 `Rigid Body` 를 쓰거나 피직스 뒤에서 Full Body IK 로 맞춘다 (`JUN_Study` 006025 의 4.6).
+
+**완료 조건** — 걷기 · 뛰기 · 공격과 애니메이션 에디터 미리보기에서 부착 본이 몸의 제자리에 붙어 있다. 붙일 본이 없으면 이 단계를 건너뛴다.
+
+> 노드 순서와 `Maintain Offset` 은 UE 5.8 의 `RigUnit_TransformConstraint` 와 Kawaii Physics 1.22.1 소스로 확인했다. 에디터에서 실행해 보지는 않았다 (2026-12-22).
 
 ### F3. 헤어 · 리본 (1일) ☐
 
@@ -460,6 +495,7 @@ F0 에서 양 끝 고정으로 나온 `strap_*` · `chestTape_*` 이 있고, 흔
 | `006012` SPCR Joint Dynamics | 결정 ② 치마의 가로 연결 |
 | `006025` 양 끝 고정 체인 | 3장 · 6장 끈 · 스트랩 판정 |
 | `006050` Kawaii 프로덕션 사례 | 라이브 + 하이브리드 근거 |
+| `JUN_Study/PortFolio/Intro/001325` ConstraintConverter 소개 | F2.5 마야 컨스트레인트 → Control Rig 노드 |
 | `006075` 라이브 vs 베이크 파이프라인 | 결정 ① · ⑥, 9장 |
 | `005050` 시퀀서 additive 누적 | 4.3 "애님 그래프에서는 평균되지 않는다" |
 | `005087` Input Pose vs Slot | F2 `Input Pose`, 4.2 Slot 동작 |

@@ -56,7 +56,7 @@ tags: [unreal, naming, convention]
 | **템플릿 애님 블푸** | `ABP_Template_` | `ABP_Template_Humanoid` | 2.3 참고 |
 | **포스트 프로세스 애님 블푸** (포프 애님 블푸) | `ABP_<Avatar>_PostProcess` | `ABP_Vivian_PostProcess` | 스켈레탈 메시 에셋에 붙는 것. 아바타마다 하나 |
 | Anim Layer Interface | `ALI_` | `ALI_Humanoid_Layers` | 2단계 확장용 |
-| Control Rig | `CR_` | `CR_Vivian_FootIK` | |
+| Control Rig | `CR_` | `CR_Vivian_FootIK` · `CR_Vivian_Attach` | 끝 토큰은 **하는 일**. `Attach` = 부착 본을 몸에 붙이는 컨스트레인트 |
 | IK Rig / Retargeter | `IKR_` / `RTG_` | `IKR_Vivian` · `RTG_Mannequin_To_Vivian` | |
 | Blueprint (Actor) | `BP_` | `BP_Vivian` · `BP_JUN_CharacterBase` | |
 | Blueprint Interface | `BPI_` | `BPI_JUN_Combat` | |

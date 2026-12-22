@@ -9,7 +9,7 @@ tags: [unreal, folder, convention, build]
 
 # A000020 — 언리얼 Content 경로 구조 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-22 (아바타 폴더에 `Physics/` — Data Asset · `Rigid Body` 전용 Physics Asset, `ABP_Vivian_PostProcess`)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-22 (아바타 폴더에 `Physics/` — Data Asset · `Rigid Body` 전용 Physics Asset, `ABP_Vivian_PostProcess`, `Rig/` 에 `CR_Vivian_Attach`)
 > 이전 갱신 2026-12-16 (5장 패키징 결과물 — 저장소 루트 `Build/` 버전 폴더) · 2026-12-13 (4장 원본 · FBX 관리 규칙 — 원본 루트 미러, FBX 이름 = 에셋 이름, 재임포트 경로) · 2026-12-11 (문서 ID · frontmatter, `AS_` 접두사, 레벨 폴더 `Map` → `Level`, 레벨 접두사 `LVL_`, 폴더 번호 6자리 · 공격 IA · 레이어 에셋)
 > 이름 규칙은 [A000010-convention](A000010_unreal_naming_convention.md).
 
@@ -49,6 +49,7 @@ tags: [unreal, folder, convention, build]
 │   │
 │   ├── 000010_Vivian/                  ← 아바타 하나 = 폴더 하나
 │   │   ├── Rig/          SK_Vivian_v001 · SKEL_Vivian_v001 · PHY_Vivian_v001 · CR_Vivian_FootIK
+│   │   │                 CR_Vivian_Attach   (부착 본 컨스트레인트. ABP_Vivian_PostProcess 가 쓴다 — A000040 F2.5)
 │   │   │                 IKR_Vivian · RTG_Mannequin_To_Vivian   (IK Rig · Retargeter — 리그 데이터라 Rig 에 둔다)
 │   │   ├── Physics/      DA_Vivian_Kawaii* · PHY_Vivian_RigidBody   (흔들림 전용 데이터. 이름은 A000010 2.6)
 │   │   ├── Material/     (기존)
@@ -92,6 +93,7 @@ tags: [unreal, folder, convention, build]
 | `DA_<Avatar>_Kawaii*` | `<아바타>/Physics/` | 폴더를 `DataAsset/` 처럼 **종류**로 나누지 않고 **용도**로 나눈다. Data Asset 은 앞으로 피직스가 아닌 데도 쓰인다 |
 | `PHY_<Avatar>_RigidBody` | `<아바타>/Physics/` | `Rigid Body` 노드 하나만 쓰는 흔들림 데이터 |
 | `PHY_<Avatar>_v###` | `<아바타>/Rig/` (그대로) | `SK_` 를 임포트할 때 함께 생기고 메시가 참조한다 |
+| `CR_<Avatar>_Attach` | `<아바타>/Rig/` | 피직스와 함께 돌지만 흔들림 데이터가 아니라 리그다. 다른 Control Rig 와 같은 자리 |
 | `ABP_<Avatar>_PostProcess` | `<아바타>/Blueprint/` | 다른 애님 블푸와 같은 자리 |
 | `DA_JUN_KawaiiWind` | `000000_Common/Physics/` | 스켈레톤 · 본을 참조하지 않는다. 나머지 Kawaii 에셋은 본을 참조하므로 Common 에 두지 않는다 |
 
