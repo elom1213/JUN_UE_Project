@@ -3,14 +3,15 @@ id: A000020-convention
 title: 언리얼 Content 경로 구조 규칙 — Project_JUN
 type: convention
 created: 2026-12-10
-updated: 2026-12-22
+updated: 2026-12-25
 tags: [unreal, folder, convention, build]
 ---
 
 # A000020 — 언리얼 Content 경로 구조 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-22 (아바타 폴더에 `Physics/` — Data Asset · `Rigid Body` 전용 Physics Asset, `ABP_Vivian_PostProcess`, `Rig/` 에 `CR_Vivian_Attach`)
-> 이전 갱신 2026-12-16 (5장 패키징 결과물 — 저장소 루트 `Build/` 버전 폴더) · 2026-12-13 (4장 원본 · FBX 관리 규칙 — 원본 루트 미러, FBX 이름 = 에셋 이름, 재임포트 경로) · 2026-12-11 (문서 ID · frontmatter, `AS_` 접두사, 레벨 폴더 `Map` → `Level`, 레벨 접두사 `LVL_`, 폴더 번호 6자리 · 공격 IA · 레이어 에셋)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-25 (`Locomotion/<Style>/` — 리타깃한 `Neutral` 세트)
+> 이전 갱신 2026-12-22 (아바타 폴더에 `Physics/` — Data Asset · `Rigid Body` 전용 Physics Asset, `ABP_Vivian_PostProcess`, `Rig/` 에 `CR_Vivian_Attach`)
+> 2026-12-16 (5장 패키징 결과물 — 저장소 루트 `Build/` 버전 폴더) · 2026-12-13 (4장 원본 · FBX 관리 규칙 — 원본 루트 미러, FBX 이름 = 에셋 이름, 재임포트 경로) · 2026-12-11 (문서 ID · frontmatter, `AS_` 접두사, 레벨 폴더 `Map` → `Level`, 레벨 접두사 `LVL_`, 폴더 번호 6자리 · 공격 IA · 레이어 에셋)
 > 이름 규칙은 [A000010-convention](A000010_unreal_naming_convention.md).
 
 ---
@@ -56,6 +57,7 @@ tags: [unreal, folder, convention, build]
 │   │   ├── Texture/      (기존)
 │   │   ├── Animation/
 │   │   │   ├── Locomotion/   AS_Vivian_Loco_* · BS_Vivian_Loco_*
+│   │   │   │   └── Neutral/      AS_Vivian_Loco_Neutral_*   (리타깃한 스타일 한 벌. 이름은 A000010 2.1)
 │   │   │   ├── Jump/         AS_Vivian_Jump_*
 │   │   │   └── Combat/       AS_Vivian_Atk_* · AM_Vivian_Atk_* · (Hit · Death)
 │   │   └── Blueprint/

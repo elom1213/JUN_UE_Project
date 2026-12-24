@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-22
+updated: 2026-12-25
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -24,6 +24,16 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 > 에셋 없는 변경은 `origin/main` 기반 임시 브랜치로 푸시한 뒤 로컬 `main` 에 병합한다.
 
 ---
+
+## 2026-12-25
+
+> [!summary] **GASP `Neutral` 걷기 세트 6개를 Vivian 으로 리타깃** `#retarget` `#locomotion` `#naming`
+- 요청: `UEFN_Mannequin` 의 Idle · Walk Loop / Start / Stop 6개를 `RTG_Mannequin_To_Vivian` 으로 리타깃할 때 경로 · 이름 추천 → 그 이름으로 확정, 규칙 문서에 추가하고 리타깃 · 이름 수정까지.
+- 판단: `Neutral` 을 빼면 이미 쓰는 `AS_Vivian_Loco_Idle` · `AS_Vivian_Loco_Walk_Fwd` 와 이름이 같아진다. 스타일 토큰 `<Style>` 과 `Locomotion/<Style>/` 폴더로 한 벌씩 나눈다.
+- 한 일: `000010_Vivian/Animation/Locomotion/Neutral/` 에 `AS_Vivian_Loco_Neutral_{Idle, Walk_Fwd, Walk_Start_Fwd_L, _R, Walk_Stop_Fwd_L, _R}` (Python 원격 실행, `IKRetargetBatchOperation`). [A000010-convention](conventions/A000010_unreal_naming_convention.md) 2.1 · 2.2, [A000020-convention](conventions/A000020_unreal_folder_structure.md) 트리.
+- 확인: 길이 · 이동 거리가 원본과 맞다(걷기 4초에 808cm = 약 202cm/s, 기존 Vivian 걷기는 294). `Enable Root Motion` · `Force Root Lock` 켜짐. Stop 의 `_L` / `_R` 은 앞으로 딛는 발과 일치. 화면으로 보지는 않았다.
+- 문제: **`ik_foot_l` · `ik_foot_r` 이 발목을 따라가지 않고 루트에 고정돼 있다** (리타게터 op 이 FK Chains · Pelvis Motion · Root Motion 셋뿐). `Foot Placement` · Stride Warping 은 `ik_foot` 을 읽으므로 이 세트를 붙이기 전에 고쳐야 한다. `Distance` 커브도 아직 없다.
+- 남은 것: `RTG_Mannequin_To_Vivian` 에 미저장 표시가 있다. 사용자의 편집인지, 점검하며 에셋을 열어서 생긴 것인지 모른다. 저장하지 않고 두었다. 에셋(`.uasset`)은 커밋하지 않음.
 
 ## 2026-12-22
 

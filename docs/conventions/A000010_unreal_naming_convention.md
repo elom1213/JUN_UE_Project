@@ -3,13 +3,13 @@ id: A000010-convention
 title: 언리얼 에셋 이름 규칙 — Project_JUN
 type: convention
 created: 2026-12-10
-updated: 2026-12-22
+updated: 2026-12-25
 tags: [unreal, naming, convention]
 ---
 
 # A000010 — 언리얼 에셋 이름 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-22 (2.6 피직스 에셋 · 변수 이름 — `KPS_` · `KLD_`, `DA_` 접두사 · `ABP_<Avatar>_PostProcess` · `PHY_<Avatar>_RigidBody` · 이전: `BPFL_` · `BPC_` 접두사, 2.5 시험용 애니메이션 이름, 문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사, 폴더 번호 6자리 · 공격 IA)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-25 (2.1 스타일 토큰 `Neutral` · 발 접미사 `_L` / `_R` · 이전: 2.6 피직스 에셋 · 변수 이름 — `KPS_` · `KLD_`, `DA_` 접두사 · `ABP_<Avatar>_PostProcess` · `PHY_<Avatar>_RigidBody` · 이전: `BPFL_` · `BPC_` 접두사, 2.5 시험용 애니메이션 이름, 문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사, 폴더 번호 6자리 · 공격 IA)
 > 경로 규칙은 [A000020-convention](A000020_unreal_folder_structure.md). 이 문서는 **파일 이름**만 다룬다.
 
 ---
@@ -76,7 +76,7 @@ tags: [unreal, naming, convention]
 ### 2.1 틀
 
 ```
-AS_<Avatar>_<Group>_<Action>[_<Dir>][_<Phase>][_<Index>]
+AS_<Avatar>_<Group>[_<Style>]_<Action>[_<Phase>][_<Dir>][_<Foot>][_<Index>]
 ```
 
 | Group | 범위 | Action 예 |
@@ -89,8 +89,10 @@ AS_<Avatar>_<Group>_<Action>[_<Dir>][_<Phase>][_<Index>]
 | `Emote` | 감정 · 연출 | `Wave` |
 | `Test` | 기능 시험용. 게임에 쓰지 않는다 (2.5) | `SelfCol_ArmWrap` |
 
+- **스타일(`Style`)** — 같은 동작을 다른 분위기로 만든 **한 벌**을 구분한다. 지금은 `Neutral`(GASP 마네킹의 기본 걸음을 리타깃한 세트) 하나. 아바타 고유 클립에는 붙이지 않는다 — `AS_Vivian_Loco_Walk_Fwd` 는 Vivian 고유, `AS_Vivian_Loco_Neutral_Walk_Fwd` 는 리타깃한 것. 폴더도 `Locomotion/<Style>/` 로 나눈다.
 - **방향(`Dir`)** — `Fwd` · `Bwd` · `Left` · `Right` · `FwdLeft` · `FwdRight` · `BwdLeft` · `BwdRight`.
 - **단계(`Phase`)** — `Start` · `Loop` · `Stop` · `Pivot` · `Land`.
+- **발(`Foot`)** — `L` · `R`. 왼발판 · 오른발판이 따로 있을 때만. `Stop` 은 **마지막에 앞으로 딛는 발**, `Start` 는 원본(GASP)의 `Lfoot` / `Rfoot` 을 그대로 옮긴다.
 - **번호(`Index`)** — 콤보 1·2·3타, 같은 동작의 바리에이션. 항상 두 자리.
 
 ### 2.2 예 — Vivian 1단계 세트
@@ -100,6 +102,8 @@ AS_<Avatar>_<Group>_<Action>[_<Dir>][_<Phase>][_<Index>]
 | `AS_Vivian_Loco_Idle` | 대기 |
 | `AS_Vivian_Loco_Walk_Fwd` | 걷기 앞 |
 | `AS_Vivian_Loco_Run_Fwd` | 뛰기 앞 |
+| `AS_Vivian_Loco_Neutral_Idle` · `AS_Vivian_Loco_Neutral_Walk_Fwd` | 리타깃한 `Neutral` 세트의 대기 · 걷기 앞 |
+| `AS_Vivian_Loco_Neutral_Walk_{Start,Stop}_Fwd_{L,R}` | `Neutral` 세트의 걷기 출발 · 정지, 발마다 하나 |
 | `BS_Vivian_Loco_WalkRun` | 속도 1D 블렌드스페이스 (Idle–Walk–Run) |
 | `AS_Vivian_Jump_Start` · `AS_Vivian_Jump_FallLoop` · `AS_Vivian_Jump_Land` | 점프 3단 |
 | `AS_Vivian_Atk_Combo_01` ~ `_03` | 콤보 각 타 (시퀀스) |
