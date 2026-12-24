@@ -102,8 +102,8 @@ AS_<Avatar>_<Group>[_<Style>]_<Action>[_<Phase>][_<Dir>][_<Foot>][_<Index>]
 | `AS_Vivian_Loco_Idle` | 대기 |
 | `AS_Vivian_Loco_Walk_Fwd` | 걷기 앞 |
 | `AS_Vivian_Loco_Run_Fwd` | 뛰기 앞 |
-| `AS_Vivian_Loco_Neutral_Idle` · `AS_Vivian_Loco_Neutral_Walk_Fwd` | 리타깃한 `Neutral` 세트의 대기 · 걷기 앞 |
-| `AS_Vivian_Loco_Neutral_Walk_{Start,Stop}_Fwd_{L,R}` | `Neutral` 세트의 걷기 출발 · 정지, 발마다 하나 |
+| `AS_Vivian_Loco_Neutral_Idle` · `AS_Vivian_Loco_Neutral_{Walk,Run}_Fwd` | 리타깃한 `Neutral` 세트의 대기 · 걷기 앞 · 뛰기 앞 |
+| `AS_Vivian_Loco_Neutral_{Walk,Run}_{Start,Stop}_Fwd_{L,R}` | `Neutral` 세트의 걷기 · 뛰기 출발과 정지, 발마다 하나 |
 | `BS_Vivian_Loco_WalkRun` | 속도 1D 블렌드스페이스 (Idle–Walk–Run) |
 | `AS_Vivian_Jump_Start` · `AS_Vivian_Jump_FallLoop` · `AS_Vivian_Jump_Land` | 점프 3단 |
 | `AS_Vivian_Atk_Combo_01` ~ `_03` | 콤보 각 타 (시퀀스) |

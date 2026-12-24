@@ -34,6 +34,7 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 - 확인: 길이 · 이동 거리가 원본과 맞다(걷기 4초에 808cm = 약 202cm/s, 기존 Vivian 걷기는 294). `Enable Root Motion` · `Force Root Lock` 켜짐. Stop 의 `_L` / `_R` 은 앞으로 딛는 발과 일치. 화면으로 보지는 않았다.
 - 문제 → 해결: 첫 출력은 `ik_foot_l` · `ik_foot_r` 이 루트에 고정돼 발목과 최대 44cm 떨어졌다. 이어서 (사용자 "리타게터에서 발목을 따라가게") `RTG_Mannequin_To_Vivian` 맨 아래에 **`Pin Bones`** op 을 더하고(`Left_ankle` → `ik_foot_l`, `Right_ankle` → `ik_foot_r`, 전역 위치 · 회전 복사) 6개를 같은 이름으로 다시 출력했다. 프레임 위에서는 오차 0, 프레임 사이 보간 구간은 최대 0.24cm. 다른 본은 그대로다.
 - 이어서: 사용자가 `Pin Bones` 에 발가락 두 쌍(`Left_toe` → `ToeTipIK_L`, `Right_toe` → `ToeTipIK_R`)을 더함 → 걷기 5개를 다시 출력. `ToeTipIK_*` 이 발가락에서 최대 56cm 떨어져 있던 것이 0 이 됐다. 이어서 `AS_Vivian_Loco_Neutral_Idle` 도 다시 출력해(17cm → 0) 6개가 모두 같은 설정이다.
+- 이어서 (사용자 "run 도"): 같은 구성의 뛰기 5개 `AS_Vivian_Loco_Neutral_Run_{Fwd, Start_Fwd_L, _R, Stop_Fwd_L, _R}` 를 같은 폴더에 출력. 발목 · 발가락 오차 0, Stop 의 `_L` / `_R` 은 앞으로 딛는 발과 일치. 뛰기 속도 505cm/s(기존 Vivian 뛰기 578), Stop 은 425cm 에 걸쳐 멈춘다.
 - 참고: `RTG_Mannequin_To_Vivian` 의 디스크 저장본에는 Source IK Rig · 메시 지정이 빠져 있었다. 에디터에 있던 설정에 op 을 더해 저장했다.
 - 남은 것: `Distance` 커브는 아직 없다. 에셋(`.uasset`)은 `Content/` 가 git 제외라 커밋되지 않는다.
 
