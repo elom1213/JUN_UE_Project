@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -24,6 +24,15 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 > 에셋 없는 변경은 `origin/main` 기반 임시 브랜치로 푸시한 뒤 로컬 `main` 에 병합한다.
 
 ---
+
+## 2026-12-26
+
+> [!summary] **마우스 휠 카메라 확대 · 축소 계획서 A000090** `#plan` `#camera` `#enhanced-input`
+- 요청: 이동 중에 마우스 휠로 보고 있는 장면을 확대 · 축소하는 기능의 작업 계획서.
+- 판단: 화각이 아니라 `CameraBoom` 의 `Target Arm Length` 를 바꾼다. 한 칸마다 같은 비율(1.15), 부드러움은 `Event Tick` 대신 Timeline 0.2초. 카메라가 있는 부모 `BP_JUN_CharacterBase` 에 만든다.
+- 알게 된 것: `CameraBoom` 의 높이(바닥에서 142cm)가 Vivian 의 머리 본(139cm)과 거의 같아 확대하면 얼굴로 다가간다. 높이 보정이 필요 없다.
+- 한 일: [A000090-plan](plan/A000090_camera_wheel_zoom_plan.md) (Z1 ~ Z4). 에셋은 고치지 않았다.
+- 확인하지 못한 것: PIE 로 돌려 보지 않았다. 가장 가까운 거리 120 에서 머리카락이 걸리는지는 Z4 에서 본다.
 
 ## 2026-12-25
 
