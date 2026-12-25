@@ -158,8 +158,14 @@ Branch: Is Valid Index (ViewCameras, ViewIndex)
 **3) `Event BeginPlay`** — `Set Max Walk Speed` 다음, `Branch`(`Is Valid Class`) **앞**에 끼운다.
 
 ```
-Set ViewCameras ← Make Array ( FollowCamera, FollowCamera_B, FollowCamera_C, FollowCamera_D )
-  → ApplyView (ViewIndex = StartView)
+실행 선 :  Set Max Walk Speed ─► Set ViewCameras ─► ApplyView ─► Branch
+
+값 선   :  Get FollowCamera   ─► Make Array 의 [0] 핀
+           Get FollowCamera_B ─► Make Array 의 [1] 핀
+           Get FollowCamera_C ─► Make Array 의 [2] 핀
+           Get FollowCamera_D ─► Make Array 의 [3] 핀
+           Make Array 의 결과 ─► Set ViewCameras 의 ViewCameras 핀
+           Get StartView      ─► ApplyView 의 ViewIndex 핀
 ```
 
 `Get Components by Class` 로 모으지 않는다. 순서를 눈으로 확인할 수 없어 키 번호와 어긋날 수 있다.
@@ -232,7 +238,7 @@ IA_Look [Triggered]
 | ☐ | A000090 Z3 의 `CameraBoom` (`ZoomFrom` 읽기 · `Set Target Arm Length`) | **`ActiveBoom`** 으로 바꾼다. `IA_Zoom` 맨 앞에 `Is Valid (ActiveBoom)` |
 | ☐ | A000090 Z3 의 1) `BeginPlay` 의 `Set ZoomTarget` | 지운다. 아래 줄이 대신한다 |
 | ☐ | `ApplyView` 의 **맨 앞** (`Is Valid Index` 가 True 일 때) | `TL_Zoom` → **`Stop`**. 재생 중인 줌이 교체된 카메라에 이어서 적용되는 것을 막는다 |
-| ☐ | `ApplyView` 의 맨 끝, `Set ActiveBoom` 다음 | `Set ZoomTarget` ← `ActiveBoom` → `Target Arm Length` |
+| ☐ | `ApplyView` 의 맨 끝, `Set ActiveBoom` 다음 | `Set ZoomTarget` 을 더한다.<br>값 선 : `Get ActiveBoom` ─► `Get Target Arm Length` ─► `Set ZoomTarget` 의 `ZoomTarget` 핀.<br>교체된 카메라의 거리를 읽어서 적어 두는 것이다 |
 
 이렇게 하면 **카메라마다 줌 거리를 따로 기억한다.** B 를 당겨 놓고 A 를 보다가 돌아와도 그대로다.
 

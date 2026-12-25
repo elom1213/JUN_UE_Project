@@ -132,22 +132,44 @@ tags: [unreal, camera, spring-arm, zoom, enhanced-input, timeline, vivian]
 
 **2) `IA_Zoom` 이벤트**
 
+**실행 선**
+
 ```
-IA_Zoom [Triggered] (Action Value)
-  │
-  ├─► Set ZoomTarget ← Clamp (Float)
-  │       Value : ZoomTarget × Power(Base = ZoomStep, Exp = Action Value × −1)
-  │       Min   : ZoomMin
-  │       Max   : ZoomMax
-  │
-  ├─► Set ZoomFrom ← CameraBoom → Target Arm Length
-  │
-  └─► Timeline  TL_Zoom  [Play from Start]
-          Update ─► Set Target Arm Length (CameraBoom)
-                      ← Ease ( A = ZoomFrom, B = ZoomTarget, Alpha = TL_Zoom 의 Alpha )
+IA_Zoom 의 Triggered ─► Set ZoomTarget ─► Set ZoomFrom ─► TL_Zoom 의 Play from Start
+TL_Zoom 의 Update    ─► Set Target Arm Length
 ```
 
-(세 줄은 위에서 아래로 실행 선을 차례로 잇는다.)
+**값 선 ①** — 새 목표 거리를 계산해서 `ZoomTarget` 에 넣는다.
+
+```
+IA_Zoom 의 Action Value ─► Multiply (× −1) ─► Power 의 Exp 핀
+Get ZoomStep            ─► Power 의 Base 핀
+
+Get ZoomTarget          ─► Multiply 의 A 핀
+Power 의 결과           ─► Multiply 의 B 핀
+
+Multiply 의 결과        ─► Clamp (Float) 의 Value 핀
+Get ZoomMin             ─► Clamp (Float) 의 Min 핀
+Get ZoomMax             ─► Clamp (Float) 의 Max 핀
+Clamp 의 결과           ─► Set ZoomTarget 의 ZoomTarget 핀
+```
+
+**값 선 ②** — 지금 카메라 거리를 읽어서 `ZoomFrom` 에 적어 둔다. 여기서도 `CameraBoom` 의 길이는 바꾸지 않는다.
+
+```
+Get CameraBoom ─► Get Target Arm Length ─► Set ZoomFrom 의 ZoomFrom 핀
+```
+
+**값 선 ③** — Timeline 이 도는 동안 `CameraBoom` 의 길이를 **실제로 바꾼다.**
+
+```
+Get ZoomFrom            ─► Ease 의 A 핀
+Get ZoomTarget          ─► Ease 의 B 핀
+TL_Zoom 의 Alpha        ─► Ease 의 Alpha 핀
+
+Ease 의 결과            ─► Set Target Arm Length 의 Target Arm Length 핀
+Get CameraBoom          ─► Set Target Arm Length 의 Target 핀
+```
 
 - 위로 한 칸이면 Exp 가 −1 이라 거리를 1.15 로 **나누고**, 아래로 한 칸이면 1.15 를 **곱한다.** 한 프레임에 두 칸이 들어오면 값이 2 라서 두 칸만큼 한 번에 계산된다.
 - 거리는 `Target Arm Length` 가 아니라 **`ZoomTarget` 에 쌓는다.** 움직이는 도중에 휠을 또 굴려도 칸 수만큼 정확히 간다.

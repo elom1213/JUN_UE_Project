@@ -6,4 +6,5 @@
 - [워크로그 갱신](feedback-worklog-update.md) — 작업 커밋 시 docs/WORKLOG.md 를 Maya_Python 규칙대로 함께 갱신 (요청 안 기다림)
 - ["손잡이" 라고 쓰지 않는다](feedback-no-knob-literal-translation.md) — 조절하는 값은 "조정 수단 (tuning knob)" · "파라미터" 로, 커밋 전에 검색
 - [설정 값 표기 "이름 : 값"](feedback-setting-value-format.md) — 값 여러 개는 `·` 로 잇지 말고 한 줄에 하나씩, 표 안은 `<br>`
+- [그래프 연결은 실행 선 · 값 선으로 나눠](feedback-graph-notation-exec-vs-value.md) — `Set A ← B → C` 축약 금지, 노드 하나씩 · 핀 이름까지, 읽기인지 바꾸기인지 한 문장
 - ["SelfCol 세팅" 용어](selfcol-setup-term.md) — 팔이 자기 몸을 뚫지 않게 하는 보정 세팅. 절차 005387, 손 바디 충돌이 꺼져 있으면 조용히 건너뛴다

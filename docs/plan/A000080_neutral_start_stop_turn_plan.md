@@ -155,7 +155,7 @@ tags: [unreal, locomotion, start-transition, stop-transition, turn, distance-mat
 | `ABP_Vivian` | `Anim_Idle` : `AS_Vivian_Loco_Neutral_Idle`<br>`BS_Locomotion` : `BS_Vivian_Loco_Neutral_WalkRun`<br>`WalkAnimSpeed` : 202<br>`RunAnimSpeed` : 505 | `AS_Vivian_Loco_Idle`<br>`BS_Vivian_Loco_WalkRun`<br>294<br>578 |
 | `BP_Vivian` | `WalkSpeed` : 202<br>`RunSpeed` : 505 | 294<br>578 |
 
-**3) `BP_JUN_CharacterBase` 의 `Event BeginPlay`** — `Set Max Walk Speed` 바로 뒤에 `Set Braking Deceleration Walking` ← `WalkBraking` (1.1 의 고칠 것).
+**3) `BP_JUN_CharacterBase` 의 `Event BeginPlay`** — `Set Max Walk Speed` 바로 뒤에 `Set Braking Deceleration Walking` 을 끼우고, 그 값 핀에 `Get WalkBraking` 을 잇는다 (1.1 의 고칠 것).
 
 **4) `Move` 상태** — 상태 안의 Blend Space Player 는 `Start Position` : 0, 상태 Details 의 **`Always Reset on Entry` ✅**. 출발 클립이 루프의 첫 프레임에 맞춰 넘어오기 때문이다(결정 ⑥).
 
