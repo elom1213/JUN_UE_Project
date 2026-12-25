@@ -91,8 +91,8 @@ AS_<Avatar>_<Group>[_<Style>]_<Action>[_<Phase>][_<Dir>][_<Foot>][_<Index>]
 
 - **스타일(`Style`)** — 같은 동작을 다른 분위기로 만든 **한 벌**을 구분한다. 지금은 `Neutral`(GASP 마네킹의 기본 걸음을 리타깃한 세트) 하나. 아바타 고유 클립에는 붙이지 않는다 — `AS_Vivian_Loco_Walk_Fwd` 는 Vivian 고유, `AS_Vivian_Loco_Neutral_Walk_Fwd` 는 리타깃한 것. 폴더도 `Locomotion/<Style>/` 로 나눈다.
 - **방향(`Dir`)** — `Fwd` · `Bwd` · `Left` · `Right` · `FwdLeft` · `FwdRight` · `BwdLeft` · `BwdRight`.
-- **단계(`Phase`)** — `Start` · `Loop` · `Stop` · `Pivot` · `Land`.
-- **발(`Foot`)** — `L` · `R`. 왼발판 · 오른발판이 따로 있을 때만. `Stop` 은 **마지막에 앞으로 딛는 발**, `Start` 는 원본(GASP)의 `Lfoot` / `Rfoot` 을 그대로 옮긴다.
+- **단계(`Phase`)** — `Start` · `Loop` · `Stop` · `Pivot` · `Turn` · `Land`. `Turn` 은 **몸이 도는** 방향 전환, `Pivot` 은 몸은 그대로 두고 이동 방향만 바꾸는 것(스트레이프). `Turn` 은 도는 방향 뒤에 각도를 붙인다 — `Run_Turn_Left_180`.
+- **발(`Foot`)** — `L` · `R`. 왼발판 · 오른발판이 따로 있을 때만. `Stop` 은 **마지막에 앞으로 딛는 발**, `Start` · `Turn` 은 원본(GASP)의 `Lfoot` / `Rfoot` 을 그대로 옮긴다.
 - **번호(`Index`)** — 콤보 1·2·3타, 같은 동작의 바리에이션. 항상 두 자리.
 
 ### 2.2 예 — Vivian 1단계 세트
@@ -104,6 +104,7 @@ AS_<Avatar>_<Group>[_<Style>]_<Action>[_<Phase>][_<Dir>][_<Foot>][_<Index>]
 | `AS_Vivian_Loco_Run_Fwd` | 뛰기 앞 |
 | `AS_Vivian_Loco_Neutral_Idle` · `AS_Vivian_Loco_Neutral_{Walk,Run}_Fwd` | 리타깃한 `Neutral` 세트의 대기 · 걷기 앞 · 뛰기 앞 |
 | `AS_Vivian_Loco_Neutral_{Walk,Run}_{Start,Stop}_Fwd_{L,R}` | `Neutral` 세트의 걷기 · 뛰기 출발과 정지, 발마다 하나 |
+| `AS_Vivian_Loco_Neutral_Run_Turn_{Left,Right}_180_{L,R}` | 달리다 180도 돌아 반대로 달리기. `Left` / `Right` = 도는 방향, `L` / `R` = 원본의 발 |
 | `BS_Vivian_Loco_WalkRun` | 속도 1D 블렌드스페이스 (Idle–Walk–Run) |
 | `AS_Vivian_Jump_Start` · `AS_Vivian_Jump_FallLoop` · `AS_Vivian_Jump_Land` | 점프 3단 |
 | `AS_Vivian_Atk_Combo_01` ~ `_03` | 콤보 각 타 (시퀀스) |
