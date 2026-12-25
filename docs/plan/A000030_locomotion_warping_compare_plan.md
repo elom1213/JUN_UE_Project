@@ -4,7 +4,7 @@ title: Distance Matching · Orientation / Stride Warping ON/OFF 비교 장치 �
 type: plan
 status: 진행
 created: 2026-12-11
-updated: 2026-12-25
+updated: 2026-12-26
 engine: UE 5.8.4
 tags: [unreal, distance-matching, stride-warping, orientation-warping, comparison, vivian]
 ---
@@ -70,6 +70,8 @@ tags: [unreal, distance-matching, stride-warping, orientation-warping, compariso
 - 템플릿은 Thread Safe Update 에서 Property Access 로 읽는다 (`Character` → `AnimFeatures`). 위쪽 Cast 라 의존 방향은 그대로다.
 
 ### 1.2 런타임 토글 — `IMC_JUN_Debug`
+
+> **2026-12-26 — 숫자 키 `1` ~ `4` 는 카메라 교체([A000100-plan](A000100_multi_camera_switch_plan.md))가 쓴다.** 그 계획을 함께 쓰면 아래 `1` ~ `6` 은 **Num Pad `1` ~ `6`** 으로 매핑한다.
 
 | 키 | Input Action | 동작 |
 |----|--------------|------|

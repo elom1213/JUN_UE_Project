@@ -27,6 +27,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-26
 
+> [!summary] **여러 카메라 · 숫자 키 교체 계획서 A000100** `#plan` `#camera` `#enhanced-input`
+- 요청: `BP_JUN_CharacterBase` 에 카메라를 n 개 두고 숫자 키로 교체. 위치는 자식 블루프린트마다 조절.
+- 판단: 스프링 암 + 카메라를 쌍으로 두고 하나만 Active. 자식별 위치는 상속 컴포넌트 값 덮어쓰기(기본 기능)로 된다. Input Action 은 하나이고 키마다 `Scalar` 로 번호를 넣는다.
+- 알게 된 것: 같은 액터 안의 카메라끼리는 `Set View Target with Blend` 가 섞지 않는다. 스프링 암은 안 보여도 매 프레임 충돌 검사를 하므로 안 쓰는 것은 틱을 끈다.
+- 한 일: [A000100-plan](plan/A000100_multi_camera_switch_plan.md) (V1 ~ V6). 키가 겹치는 A000030 1.2 와, `CameraBoom` 을 쓰는 A000090 에 안내를 넣었다. 에셋은 고치지 않았다.
+- 확인하지 못한 것: PIE 로 돌려 보지 않았다.
+
 > [!summary] **마우스 휠 카메라 확대 · 축소 계획서 A000090** `#plan` `#camera` `#enhanced-input`
 - 요청: 이동 중에 마우스 휠로 보고 있는 장면을 확대 · 축소하는 기능의 작업 계획서.
 - 판단: 화각이 아니라 `CameraBoom` 의 `Target Arm Length` 를 바꾼다. 한 칸마다 같은 비율(1.15), 부드러움은 `Event Tick` 대신 Timeline 0.2초. 카메라가 있는 부모 `BP_JUN_CharacterBase` 에 만든다.

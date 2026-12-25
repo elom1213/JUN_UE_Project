@@ -23,6 +23,7 @@ docs/
 │   ├── A000070_stop_transition_foot_lock_plan.md   멈춤 동작 — Stop 전이 + 발 고정 (Foot Lock)
 │   ├── A000080_neutral_start_stop_turn_plan.md   출발 · 멈춤 · 급회전 연결 — 리타깃한 `Neutral` 세트 (Start · Stop 상태 + 180도 회전 몽타주)
 │   ├── A000090_camera_wheel_zoom_plan.md          마우스 휠 카메라 확대 · 축소 — `CameraBoom` 거리 + Timeline
+│   ├── A000100_multi_camera_switch_plan.md       여러 카메라 · 숫자 키 교체 — 부모에 n 쌍, 자식마다 위치 조절
 │   ├── B000010_windows_packaging_build_plan.md   Windows 실행 파일 빌드(패키징) — LVL_JUN_AnimTest
 │   └── B000020_window_size_presets_plan.md       빌드 화면 크기 전환 — 작은 · 중간 · 큰 창 (.bat · 키 · 첫 실행 기본값)
 └── review/                    ← 만든 결과물에 대한 질문 · 검토 기록. 번호 = 검토 순서

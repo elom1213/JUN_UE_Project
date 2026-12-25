@@ -34,6 +34,8 @@ tags: [unreal, camera, spring-arm, zoom, enhanced-input, timeline, vivian]
 - `IA_Zoom` 은 `IA_Move` 와 별개의 입력이라 **이동 중 · 점프 중 · 공격 중 · 서 있을 때 모두** 된다. 이동 쪽 그래프는 고치지 않는다.
 - 만드는 곳은 `BP_Vivian` 이 아니라 부모 **`BP_JUN_CharacterBase`** 다. 카메라가 거기 있고, 다음 아바타도 그대로 쓴다. 거리 값만 `BP_Vivian` 에서 바꿀 수 있다.
 
+> **카메라를 여러 개 쓰면** ([A000100-plan](A000100_multi_camera_switch_plan.md)) 아래의 `CameraBoom` 을 `ActiveBoom` 으로 바꾼다. 바꿀 곳은 그 계획의 V5 에 있다.
+
 **고칠 에셋 3개** — `IA_Zoom`(새로) · `IMC_JUN_Default` · `BP_JUN_CharacterBase`.
 
 ---
