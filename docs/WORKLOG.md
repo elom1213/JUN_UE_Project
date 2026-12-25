@@ -27,6 +27,11 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-26
 
+> [!summary] **휠 줌 Z3 의 1) 점검 B000230** `#review` `#camera`
+- 요청: `BeginPlay` 의 `Set ZoomTarget` 을 맞게 했는지.
+- 결과: 맞다. 다만 변수 `ZoomMin` 의 이름 끝에 탭 문자가 들어가 있어 다시 입력해야 한다(표에서 복사할 때 들어온 것으로 보인다).
+- 한 일: [B000230-review](review/B000230_camera_zoom_z3_r1.md). 헷갈리게 적힌 A000090 Z3 의 1) 을 실행 선과 값 선으로 나눠 고쳤다.
+
 > [!summary] **여러 카메라 · 숫자 키 교체 계획서 A000100** `#plan` `#camera` `#enhanced-input`
 - 요청: `BP_JUN_CharacterBase` 에 카메라를 n 개 두고 숫자 키로 교체. 위치는 자식 블루프린트마다 조절.
 - 판단: 스프링 암 + 카메라를 쌍으로 두고 하나만 Active. 자식별 위치는 상속 컴포넌트 값 덮어쓰기(기본 기능)로 된다. Input Action 은 하나이고 키마다 `Scalar` 로 번호를 넣는다.

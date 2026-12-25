@@ -119,10 +119,16 @@ tags: [unreal, camera, spring-arm, zoom, enhanced-input, timeline, vivian]
 **1) `Event BeginPlay`** — `Set Max Walk Speed` 다음에 하나를 끼운다. `Branch`(`Is Valid Class`) **앞**이어야 어느 갈래로 가도 실행된다.
 
 ```
-Set ZoomTarget ← CameraBoom → Target Arm Length
+실행 선 :  Set Max Walk Speed ─► Set ZoomTarget ─► Branch
+값 선   :  Get CameraBoom ─► Get Target Arm Length ─► Set ZoomTarget 의 ZoomTarget 핀
 ```
 
+지금 카메라 거리(400)를 읽어서 `ZoomTarget` 에 적어 두는 것이다. `CameraBoom` 의 길이는 바꾸지 않는다.
+
 첫 휠이 지금 거리(400)에서 시작하게 하는 줄이다. **빠뜨리면 `ZoomTarget` 이 0 이라 처음 한 칸에 카메라가 최소 거리로 붙는다.**
+
+> **피드백 기록**
+> - [B000230-review](../review/B000230_camera_zoom_z3_r1.md) — 2026-12-26, 1) 은 맞음. `ZoomMin` 이름 끝에 탭 문자
 
 **2) `IA_Zoom` 이벤트**
 
