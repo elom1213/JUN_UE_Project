@@ -237,7 +237,7 @@ IA_Look [Triggered]
 |---|---------|------|
 | ☐ | A000090 Z3 의 `CameraBoom` (`ZoomFrom` 읽기 · `Set Target Arm Length`) | **`ActiveBoom`** 으로 바꾼다. `IA_Zoom` 맨 앞에 `Is Valid (ActiveBoom)` |
 | ☐ | A000090 Z3 의 1) `BeginPlay` 의 `Set ZoomTarget` | 지운다. 아래 줄이 대신한다 |
-| ☐ | `ApplyView` 의 **맨 앞** (`Is Valid Index` 가 True 일 때) | `TL_Zoom` → **`Stop`**. 재생 중인 줌이 교체된 카메라에 이어서 적용되는 것을 막는다 |
+| ☐ | `ApplyView` 의 **맨 앞** (`Is Valid Index` 가 True 일 때) | 휠 줌이 쓰는 Timeline [`TL_Zoom`](A000090_camera_wheel_zoom_plan.md#2-tl_zoom-만들기) 을 멈춘다. 함수 안에는 Timeline 노드를 놓을 수 없으므로, My Blueprint 의 Components 에 생긴 `TL_Zoom` 을 끌어다 `Get` 으로 놓고 거기서 `Stop` 을 부른다.<br>재생 중인 줌이 교체된 카메라에 이어서 적용되는 것을 막는다 |
 | ☐ | `ApplyView` 의 맨 끝, `Set ActiveBoom` 다음 | `Set ZoomTarget` 을 더한다.<br>값 선 : `Get ActiveBoom` ─► `Get Target Arm Length` ─► `Set ZoomTarget` 의 `ZoomTarget` 핀.<br>교체된 카메라의 거리를 읽어서 적어 두는 것이다 |
 
 이렇게 하면 **카메라마다 줌 거리를 따로 기억한다.** B 를 당겨 놓고 A 를 보다가 돌아와도 그대로다.

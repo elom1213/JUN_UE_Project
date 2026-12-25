@@ -70,7 +70,7 @@ tags: [unreal, camera, zoom, begin-play, blueprint-variable, review]
 
 1. `ZoomMin` 이름 고치기 (2.2)
 2. Compile → **Save** (확인할 때 `BP_JUN_CharacterBase` 가 저장되지 않은 상태였다)
-3. A000090-plan Z3 의 2) `TL_Zoom` 만들기 → 3) `IA_Zoom` 이벤트 → 4) `Ease`
+3. A000090-plan Z3 의 2) `TL_Zoom` 만들기 → 3) `Ease` 놓기 → 4) `IA_Zoom` 이벤트
 4. Z4 확인
 
 ## 4. 반영 결과
