@@ -4,7 +4,7 @@ title: Distance Matching · Orientation / Stride Warping ON/OFF 비교 장치 �
 type: plan
 status: 진행
 created: 2026-12-11
-updated: 2026-12-22
+updated: 2026-12-25
 engine: UE 5.8.4
 tags: [unreal, distance-matching, stride-warping, orientation-warping, comparison, vivian]
 ---
@@ -687,6 +687,7 @@ Property Access 목록은 **컴파일한 뒤에** 새 타입으로 바뀐다. �
 
 ### P4. Distance Matching (1일 + 애니메이션 제작) ☐
 
+> **2026-12-25 — `Start` · `Stop` 모두 [A000080-plan](A000080_neutral_start_stop_turn_plan.md) 이 맡는다.** 새로 만들지 않고 리타깃한 `Neutral` 클립을 쓴다. 이 P4 에는 ON / OFF 비교만 남는다.
 > **2026-12-22 — `Stop` 은 [A000070-plan](A000070_stop_transition_foot_lock_plan.md) 이 맡는다.** 아래에서 `Stop` 상태 · `Anim_WalkStop` · `Anim_RunStop` · Stop 클립은 그 계획서대로 만들고, 여기에는 `Start` 만 남는다.
 > 캡슐이 선 뒤에는 거리가 아니라 시간으로 재생해야 한다는 점(A000070 P3 의 4)이 아래 `Stop` 줄에 빠져 있다.
 

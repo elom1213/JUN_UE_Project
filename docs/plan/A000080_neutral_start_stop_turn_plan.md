@@ -1,0 +1,450 @@
+---
+id: A000080-plan
+title: 출발 · 멈춤 · 급회전 연결 작업 계획서 — 리타깃한 Neutral 세트
+type: plan
+status: 계획
+created: 2026-12-25
+updated: 2026-12-25
+engine: UE 5.8.4
+tags: [unreal, locomotion, start-transition, stop-transition, turn, distance-matching, montage, root-motion, vivian]
+---
+
+# A000080 — 출발 · 멈춤 · 급회전 연결 작업 계획서 (리타깃한 `Neutral` 세트)
+
+> **상태** 계획 · **생성** 2026-12-25 · **엔진** UE 5.8.4
+> **규칙** [이름 A000010-convention](../conventions/A000010_unreal_naming_convention.md) · [경로 A000020-convention](../conventions/A000020_unreal_folder_structure.md)
+> **선행** [A000010-plan](A000010_template_anim_blueprint_plan.md) (템플릿 상태기계) · [A000030-plan](A000030_locomotion_warping_compare_plan.md) (`AnimFeatures` 스위치 · 거울 캐릭터)
+> **넘겨받은 것** [A000070-plan](A000070_stop_transition_foot_lock_plan.md) 의 P2(Stop 클립) · P3(`Stop` 상태), A000030-plan 의 P4(`Start` 상태)
+> **넘기지 않은 것** 발 고정(`Foot Placement`)은 A000070-plan 의 P4 · P5 에 그대로 있다. **이 계획을 끝낸 뒤** 이어서 한다
+
+---
+
+## 0. 요청 · 결론 먼저
+
+**요청 (2026-12-25)**
+
+> 급회전 연결 뿐 아니라 리타게팅을 했던 *_Start, *_End 와 같이 걷기, 뛰기를 시작하는 모션, 끝내는 모션 또한 연결되도록 하는 법에 대한 계획서를 작성해
+
+(`*_End` 는 에셋 이름으로는 `*_Stop_*` 이다.)
+
+**결론 — 출발과 멈춤은 상태기계에, 급회전은 몽타주로 넣는다.**
+
+| 동작 | 넣는 곳 | 캡슐을 움직이는 것 | 이유 |
+|------|---------|--------------------|------|
+| **출발** `Start` | 템플릿 상태기계의 새 상태 | 캐릭터 무브먼트 (클립이 거리로 따라간다) | 조작에 바로 반응해야 한다 |
+| **멈춤** `Stop` | 템플릿 상태기계의 새 상태 | 캐릭터 무브먼트 (클립이 남은 거리로 따라간다) | 위와 같다 |
+| **급회전** `Turn` | `BP_JUN_CharacterBase` 에서 재생하는 **몽타주** | **클립의 루트모션** | 멈췄다가 180도 돌아 다시 달리는 약 1초를 캡슐이 흉내 내기 어렵다. 콤보 공격이 이미 같은 방식(`DefaultSlot` + 루트모션)이다 |
+
+급회전에 몽타주를 쓰면 **캡슐의 자동 회전과 겹치는 문제가 저절로 풀린다.** 몽타주의 루트모션이 재생되는 동안 엔진은 `Orient Rotation to Movement` 회전을 건너뛴다
+(`CharacterMovementComponent.cpp` 의 `PerformMovement`. `BP_Vivian` 의 `Allow Physics Rotation During Anim Root Motion` 은 꺼져 있다 — 그대로 둔다).
+
+```
+서 있음 ──WASD──▶ [Start] ──속도가 붙음──▶ [Move] ──키를 뗌──▶ [Stop] ──발 정리──▶ [Idle]
+                                            │ ▲
+                              뛰는 중 반대 방향 │ │ 끝나면 달리기로
+                                            ▼ │
+                                  (몽타주) Run_Turn_180
+```
+
+**끝난 모습** — 서 있다가 발을 내디디며 출발하고, 키를 떼면 발을 딛고 정리하며 서고, 뛰다가 `W → S` 를 누르면 버티고 돌아서 반대로 달린다.
+
+---
+
+## 1. 지금 상태와 근거
+
+2026-12-25 에 에디터에서 읽은 값이다 (읽기만 함).
+
+### 1.1 캐릭터 · 애님 블푸
+
+| 항목 | 지금 값 | 이 계획에서 |
+|------|---------|-------------|
+| `WalkSpeed` · `RunSpeed` | 294 · 578 | **202 · 505** (Neutral 클립의 속도) |
+| `WalkBraking` · `RunBraking` | 1000 · 2000 | 그대로 |
+| `Braking Friction Factor` | 0 (A000070 의 P1 반영됨) | 그대로 |
+| `Max Acceleration` | 2048 | **1000** (N4) |
+| `Rotation Rate` | Yaw 500 (180도에 0.36초) | 그대로 |
+| `Anim_Idle` · `BS_Locomotion` | `AS_Vivian_Loco_Idle` · `BS_Vivian_Loco_WalkRun` | Neutral 세트로 (N1) |
+| 플러그인 `Animation Locomotion Library` | **꺼져 있다** | 켠다 (N0) |
+
+> **고칠 것 하나 — 게임을 시작하고 `Shift` 를 한 번 누르기 전까지는 `WalkBraking` 이 적용되지 않는다.**
+> `Set Braking Deceleration Walking` 노드가 `Act_SetSprint` 에만 있고 `Event BeginPlay` 에는 `Set Max Walk Speed` 만 있다. 그동안의 감속은 기본값 2048 이다. N1 에서 고친다.
+
+### 1.2 클립이 실제로 하는 일
+
+**멈춤** — 클립 전체 거리(걷기 약 275cm, 뛰기 425cm)를 쓰는 것이 아니다. **앞부분은 같은 속도로 계속 가는 구간**이고, 실제 감속은 끝의 짧은 구간이다.
+
+| 클립 | 같은 속도로 가는 구간 | 루트가 서는 시각 | 두 발이 자리 잡는 시각 |
+|------|------------------------|------------------|--------------------------|
+| `Walk_Stop_Fwd_L` | ~ 약 1.3초 | 1.40초 | 1.97초 |
+| `Walk_Stop_Fwd_R` | ~ 약 1.3초 | 1.43초 | 2.57초 |
+| `Run_Stop_Fwd_L` | ~ 약 0.8초 | 1.00초 | 2.23초 |
+| `Run_Stop_Fwd_R` | ~ 약 0.8초 | 1.00초 | 2.20초 |
+
+**그래서 지금 감속 값이 이미 잘 맞는다.** 정지 거리 = 속도² ÷ (2 × 감속).
+
+| | 속도 | 감속 | 정지 거리 · 시간 | 클립에 들어가는 시각 |
+|---|------|------|-------------------|------------------------|
+| 걷기 | 202 | 1000 | 20cm · 0.20초 | 1.23 ~ 1.30초 (바로 감속 구간) |
+| 뛰기 | 505 | 2000 | 64cm · 0.25초 | 0.70초 (감속 직전) |
+
+**출발** — 클립은 걷기 약 0.4초, 뛰기 약 0.8초(203cm)에 걸쳐 속도가 오른다.
+
+**급회전** — 역시 앞뒤에 그냥 달리는 구간이 길다. 감속 → 회전 → 가속만 잘라 쓰면 **약 1초**다.
+
+| 클립 | 감속 시작 | 회전 | 최고 속도로 돌아옴 |
+|------|-----------|------|--------------------|
+| `Run_Turn_Left_180_L` | 0.73초 | 1.23 ~ 1.80초 | 1.53초 |
+| `Run_Turn_Left_180_R` | 0.70초 | 0.73 ~ 1.30초 | 1.50초 |
+| `Run_Turn_Right_180_L` | 0.67초 | 1.00 ~ 1.53초 | 1.47초 |
+| `Run_Turn_Right_180_R` | 0.67초 | 1.07 ~ 1.63초 | 1.47초 |
+
+### 1.3 `_L` · `_R` 을 고르는 규칙 — 하나로 통일된다
+
+클립의 발 위치를 재 보니 **감속이 시작되는 순간 공중에 있는 발이 접미사와 같다.** 뛰기 Stop 2개와 Turn 4개가 모두 그렇고, 걷기 Stop 도 멈추기 약 40cm 전 자세에서 같다.
+
+> **공중에 있는 발(= 더 빠른 발)의 클립을 쓴다.** `FootSpeed_L` > `FootSpeed_R` 이면 `_L`, 아니면 `_R`.
+
+`FootSpeed_L` · `FootSpeed_R` 커브는 원본에서 함께 넘어와 **Neutral 클립에 이미 들어 있다**(딛은 발은 0 ~ 약 50, 공중의 발은 수백 이상). 따로 굽지 않는다.
+기존 `AS_Vivian_Loco_Walk_Fwd` · `Run_Fwd` 에는 이 커브가 없어 고를 수 없다 — N1 에서 세트를 통째로 바꾸는 이유 중 하나다.
+
+---
+
+## 2. 결정
+
+| # | 결정 | 이유 · 다른 길 |
+|---|------|----------------|
+| ① | Idle · 걷기 · 뛰기까지 **Neutral 한 세트로 바꾼다** | Start · Stop · Turn 은 Neutral 의 Idle · 걷기 · 뛰기와 자세와 속도가 이어지게 만들어졌다. 기존 Vivian 걷기(294) · 뛰기(578)와 섞으면 이음매마다 속도와 팔 자세가 튄다.<br>**잃는 것** : Vivian 고유의 걸음 느낌. 값만 바꾸므로 언제든 되돌릴 수 있고, 나중에 같은 구성의 고유 클립을 만들면 칸만 바꿔 끼운다 |
+| ② | 출발 · 멈춤은 **Distance Matching** | 캡슐과 클립이 같은 거리를 가므로 발이 덜 미끄러진다. `AnimFeatures.bDistanceMatching` 이 꺼지면 시간으로 재생해 비교한다 (A000030 의 1.1) |
+| ③ | 급회전은 **몽타주 하나에 섹션 4개** | 콤보 공격(`AM_Vivian_Atk_Combo`)과 같은 모양. 캐릭터 변수도 하나면 된다.<br>**다른 길** : `Pivot` 상태 + 루트 회전 보정(Lyra 방식). 조작이 더 자유롭지만 손이 훨씬 많이 간다 |
+| ④ | 급회전은 **뛸 때만** | 걷기는 0.36초 만에 도는 지금 방식도 크게 어색하지 않다. 필요하면 `M_Neutral_Walk_Turn_*_180_*` 을 같은 방법으로 더한다 |
+| ⑤ | 급회전 감지는 `Event Tick` 이 아니라 **`IA_Move` 의 `Triggered`** | 방향은 이동 입력이 있을 때만 바뀐다. 이미 그때마다 불리는 이벤트라 새 비용이 거의 없다 |
+| ⑥ | 출발 클립은 발마다 고르지 않고 **하나씩** 쓴다 — `Walk_Start_Fwd_R` · `Run_Start_Fwd_L` | 두 판의 첫 자세가 같다. 이 둘이 약 1초 지점에서 걷기 · 뛰기 루프의 **첫 프레임 자세와 가장 잘 맞는다**(걷기 1.00초에 오차 2cm, 뛰기 0.97초에 오차 8cm) |
+
+**비용** — 상태 2개는 한 번에 클립 하나를 재생할 뿐이고, 계산은 Thread Safe 함수에서 한다. 몽타주는 급회전 때만 돈다. 이번 계획에는 매 프레임 바닥 트레이스가 없다.
+
+---
+
+## 3. 단계
+
+단계마다 게임이 돌아가는 상태로 끝난다. **N1 → N2 → N3 → N4 → N5** 순서로 하고, 급회전(N5)은 N1 만 끝나도 먼저 할 수 있다.
+
+### N0. 준비 ☐
+
+| ☐ | 작업 |
+|---|------|
+| ☐ | **백업** — `Content/` 는 git 에서 빠져 있어 되돌릴 수단이 없다. 에디터를 끄고 `ABP_Template_Humanoid` · `ABP_Vivian` · `ABP_Vivian_Layers` · `BP_JUN_CharacterBase` · `BP_Vivian` 의 `.uasset` 을 `Project_JUN/Saved/JUN_Backup/<날짜>_before_A000080/` 에 복사 |
+| ☐ | 플러그인 **Animation Locomotion Library** 켜기 → 에디터 재시작. Distance Matching 노드와 `Distance Curve Modifier` 가 여기 있다 |
+| ☐ | 지금 모습을 녹화 — 출발 · 멈춤 · 뛰다가 `W → S`. 옆에서, `slomo 0.2` 로도 한 번 |
+
+### N1. 기본 이동을 Neutral 세트로 ☐
+
+**1) 블렌드스페이스** — `Animation/Locomotion/Neutral/BS_Vivian_Loco_Neutral_WalkRun` (`BS_Vivian_Loco_WalkRun` 을 복제해서 고친다)
+
+| 축 값 | 샘플 |
+|-------|------|
+| 0 | `AS_Vivian_Loco_Neutral_Idle` |
+| 202 | `AS_Vivian_Loco_Neutral_Walk_Fwd` |
+| 505 | `AS_Vivian_Loco_Neutral_Run_Fwd` |
+
+축 최댓값도 505 로 고친다. 걷기 · 뛰기 클립은 둘 다 왼발이 앞인 자세로 시작하고 걸음이 네 번씩 들어 있어, 섞을 때 발 순서가 맞는다.
+
+**2) 값**
+
+| 에셋 | 바꿀 값 | 되돌릴 때 |
+|------|---------|-----------|
+| `ABP_Vivian` | `Anim_Idle` : `AS_Vivian_Loco_Neutral_Idle`<br>`BS_Locomotion` : `BS_Vivian_Loco_Neutral_WalkRun`<br>`WalkAnimSpeed` : 202<br>`RunAnimSpeed` : 505 | `AS_Vivian_Loco_Idle`<br>`BS_Vivian_Loco_WalkRun`<br>294<br>578 |
+| `BP_Vivian` | `WalkSpeed` : 202<br>`RunSpeed` : 505 | 294<br>578 |
+
+**3) `BP_JUN_CharacterBase` 의 `Event BeginPlay`** — `Set Max Walk Speed` 바로 뒤에 `Set Braking Deceleration Walking` ← `WalkBraking` (1.1 의 고칠 것).
+
+**4) `Move` 상태** — 상태 안의 Blend Space Player 는 `Start Position` : 0, 상태 Details 의 **`Always Reset on Entry` ✅**. 출발 클립이 루프의 첫 프레임에 맞춰 넘어오기 때문이다(결정 ⑥).
+
+**완료 조건** — 걷기 · 뛰기에서 발이 바닥을 쓸지 않는다. 치마 · 머리카락이 새 자세에서 튀지 않는다. **이 느낌이 마음에 들지 않으면 여기서 멈추고 결정 ① 을 다시 본다.**
+
+### N2. `Distance` 커브 ☐
+
+Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (Asset Browser 에서 여러 개 선택 → 우클릭 → Animation Modifiers).
+
+- `Walk_Start_Fwd_R` · `Run_Start_Fwd_L`
+- `Walk_Stop_Fwd_L` · `Walk_Stop_Fwd_R` · `Run_Stop_Fwd_L` · `Run_Stop_Fwd_R`
+
+| 항목 | 값 |
+|------|-----|
+| `Curve Name` | `Distance` |
+| `Axis` | XY |
+| `Stop Speed Threshold` | 5 |
+| `Stop at End` | ✗ (Stop 클립은 끝이 아니라 중간에 선다) |
+
+**적용한 뒤 확인** — 모디파이어는 **가장 느린 순간**을 기준점 0 으로 잡는다.
+
+| 클립 | 맞는 모양 | 틀렸다면 |
+|------|-----------|----------|
+| Start | 0 에서 시작해 계속 커진다 | 기준점이 첫 프레임이 아니다 |
+| Stop | 음수(뛰기는 약 −425)에서 시작해 서는 시각에 0, 그 뒤로 계속 0 | 음수가 아니면 `Stop at End` · 루트모션 설정을 본다 |
+
+- 커브 압축은 **Uniform Indexable** 로 (A000070 P2 와 같다. 압축 설정 에셋은 `000000_Common/Animation/` 에 하나).
+- Turn 클립에는 필요 없다. 루트모션이 캡슐을 직접 움직인다.
+- **클립을 다시 리타깃하면 커브가 사라진다.** 리타깃 뒤에는 이 단계를 다시 한다.
+
+### N3. 멈춤 — `Stop` 상태 ☐
+
+기본 구조는 A000070 의 P3 과 같고, **칸이 발마다 하나씩으로 늘었다.**
+
+**1) 변수** (`ABP_Template_Humanoid`)
+
+| 범주 | 이름 | 타입 | `ABP_Vivian` 에 넣을 값 |
+|------|------|------|--------------------------|
+| `AnimSet` | `Anim_WalkStop_L` · `Anim_WalkStop_R` | Anim Sequence Base | `AS_Vivian_Loco_Neutral_Walk_Stop_Fwd_L` · `_R` |
+| `AnimSet` | `Anim_RunStop_L` · `Anim_RunStop_R` | Anim Sequence Base | `AS_Vivian_Loco_Neutral_Run_Stop_Fwd_L` · `_R` |
+| `State` | `PredictedStopDistance` | Float | — |
+| `State` | `bHasStopAnim` | Bool | — (네 칸이 모두 채워졌나) |
+| `State` | `bInTransitionAnim` | Bool | — (출발 · 멈춤 클립 재생 중) |
+
+**2) Thread Safe Update** — `Predict Ground Movement Stop Location` → `Vector Length XY` → `PredictedStopDistance`.
+입력 6개는 **Property Access** 로 `MovementComponent` 에서 읽는다 (A000070 P3 의 2).
+
+**3) 전이**
+
+| 전이 | 조건 | 블렌드 |
+|------|------|--------|
+| `Move` → `Stop` (우선순위 1) | NOT `bShouldMove` AND `bHasStopAnim` AND `GroundSpeed` > 50 | Inertialization 0.2초 |
+| `Move` → `Idle` (우선순위 2) | NOT `bShouldMove` | 지금 그대로 |
+| `Stop` → `Idle` | 클립의 남은 시간 < 0.2초 | 0.2초 |
+| `Stop` → `Move` | `bShouldMove` | 0.2초 |
+
+- `bShouldMove` 는 속도와 입력을 함께 보므로 **키를 떼는 순간** 거짓이 된다. 속도가 아직 남은 그때가 들어갈 때다.
+- `GroundSpeed` > 50 은 살짝 톡 친 이동에서 큰 정지 동작이 나오는 것을 막는다.
+- 별칭 **`Grounded` 에 `Stop` 을 넣는다.** 빠뜨리면 멈추는 중에 점프가 안 된다 ([B000120-review](../review/B000120_jump_restart_foot_ik_blend_r1.md) 와 같은 문제).
+- `Stop` 의 끝 자세는 `Neutral_Idle` 의 첫 자세와 1cm 안에서 같아서, 끝까지 재생해도 티가 나지 않는다.
+
+**4) 상태 안** — **Sequence Evaluator** 하나. `Explicit Time` 은 `Always Dynamic`, 상태는 `Always Reset on Entry` ✅.
+
+| 함수 | 할 일 |
+|------|------|
+| `On Become Relevant` | 뛰기인가 = `GroundSpeed` > 350, 왼발인가 = `Get Curve Value`(`FootSpeed_L`) > `Get Curve Value`(`FootSpeed_R`) → 네 칸 중 하나를 `Set Sequence`. `bInTransitionAnim` = true |
+| `On Update` — 움직이는 중 | `bDistanceMatching` AND `PredictedStopDistance` > 1 → **`Distance Match to Target`** (커브 `Distance`) |
+| `On Update` — 캡슐이 섰다 | **`Advance Time`** — 발을 정리하는 동작이 여기서 나온다 |
+
+- 멈추기 시작할 때 `Distance Match to Target` 이 시간을 0.7초(뛰기) · 1.23초(걷기) 근처로 **바로 옮겨 준다.** 앞의 달리는 구간은 저절로 건너뛴다. 클립을 자르지 않는다.
+- `bDistanceMatching` 이 꺼져 있으면 시작 시간을 직접 넣는다 — 뛰기 0.70 · 걷기 1.25. 0 부터 틀면 캡슐이 선 뒤에도 달리는 동작이 나온다.
+- 350 은 걷기 202 와 뛰기 505 의 가운데다.
+- `bInTransitionAnim` 은 `Move` · `Idle` 의 `On Become Relevant` 에서 false 로 되돌린다.
+
+**5) 보폭 보정 끄기** — `bUseStrideWarping` 의 AND 에 **NOT `bInTransitionAnim`** 을 더한다. 속도가 변하는 동안 보폭을 줄이면 출발 · 멈춤 걸음이 종종걸음이 된다.
+
+**6) `Inertialization` 노드 자리** — A000070 P3 의 5) 대로 `LL_SkeletalControls` **앞**으로 옮긴다.
+
+**완료 조건** — 걷기 · 뛰기에서 키를 떼면 발을 딛고 섰다가 Idle 자세로 정리한다. 왼발 · 오른발 어느 순간에 떼도 발이 엇갈려 섞이지 않는다. 멈추는 중 다시 이동 · 점프가 바로 된다.
+
+### N4. 출발 — `Start` 상태 ☐
+
+**1) 가속을 낮춘다** — `BP_Vivian` 의 Character Movement `Max Acceleration`
+
+| 값 | 505 까지 | 그동안 가는 거리 | 느낌 |
+|----|----------|------------------|------|
+| 2048 (지금) | 0.25초 | 62cm | 즉각적. 출발 동작이 거의 안 보인다 |
+| **1000 (시작값)** | 0.51초 | 128cm | 중간. 클립은 약 1.3배 빠르게 재생된다 |
+| 700 | 0.72초 | 182cm | 클립(0.8초 · 203cm)에 가깝다. 묵직하다 |
+
+이 값은 뛰는 중 방향을 살짝 바꿀 때와 공중에서 움직일 때의 반응에도 쓰인다. **조작감 결정**이니 세 값을 다 해 보고 고른다.
+
+**2) 변수** (`ABP_Template_Humanoid`)
+
+| 범주 | 이름 | 타입 | `ABP_Vivian` 에 넣을 값 |
+|------|------|------|--------------------------|
+| `AnimSet` | `Anim_WalkStart` | Anim Sequence Base | `AS_Vivian_Loco_Neutral_Walk_Start_Fwd_R` |
+| `AnimSet` | `Anim_RunStart` | Anim Sequence Base | `AS_Vivian_Loco_Neutral_Run_Start_Fwd_L` |
+| `AnimSet` | `WalkStartExitTime` · `RunStartExitTime` | Float | 1.00 · 0.97 |
+| `State` | `MaxSpeed` | Float | — (Property Access : `MovementComponent.MaxWalkSpeed`) |
+| `State` | `bStartIsRun` · `bStartFinished` · `bHasStartAnim` | Bool | — |
+
+**3) 전이**
+
+| 전이 | 조건 | 블렌드 |
+|------|------|--------|
+| `Idle` → `Start` (우선순위 1) | `bShouldMove` AND `bHasStartAnim` AND `GroundSpeed` < 150 | Inertialization 0.15초 |
+| `Idle` → `Move` (우선순위 2) | `bShouldMove` | 지금 그대로 |
+| `Start` → `Move` | `bStartFinished` OR (`bStartIsRun` ≠ (`MaxSpeed` > 350)) | Inertialization 0.2초 |
+| `Start` → `Stop` | NOT `bShouldMove` AND `bHasStopAnim` AND `GroundSpeed` > 50 | 0.2초 |
+| `Start` → `Idle` | NOT `bShouldMove` | 0.2초 |
+| `Stop` → `Start` (우선순위 1) | `bShouldMove` AND `bHasStartAnim` AND `GroundSpeed` < 150 | 0.15초 |
+
+- **`GroundSpeed` < 150 은 꼭 넣는다.** 몽타주가 화면을 다 덮는 동안 상태기계는 멈춰 있다가, 끝나면 **`Idle` 부터 다시 시작한다**(엔진 기본값, 4장). 이 조건이 없으면 급회전이 끝나 505 로 달리는 중에 출발 동작이 튀어나온다.
+- `Start` → `Move` 의 둘째 조건은 출발하다가 `Shift` 를 누르거나 뗀 경우다.
+- 별칭 **`Grounded` 에 `Start` 도 넣는다.**
+
+**4) 상태 안** — Sequence Evaluator, 설정은 N3 과 같다.
+
+| 함수 | 할 일 |
+|------|------|
+| `On Become Relevant` | `bStartIsRun` = `MaxSpeed` > 350 → `Set Sequence`. 시간 0 · `bStartFinished` = false · `bInTransitionAnim` = true |
+| `On Update` | `bDistanceMatching` 이면 **`Advance Time by Distance Matching`**, 아니면 `Advance Time`. 그 뒤 `Get Accumulated Time` ≥ 나갈 시각 → `bStartFinished` = true |
+
+| `Advance Time by Distance Matching` 의 핀 | 값 |
+|------|-----|
+| `Distance Traveled` | `GroundSpeed` × `Delta Time` |
+| `Distance Curve Name` | `Distance` |
+| `Play Rate Clamp` | X : 0.75<br>Y : 1.5 |
+
+기본값 1.25 로는 가속 1000 에서 클립이 캡슐보다 뒤처진다. 그래서 1.5 로 넓힌다.
+
+**완료 조건** — 서 있다가 걷기 · 뛰기로 출발할 때 발을 내딛는 동작이 보이고, 루프로 넘어갈 때 발이 바뀌지 않는다. 톡 치듯 짧게 눌러도 이상한 자세로 멈추지 않는다.
+
+> **뒤 · 옆으로 출발하면** 캡슐이 0.36초 동안 도는 사이 앞 출발 클립이 나온다. 눈에 거슬리면 `M_Neutral_Run_Reface_Start_F_L_180` 같은 "돌면서 출발" 클립을 더한다 (이 계획 범위 밖).
+
+### N5. 급회전 — 몽타주 ☐
+
+**1) 몽타주** — `Animation/Locomotion/Neutral/AM_Vivian_Loco_Neutral_Run_Turn_180`
+
+슬롯은 `DefaultGroup.DefaultSlot`. 클립 4개를 차례로 놓고, 세그먼트마다 **`Start Time` · `End Time`** 으로 앞뒤를 잘라 섹션을 하나씩 준다.
+
+| 섹션 | 클립 | `Start Time` | `End Time` | 조작이 묶이는 시간 |
+|------|------|--------------|------------|---------------------|
+| `Left_L` | `AS_Vivian_Loco_Neutral_Run_Turn_Left_180_L` | 0.67 | 2.00 | 약 1.1초 |
+| `Left_R` | `AS_Vivian_Loco_Neutral_Run_Turn_Left_180_R` | 0.63 | 1.70 | 약 0.9초 |
+| `Right_L` | `AS_Vivian_Loco_Neutral_Run_Turn_Right_180_L` | 0.60 | 1.73 | 약 0.9초 |
+| `Right_R` | `AS_Vivian_Loco_Neutral_Run_Turn_Right_180_R` | 0.60 | 1.83 | 약 1.0초 |
+
+- **섹션끼리 연결을 끊는다**(Montage Sections 패널의 `Clear`). 안 끊으면 네 번 연달아 돈다.
+- `Blend In` : 0.1 / `Blend Out` : 0.2. 끝 0.2초 전부터 섞이기 시작하므로, 그 시점이 **회전도 끝나고 속도도 돌아온 뒤**가 되도록 `End Time` 을 잡았다.
+
+**2) `BP_JUN_CharacterBase` 변수**
+
+| 이름 | 타입 | 값 |
+|------|------|-----|
+| `TurnMontage` | Anim Montage | 비움. `BP_Vivian` 에서 위 몽타주 지정 |
+| `TurnMinSpeed` | Float | 300 |
+| `bIsTurning` | Bool | false |
+
+**3) 함수 `GetTurnSection`** (Pure, 입력 `WorldDirection`, 출력 `SectionName`)
+
+```
+옆 = Cross Product( Normal(Velocity 의 XY), Normal(WorldDirection) ).Z
+방향 = 옆 > 0 이면 "Right_", 아니면 "Left_"
+발   = Get Anim Instance → Get Curve Value: FootSpeed_L > FootSpeed_R 이면 "L", 아니면 "R"
+SectionName = 방향 + 발
+```
+
+**4) 이벤트 `Act_Turn`** (입력 `SectionName`)
+
+```
+Act_Turn ─► Set bIsTurning = true ─► Play Montage (In Skeletal Mesh Component = Mesh, Montage = TurnMontage, Starting Section = SectionName)
+                                        ├ On Blend Out    ─► Set bIsTurning = false
+                                        └ On Interrupted  ─► Set bIsTurning = false
+```
+
+**5) `IA_Move` 의 `Triggered`** — `Act_Move` 를 부르기 **앞에** 끼운다.
+
+```
+전체 방향 = Forward(YawRot) × 입력 Y + Right(YawRot) × 입력 X
+Branch: Is Valid(TurnMontage)
+        AND NOT bIsTurning
+        AND Is Moving on Ground
+        AND NOT Is Any Montage Playing
+        AND Vector Length XY(Velocity) > TurnMinSpeed
+        AND Dot Product( Normal(Velocity XY), Normal(전체 방향) ) < −0.7
+  True  → 섹션 = GetTurnSection(전체 방향) → Act_Turn(self, 섹션) → For Each(MirrorPawns) → Act_Turn(섹션)
+  (둘 다) → 지금 있던 Act_Move 호출로 이어 간다
+```
+
+- **방향은 앞뒤와 좌우를 합친 벡터로 잰다.** `Act_Move` 는 앞뒤 · 좌우를 따로 두 번 부르므로 그 안에서는 전체 방향을 모른다.
+- −0.7 은 약 135도보다 크게 꺾을 때다. `W → S` 는 −1 이다. 90도로 꺾는 `W → D` 는 걸리지 않는다.
+- 회전 중에도 `Act_Move` 를 계속 부른다. 이동에는 영향이 없고, 끝난 순간 입력이 살아 있어야 `Move` 로 바로 이어진다.
+- 섹션은 조작 캐릭터에서 **한 번만** 고르고 거울에는 결과를 넘긴다. 거울이 따로 고르면 다른 발이 나올 수 있다.
+
+**6) 끊고 나오기**
+
+| 상황 | 할 일 |
+|------|------|
+| 회전 중 점프 | `Act_Jump` 맨 앞에 `bIsTurning` 이면 `Montage Stop` (`TurnMontage`, 0.1초) → `Jump` |
+| 회전 중 공격 | 같은 슬롯 그룹이라 공격 몽타주가 회전을 끊는다. `On Interrupted` 가 플래그를 되돌린다 |
+| 회전 중 키를 뗌 | 그냥 끝까지 돈다(1초 안팎). 끝나면 `Move` 를 거쳐 `Stop` 으로 선다 |
+
+**7) `W` 를 떼고 `S` 를 누르는 사이의 틈** — 키 사이에 틈이 있으면 그동안 감속해서 `TurnMinSpeed` 아래로 떨어질 수 있다.
+
+| `TurnMinSpeed` | 허용되는 틈 (`RunBraking` 2000) |
+|------|------|
+| **300 (시작값)** | 0.10초 |
+| 250 | 0.13초 |
+| 220 | 0.14초 |
+
+급회전이 자주 빠지면 먼저 이 값을 낮춘다. 걷기 속도 202 보다는 커야 걷다가 발동하지 않는다. 그래도 빠지면 `RunBraking` 을 1500 으로 낮춘다 — 허용되는 틈이 0.17초(`TurnMinSpeed` 250 일 때)로 늘고 정지 거리는 85cm 가 된다.
+
+**완료 조건** — 뛰다가 `W → S` · `A → D` 에서 버티고 돌아 반대로 달린다. 회전이 두 번 겹쳐 보이지 않는다. 끝난 뒤 출발 동작이 튀어나오지 않는다. 걷기에서는 발동하지 않는다.
+
+### N6. 확인 · 다듬기 ☐
+
+| ☐ | 확인 | 기대 | 다르면 |
+|---|------|------|--------|
+| ☐ | 걷기 · 뛰기 각각 출발 → 멈춤 (`slomo 0.2`, 옆에서) | 딛은 발이 바닥에서 크게 밀리지 않는다 | 커브 모양(N2) → 속도 값(N1) 순서로 본다. 남는 미끄러짐은 A000070 P4 |
+| ☐ | `p.VisualizeMovement 1` 로 급회전 | 속도 화살표가 0 까지 줄었다가 반대로 자란다 | 줄지 않으면 루트모션이 적용되지 않은 것 — 클립의 `Enable Root Motion` |
+| ☐ | `ShowDebug Animation` | 상태가 `Idle → Start → Move → Stop → Idle` 로 바뀐다 | 건너뛰면 그 전이의 조건 · 우선순위 |
+| ☐ | 톡톡 짧게 누르기 · 빠르게 `W S W S` | 상태가 꼬이지 않고 조작이 돌아온다 | `bIsTurning` 이 true 로 남았는지 본다 |
+| ☐ | 출발 · 멈춤 · 회전 중 각각 점프와 공격 | 바로 나온다 | `Grounded` 별칭 · N5 의 6) |
+| ☐ | 벽 앞에서 급회전 · 경사에서 급회전 | 벽에 끼지 않는다 | 루트모션도 캡슐 충돌을 받는다. 심하면 회전 전에 앞을 한 번 검사 |
+| ☐ | 거울 캐릭터와 나란히 `bDistanceMatching` 켬 / 끔 | 켠 쪽의 발이 덜 미끄러진다 | — |
+
+**급회전 뒤 발이 엇갈려 섞이면** — 상태기계가 다시 시작되어 달리기 루프는 **첫 프레임부터** 재생된다. 클립에서 그 자세와 맞는 시각에 섞이도록 `End Time` 을 늘린다. 그만큼 조작이 더 묶이므로 비교해 보고 정한다.
+
+| 섹션 | 자세가 맞는 시각 (오차) | `End Time` 을 바꿀 값 |
+|------|--------------------------|------------------------|
+| `Left_L` | 1.90초 (14cm) | 2.10 |
+| `Left_R` | 1.70초 (14cm) | 1.90 |
+| `Right_L` | 2.00초 (5cm) | 2.20 |
+| `Right_R` | 2.10초 (10cm) | 2.30 |
+
+더 빠른 회전을 원하면 `Play Montage` 의 `Play Rate` 를 1.2 로 올린다. 루트모션도 같이 빨라지므로 회전 중 속도가 `RunSpeed` 보다 커지는 구간이 생긴다.
+
+**그다음** — [A000070-plan](A000070_stop_transition_foot_lock_plan.md) 의 P4 발 고정. Neutral 클립은 `ik_foot_*` 이 발목에 붙어 있고 `FootSpeed_*` 커브도 있어서, 거기 적힌 **Copy Bone 과 커브 굽기를 건너뛸 수 있다.** 단, 점프 · 공격처럼 Neutral 이 아닌 클립은 따로 확인한다.
+
+---
+
+## 4. 확인한 것 · 확인하지 못한 것
+
+**엔진 소스(UE 5.8)로 확인**
+
+| 사실 | 파일 | 쓰인 곳 |
+|------|------|---------|
+| 몽타주 루트모션 중에는 캡슐 자동 회전을 건너뛴다 | `CharacterMovementComponent.cpp` | 0장 · N5 |
+| 슬롯이 몽타주로 다 덮이면 아래 상태기계를 갱신하지 않는다 (`Always Update Source Pose` 가 꺼진 기본값) | `AnimNode_Slot.cpp` | N4 의 150 조건 |
+| 상태기계는 갱신이 끊겼다가 돌아오면 처음 상태부터 시작한다 (`bReinitializeOnBecomingRelevant` 기본 true) | `AnimNode_StateMachine.cpp` · `.h` | 〃 |
+| 거리 커브는 가장 느린 순간이 0, 그 앞은 음수, 뒤는 양수 | `DistanceCurveModifier.cpp` | N2 |
+| `Advance Time by Distance Matching` 의 재생 속도 제한 기본값 0.75 ~ 1.25 | `AnimDistanceMatchingLibrary.h` | N4 |
+| `Get Curve Value` 는 Thread Safe | `AnimInstance.h` | N3 |
+
+**에셋에서 잰 것** — 1장의 값과 시각 전부 (에디터 Python 으로 읽기만 함).
+
+**확인하지 못한 것**
+
+| 항목 | 영향 | 대응 |
+|------|------|------|
+| **이 계획대로 만들어 PIE 로 돌려 보지 않았다** | 블렌드 시간 · 문턱값은 계산으로 잡은 시작값 | 단계마다 결과를 보고 `review/` 에 피드백 |
+| 템플릿 상태기계의 현재 전이 시간 · 우선순위 | 표의 "지금 그대로" 가 가리키는 값 | MCP 로 애님 그래프가 읽히지 않는다. N3 전에 에디터에서 본다 |
+| `Start` 가 끝나는 순간 캡슐이 이미 최고 속도인지 | 넘어갈 때 보폭이 튈 수 있다 | N4 에서 `Max Acceleration` 과 함께 본다 |
+| 발 접미사 규칙이 걷기 Stop 에서 늘 맞는지 | 걷기 `_R` 은 정지 20cm 앞에서 두 발 높이가 거의 같다 | N3 에서 걷기를 따로 본다. 틀리면 걷기만 `_L` 로 고정 |
+| 리타깃한 클립에서 치마 · 머리카락 피직스의 반응 | 급회전에서 튈 수 있다 | N5 에서 본다. 값은 [A000040-plan](A000040_vivian_physics_ambient_overlay_plan.md) |
+
+---
+
+## 5. 만들고 고칠 에셋
+
+| 에셋 | 새로 / 고침 | 단계 |
+|------|-------------|------|
+| `000010_Vivian/Animation/Locomotion/Neutral/BS_Vivian_Loco_Neutral_WalkRun` | 새로 | N1 |
+| `000010_Vivian/Animation/Locomotion/Neutral/AM_Vivian_Loco_Neutral_Run_Turn_180` | 새로 | N5 |
+| `AS_Vivian_Loco_Neutral_*_Start_*` 2개 · `*_Stop_*` 4개 | 고침 (커브 추가) | N2 |
+| `000000_Common/Animation/ABP_Template_Humanoid` | 고침 (변수 · 상태 2개) | N1 · N3 · N4 |
+| `000000_Common/Blueprint/BP_JUN_CharacterBase` | 고침 (`BeginPlay` · 급회전) | N1 · N5 |
+| `000010_Vivian/Blueprint/ABP_Vivian` · `BP_Vivian` | 고침 (값만) | N1 · N3 · N4 · N5 |
+
+템플릿에는 Vivian 에셋을 직접 넣지 않는다. 클립은 전부 `ABP_Vivian` 의 `AnimSet` 칸에, 몽타주는 `BP_Vivian` 에 넣는다.
+쓰지 않는 클립(`Walk_Start_Fwd_L` · `Run_Start_Fwd_R`)은 지우지 않는다 — 나중에 발을 골라 출발하게 할 때 쓴다.
+
+---
+
+## 6. 참고
+
+- `JUN_Study` 의 `Graphics/005267_stop_transition_foot_locking_plant_and_settle.md` — 정지 거리 식 · Stop 전이의 원리
+- `JUN_Study` 의 `Graphics/005250_unreal_root_motion_vs_capsule_speed.md` · `005275_unreal_enable_root_motion_when_to_use.md` — 출발 · 멈춤은 캡슐이, 급회전은 루트모션이 움직이는 이유
+- `JUN_Study` 의 `Graphics/005225_unreal_game_thread_vs_worker_thread_animation.md` — Thread Safe Update · Property Access
+- Epic — [Distance Matching in Unreal Engine](https://dev.epicgames.com/documentation/en-us/unreal-engine/distance-matching-in-unreal-engine)

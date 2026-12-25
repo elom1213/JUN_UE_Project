@@ -4,7 +4,7 @@ title: 멈춤 동작 작업 계획서 — Stop 전이 + 발 고정 (Foot Lock)
 type: plan
 status: 계획
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-25
 engine: UE 5.8.4
 tags: [unreal, locomotion, stop-transition, foot-locking, foot-placement, distance-matching, braking, vivian]
 ---
@@ -12,6 +12,7 @@ tags: [unreal, locomotion, stop-transition, foot-locking, foot-placement, distan
 # A000070 — 멈춤 동작 작업 계획서 (Stop 전이 + 발 고정)
 
 > **상태** 계획 · **생성** 2026-12-22 · **엔진** UE 5.8.4
+> **2026-12-25** — P2(Stop 클립) · P3(`Stop` 상태)은 **[A000080-plan](A000080_neutral_start_stop_turn_plan.md) 이 맡는다.** 리타깃한 GASP `Neutral` 클립을 쓰고 칸이 발마다 하나씩이다. 여기에는 P1(감속 — `BP_Vivian` 에 반영됨) · P4 · P5(발 고정)가 남는다.
 > **규칙** [이름 A000010-convention](../conventions/A000010_unreal_naming_convention.md) · [경로 A000020-convention](../conventions/A000020_unreal_folder_structure.md)
 > **선행** [A000010-plan](A000010_template_anim_blueprint_plan.md) (템플릿 상태기계) · [A000020-plan](A000020_foot_ik_control_rig_plan.md) (레이어 · 발 IK) · [A000030-plan](A000030_locomotion_warping_compare_plan.md) (스위치 · 쌍둥이 비교)
 > **공부 문서** `JUN_Study` 의 `Graphics/005267_stop_transition_foot_locking_plant_and_settle.md` — 용어와 원리. **이것부터 읽는다**
@@ -139,7 +140,7 @@ Lyra 의 발 고정 여부는 `ABP_ItemAnimLayersBase` 의 문자열에서 본 �
 - 거리 = 속도² ÷ (2 × 감속). 원하는 거리에서 거꾸로 구할 때는 감속 = 속도² ÷ (2 × 거리).
 - 이 단계만 하면 **발이 더 미끄러져 보인다.** 멈추는 동안 재생할 클립이 아직 없어서이고 P3 에서 해결된다.
 
-### P2. Stop 클립 준비 ☐
+### P2. Stop 클립 준비 → [A000080-plan](A000080_neutral_start_stop_turn_plan.md) N2
 
 **리타깃할 원본** — `/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Unarmed/`
 
@@ -161,7 +162,7 @@ Lyra 의 발 고정 여부는 `ABP_ItemAnimLayersBase` 의 문자열에서 본 �
 
 > `Distance` 커브는 **멈출 때까지 남은 거리를 음수로** 적는다 (−219 → 0). 값이 계속 커져야 검색이 된다 — 중간에 줄면 엉뚱한 프레임이 나온다.
 
-### P3. 템플릿에 `Stop` 상태 ☐
+### P3. 템플릿에 `Stop` 상태 → [A000080-plan](A000080_neutral_start_stop_turn_plan.md) N3 (아래 2) · 5) 는 그대로 쓴다)
 
 **1) 변수** (`ABP_Template_Humanoid`)
 

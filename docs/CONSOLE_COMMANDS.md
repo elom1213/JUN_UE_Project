@@ -3,7 +3,7 @@ title: 콘솔 커맨드 색인 — Project_JUN 문서에 나온 커맨드
 aliases: [CONSOLE_COMMANDS, 콘솔 커맨드, 콘솔 명령, console commands, cvar]
 tags: [unreal, console, debug, index]
 created: 2026-12-21
-updated: 2026-12-22
+updated: 2026-12-25
 ---
 
 # 콘솔 커맨드 색인 — Project_JUN 문서에 나온 커맨드
@@ -32,14 +32,14 @@ updated: 2026-12-22
 | `a.AnimNode.FootPlacement.Enable.Lock` | Foot Placement 의 **발 고정만** 끈다(지면 맞춤은 남는다). **모든 캐릭터**에 적용되므로 쌍둥이 비교에는 쓰지 않는다 | `1` 켬 · `0` 끔 (기본 1) | 디버그 전용 | [A000070-plan](plan/A000070_stop_transition_foot_lock_plan.md) P4 확인 |
 | `a.AnimNode.ControlRig.Debug` | 애님 블푸의 Control Rig 노드가 만든 디버그 선(`Draw Line` 등)을 게임 월드에 그린다. 아래 `ControlRig.EnableDrawInterfaceInGame` 과 **둘 다** 켜야 PIE 에서 보인다 | `1` 켬 (기본 0) | 디버그 전용 | [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P3 풀이 B (트레이스 + 디버그 선)<br>[WORKLOG](WORKLOG.md) 2026-12-20 |
 | `ControlRig.EnableDrawInterfaceInGame` | PIE · 게임 중에도 Control Rig 이 디버그 선을 만들게 한다. 리그 변수 `bDebugDraw` 와 위 `a.AnimNode.ControlRig.Debug` 가 함께 필요 | `1` 켬 (기본 0) | — | [A000020-plan](plan/A000020_foot_ik_control_rig_plan.md) P3 풀이 B (트레이스 + 디버그 선)<br>[WORKLOG](WORKLOG.md) 2026-12-20 |
-| `p.VisualizeMovement` | 캐릭터 무브먼트의 상태를 캡슐 위에 그린다 — **초록 화살표 = `Velocity`**(길이 = 속도 cm/초), 노란 화살표 = 가속도(입력 방향), 글자로 위치 · 속도 · `MaxSpeed` · `MovementMode` · 점프 상태. 캐릭터마다 그려서 쌍둥이 둘 다 나온다 | `1` 켬 · `0` 끔 (기본 0) | 디버그 전용 (Shipping · Test 빌드에서 그리지 않는다) | [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.4 풀이 "벡터 디버그 세팅" 층 1<br>[WORKLOG](WORKLOG.md) 2026-12-21 |
-| `ShowDebug Animation` | 화면에 애님 인스턴스 정보를 글자로 띄운다 — 재생 중인 상태 · 애니메이션 · 가중치. Thread Safe 경고 확인에도 썼다 | 다시 입력하면 꺼짐 | Development 까지 | [A000010-plan](plan/A000010_template_anim_blueprint_plan.md) P6 검증 표 "스레드"<br>[B000010-plan](plan/B000010_windows_packaging_build_plan.md) "알아 둘 조작"<br>[B000120-review](review/B000120_jump_restart_foot_ik_blend_r1.md) (글자가 화면에 안 나왔다는 기록) |
+| `p.VisualizeMovement` | 캐릭터 무브먼트의 상태를 캡슐 위에 그린다 — **초록 화살표 = `Velocity`**(길이 = 속도 cm/초), 노란 화살표 = 가속도(입력 방향), 글자로 위치 · 속도 · `MaxSpeed` · `MovementMode` · 점프 상태. 캐릭터마다 그려서 쌍둥이 둘 다 나온다 | `1` 켬 · `0` 끔 (기본 0) | 디버그 전용 (Shipping · Test 빌드에서 그리지 않는다) | [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.4 풀이 "벡터 디버그 세팅" 층 1<br>[WORKLOG](WORKLOG.md) 2026-12-21<br>[A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N6 급회전 확인 |
+| `ShowDebug Animation` | 화면에 애님 인스턴스 정보를 글자로 띄운다 — 재생 중인 상태 · 애니메이션 · 가중치. Thread Safe 경고 확인에도 썼다 | 다시 입력하면 꺼짐 | Development 까지 | [A000010-plan](plan/A000010_template_anim_blueprint_plan.md) P6 검증 표 "스레드"<br>[B000010-plan](plan/B000010_windows_packaging_build_plan.md) "알아 둘 조작"<br>[B000120-review](review/B000120_jump_restart_foot_ik_blend_r1.md) (글자가 화면에 안 나왔다는 기록)<br>[A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N6 상태 전이 확인 |
 
 ## 2. 시간 · 재생
 
 | 커맨드 | 용도 | 값 | 빌드 | 언급된 문서 |
 |--------|------|----|------|-------------|
-| `slomo` | 게임 시간을 느리게(빠르게) 돌린다. 점프 · 착지처럼 짧은 순간의 포즈와 값을 읽을 때 | `0.01` = 100배 느리게 · `1` = 원래대로 | Development 까지 | [B000120-review](review/B000120_jump_restart_foot_ik_blend_r1.md) PIE 실험<br>[WORKLOG](WORKLOG.md) 2026-12-18 (점프 · 발 IK 블렌드 실험 3건) |
+| `slomo` | 게임 시간을 느리게(빠르게) 돌린다. 점프 · 착지처럼 짧은 순간의 포즈와 값을 읽을 때 | `0.01` = 100배 느리게 · `1` = 원래대로 | Development 까지 | [B000120-review](review/B000120_jump_restart_foot_ik_blend_r1.md) PIE 실험<br>[WORKLOG](WORKLOG.md) 2026-12-18 (점프 · 발 IK 블렌드 실험 3건)<br>[A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N0 · N6 녹화 |
 
 ## 3. 성능 측정
 

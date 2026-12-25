@@ -27,6 +27,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-25
 
+> [!summary] **출발 · 멈춤 · 급회전 연결 계획서 A000080** `#plan` `#locomotion` `#distance-matching` `#root-motion`
+- 요청: 급회전뿐 아니라 리타깃한 Start · Stop 모션까지 연결하는 법에 대한 계획서.
+- 판단: 출발 · 멈춤은 템플릿 상태기계(Distance Matching), 급회전은 섹션 4개짜리 몽타주(루트모션). 몽타주 루트모션 중에는 엔진이 캡슐 자동 회전을 건너뛰어 회전이 겹치지 않는다. Idle · 걷기 · 뛰기도 `Neutral` 로 함께 바꾼다.
+- 알게 된 것: Stop · Turn 의 `_L` / `_R` 은 **감속이 시작될 때 공중에 있는 발**이라 `FootSpeed_*` 커브(Neutral 클립에 이미 있음)로 고른다. 뛰기 감속 2000 은 클립과 이미 맞는다. `WalkBraking` 이 `BeginPlay` 에서 설정되지 않아 `Shift` 를 누르기 전에는 적용되지 않는다.
+- 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) (N0 ~ N6). A000070 의 P2 · P3 과 A000030 P4 의 Start 를 넘겨받았다고 표시. 콘솔 커맨드 색인에 링크 3개.
+- 확인하지 못한 것: 계획대로 만들어 PIE 로 돌려 보지 않았다. 애님 그래프의 현재 전이 시간은 읽지 못했다.
+
 > [!summary] **GASP `Neutral` 걷기 세트 6개를 Vivian 으로 리타깃** `#retarget` `#locomotion` `#naming`
 - 요청: `UEFN_Mannequin` 의 Idle · Walk Loop / Start / Stop 6개를 `RTG_Mannequin_To_Vivian` 으로 리타깃할 때 경로 · 이름 추천 → 그 이름으로 확정, 규칙 문서에 추가하고 리타깃 · 이름 수정까지.
 - 판단: `Neutral` 을 빼면 이미 쓰는 `AS_Vivian_Loco_Idle` · `AS_Vivian_Loco_Walk_Fwd` 와 이름이 같아진다. 스타일 토큰 `<Style>` 과 `Locomotion/<Style>/` 폴더로 한 벌씩 나눈다.
@@ -34,7 +41,7 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 - 확인: 길이 · 이동 거리가 원본과 맞다(걷기 4초에 808cm = 약 202cm/s, 기존 Vivian 걷기는 294). `Enable Root Motion` · `Force Root Lock` 켜짐. Stop 의 `_L` / `_R` 은 앞으로 딛는 발과 일치. 화면으로 보지는 않았다.
 - 문제 → 해결: 첫 출력은 `ik_foot_l` · `ik_foot_r` 이 루트에 고정돼 발목과 최대 44cm 떨어졌다. 이어서 (사용자 "리타게터에서 발목을 따라가게") `RTG_Mannequin_To_Vivian` 맨 아래에 **`Pin Bones`** op 을 더하고(`Left_ankle` → `ik_foot_l`, `Right_ankle` → `ik_foot_r`, 전역 위치 · 회전 복사) 6개를 같은 이름으로 다시 출력했다. 프레임 위에서는 오차 0, 프레임 사이 보간 구간은 최대 0.24cm. 다른 본은 그대로다.
 - 이어서: 사용자가 `Pin Bones` 에 발가락 두 쌍(`Left_toe` → `ToeTipIK_L`, `Right_toe` → `ToeTipIK_R`)을 더함 → 걷기 5개를 다시 출력. `ToeTipIK_*` 이 발가락에서 최대 56cm 떨어져 있던 것이 0 이 됐다. 이어서 `AS_Vivian_Loco_Neutral_Idle` 도 다시 출력해(17cm → 0) 6개가 모두 같은 설정이다.
-- 이어서 (사용자 "run 도"): 같은 구성의 뛰기 5개 `AS_Vivian_Loco_Neutral_Run_{Fwd, Start_Fwd_L, _R, Stop_Fwd_L, _R}` 를 같은 폴더에 출력. 발목 · 발가락 오차 0, Stop 의 `_L` / `_R` 은 앞으로 딛는 발과 일치. 뛰기 속도 505cm/s(기존 Vivian 뛰기 578), Stop 은 425cm 에 걸쳐 멈춘다.
+- 이어서 (사용자 "run 도"): 같은 구성의 뛰기 5개 `AS_Vivian_Loco_Neutral_Run_{Fwd, Start_Fwd_L, _R, Stop_Fwd_L, _R}` 를 같은 폴더에 출력. 발목 · 발가락 오차 0, Stop 의 `_L` / `_R` 은 앞으로 딛는 발과 일치. 뛰기 속도 505cm/s(기존 Vivian 뛰기 578). Stop 클립은 425cm 를 가지만 앞 0.8초는 같은 속도로 달리는 구간이고 실제 감속은 끝의 짧은 구간이다.
 - 이어서: `W → S` 처럼 갑자기 반대로 갈 때 쓸 클립을 찾음 → `M_Neutral_Run_Turn_{L,R}_180_{L,R}foot`(500 → 거의 0 → 500cm/s, 몸은 약 0.5초에 180도). `Run_Pivot_F_B` 는 루트가 돌지 않는 스트레이프용, `Run_Spin_F_B` 는 가던 방향으로 계속 가며 몸만 돈다.
 - 한 일: 위 4개를 `AS_Vivian_Loco_Neutral_Run_Turn_{Left,Right}_180_{L,R}` 로 리타깃. 루트 회전 180도 · 이동 경로가 원본과 일치, 발목 · 발가락 오차 0. 애님 블푸 연결은 아직 — 캡슐의 자동 회전(Yaw 500 이면 180도에 0.36초)과 클립의 회전이 겹치지 않게 해야 한다.
 - 참고: `RTG_Mannequin_To_Vivian` 의 디스크 저장본에는 Source IK Rig · 메시 지정이 빠져 있었다. 에디터에 있던 설정에 op 을 더해 저장했다.
