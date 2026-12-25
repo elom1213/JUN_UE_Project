@@ -130,7 +130,31 @@ tags: [unreal, camera, spring-arm, zoom, enhanced-input, timeline, vivian]
 > **피드백 기록**
 > - [B000230-review](../review/B000230_camera_zoom_z3_r1.md) — 2026-12-26, 1) 은 맞음. `ZoomMin` 이름 끝에 탭 문자
 
-**2) `IA_Zoom` 이벤트**
+**2) Timeline 노드 `TL_Zoom` 만들기**
+
+`TL_Zoom` 은 **직접 만들어 이름을 붙이는 Timeline 노드**다. 원래 있는 노드가 아니라 검색해도 나오지 않는다.
+하는 일은 하나다 — 0.2초 동안 0 에서 1 로 커지는 숫자(`Alpha`)를 매 프레임 내보낸다. 이 숫자로 카메라를 조금씩 옮긴다.
+
+1. Event Graph 의 빈 곳 우클릭 → `Add Timeline` 검색 → 선택 → 이름 `TL_Zoom`
+2. 노드를 더블클릭해 연다 → `+ Track` → `Add Float Track` → 이름 `Alpha`
+3. 아래 값을 넣는다. 키는 트랙 위에서 우클릭 → `Add key`
+
+| 항목 | 값 |
+|------|-----|
+| `Length` | 0.2 |
+| `Alpha` 의 첫째 키 | `Time` : 0<br>`Value` : 0 |
+| `Alpha` 의 둘째 키 | `Time` : 0.2<br>`Value` : 1 |
+| `Loop` · `AutoPlay` | 끔 |
+
+Event Graph 로 돌아오면 노드에 이 핀들이 있다. 쓰는 것은 셋뿐이다.
+
+| 핀 | 자리 | 뜻 |
+|----|------|-----|
+| `Play from Start` | 왼쪽 실행 핀 | 여기로 실행이 들어오면 처음부터 재생한다 |
+| `Update` | 오른쪽 실행 핀 | 재생하는 0.2초 동안 **매 프레임** 실행이 나간다 |
+| `Alpha` | 오른쪽 값 핀 | 지금 숫자 (0 → 1) |
+
+**3) `IA_Zoom` 이벤트**
 
 **실행 선**
 
@@ -174,15 +198,6 @@ Get CameraBoom          ─► Set Target Arm Length 의 Target 핀
 - 위로 한 칸이면 Exp 가 −1 이라 거리를 1.15 로 **나누고**, 아래로 한 칸이면 1.15 를 **곱한다.** 한 프레임에 두 칸이 들어오면 값이 2 라서 두 칸만큼 한 번에 계산된다.
 - 거리는 `Target Arm Length` 가 아니라 **`ZoomTarget` 에 쌓는다.** 움직이는 도중에 휠을 또 굴려도 칸 수만큼 정확히 간다.
 - `ZoomFrom` 을 매번 다시 읽으므로 도중에 굴려도 카메라가 뒤로 튀지 않고 지금 자리에서 이어진다.
-
-**3) `TL_Zoom`** (Add Timeline → 더블클릭)
-
-| 항목 | 값 |
-|------|-----|
-| `Length` | 0.2 |
-| Float Track 이름 | `Alpha` |
-| 키 | 0초 : 0<br>0.2초 : 1 |
-| `Loop` · `AutoPlay` | 끔 |
 
 **4) `Ease` 노드** — `Function` : Ease Out / `Blend Exp` : 2. 처음에 빠르고 끝에서 부드럽게 멈춰서 휠에 바로 반응하는 느낌이 난다.
 
