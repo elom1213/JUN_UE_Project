@@ -27,6 +27,10 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-26
 
+> [!summary] **`Braking Deceleration Walking` 용어 설명 기록** `#plan` `#locomotion`
+- 요청: 이 용어의 설명을 알맞은 문서에 기록.
+- 판단: 원리라서 본문은 `JUN_Study` 의 `Graphics/005267` 4.1 에 두고, [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N1 에는 짧은 정의와 위치만 적었다.
+
 > [!summary] **A000080 N3 에 Distance Matching 스위치 읽는 단계 추가** `#plan` `#distance-matching`
 - 요청: `bDistanceMatching` 을 템플릿으로 읽어 오는 단계를 N3 에 추가.
 - 이유: 계획서가 이 스위치를 조건으로 쓰면서 캐릭터에서 가져오는 법을 빠뜨렸다. 그대로 만들면 스위치를 바꿔도 반응이 없다.

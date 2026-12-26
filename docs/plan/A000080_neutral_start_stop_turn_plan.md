@@ -157,6 +157,9 @@ tags: [unreal, locomotion, start-transition, stop-transition, turn, distance-mat
 
 **3) `BP_JUN_CharacterBase` 의 `Event BeginPlay`** — `Set Max Walk Speed` 바로 뒤에 `Set Braking Deceleration Walking` 을 끼우고, 그 값 핀에 `Get WalkBraking` 을 잇는다 (1.1 의 고칠 것).
 
+> **`Braking Deceleration Walking` 이란** — 이동 입력이 없을 때 1초에 속도를 얼마나 줄일지 정하는 엔진 값(cm/s²)이다. 크면 짧게 서고, 작으면 더 밀려 나간다.
+> `WalkBraking` · `RunBraking` 은 여기에 넣을 숫자를 담아 둔 우리 변수다. 자세한 설명은 `JUN_Study` 의 `Graphics/005267_stop_transition_foot_locking_plant_and_settle.md` 4.1.
+
 **4) `Move` 상태** — 상태 안의 Blend Space Player 는 `Start Position` : 0, 상태 Details 의 **`Always Reset on Entry` ✅**. 출발 클립이 루프의 첫 프레임에 맞춰 넘어오기 때문이다(결정 ⑥).
 
 **완료 조건** — 걷기 · 뛰기에서 발이 바닥을 쓸지 않는다. 치마 · 머리카락이 새 자세에서 튀지 않는다. **이 느낌이 마음에 들지 않으면 여기서 멈추고 결정 ① 을 다시 본다.**
@@ -480,7 +483,7 @@ Branch: Is Valid(TurnMontage)
 
 ## 6. 참고
 
-- `JUN_Study` 의 `Graphics/005267_stop_transition_foot_locking_plant_and_settle.md` — 정지 거리 식 · Stop 전이의 원리
+- `JUN_Study` 의 `Graphics/005267_stop_transition_foot_locking_plant_and_settle.md` — `Braking Deceleration Walking` 뜻 · 정지 거리 식 · Stop 전이의 원리
 - `JUN_Study` 의 `Graphics/005250_unreal_root_motion_vs_capsule_speed.md` · `005275_unreal_enable_root_motion_when_to_use.md` — 출발 · 멈춤은 캡슐이, 급회전은 루트모션이 움직이는 이유
 - `JUN_Study` 의 `Graphics/005225_unreal_game_thread_vs_worker_thread_animation.md` — Thread Safe Update · Property Access
 - Epic — [Distance Matching in Unreal Engine](https://dev.epicgames.com/documentation/en-us/unreal-engine/distance-matching-in-unreal-engine)
