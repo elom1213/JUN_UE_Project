@@ -27,6 +27,10 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-26
 
+> [!summary] **A000080 — `bHasStopAnim` · `bHasStartAnim` 채우는 단계 추가** `#plan` `#locomotion`
+- 요청: 두 변수를 채우는 단계를 추가. 계획서에 변수만 있고 값을 넣는 법이 없어, 그대로 만들면 `Stop` · `Start` 에 들어가지 않는다.
+- 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N3 의 2-2) 와 N4 의 2-1). 클립 칸은 게임 중에 바뀌지 않으므로 `Event Blueprint Initialize Animation` 에서 한 번만 계산한다.
+
 > [!summary] **A000080 N3 의 2) — `PredictedStopDistance` 풀어 쓰기** `#plan` `#distance-matching`
 - 요청: 한 줄로만 적혀 있어 무엇을 해야 할지, 이 변수가 무엇인지 알 수 없다.
 - 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N3 의 2) 를 뜻 → 노드 → 만들기 → 확인 순서로 다시 썼다. 핀은 UE 5.8 소스로 확인했다.

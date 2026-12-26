@@ -204,7 +204,7 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 | `AnimSet` | `Anim_RunStop_L` · `Anim_RunStop_R` | Anim Sequence Base | `AS_Vivian_Loco_Neutral_Run_Stop_Fwd_L` · `_R` |
 | `Features` | `bUseDistanceMatching` | Bool | — (만들고 채우는 법은 [읽어 오는 단계](#2-1-스위치-읽어-오기--busedistancematching)) |
 | `State` | `PredictedStopDistance` | Float | — (뜻과 만드는 법은 [남은 거리 계산하기](#2-남은-거리-계산하기--predictedstopdistance)) |
-| `State` | `bHasStopAnim` | Bool | — (네 칸이 모두 채워졌나) |
+| `State` | `bHasStopAnim` | Bool | — (네 칸이 모두 채워졌나. [채우는 단계](#2-2-멈춤-클립이-있는지-적어-두기--bhasstopanim)) |
 | `State` | `bInTransitionAnim` | Bool | — (출발 · 멈춤 클립 재생 중) |
 
 #### 2) 남은 거리 계산하기 — `PredictedStopDistance`
@@ -304,6 +304,45 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 
 **확인** — 이 단계만으로는 움직임이 달라지지 않는다. PIE 중 `ABP_Template_Humanoid` 를 열고 위쪽 디버그 대상에서 캐릭터를 골라 `bUseDistanceMatching` 값을 본다. `Vivian_Play` 는 true, `Vivian_Mirror` 는 false 여야 한다. 움직임의 차이는 아래 4) 까지 만든 뒤에 보인다.
 
+#### 2-2) 멈춤 클립이 있는지 적어 두기 — `bHasStopAnim`
+
+**`bHasStopAnim` 은** 멈춤 클립 네 칸이 모두 채워져 있는지를 담는 변수다(이름은 이 계획에서 붙였다). `Move` → `Stop` 전이가 이 값을 본다.
+템플릿은 여러 아바타가 함께 쓰므로, 멈춤 클립이 없는 아바타는 `Stop` 을 건너뛰고 지금처럼 `Idle` 로 가게 하려는 것이다.
+**채우지 않으면 false 로 남아 `Stop` 상태에 절대 들어가지 않는다.**
+
+클립 칸은 게임 중에 바뀌지 않는다. 그래서 매 프레임이 아니라 **시작할 때 한 번만** 계산한다.
+
+**쓰는 노드** — 둘 다 엔진 노드다.
+
+| 노드 | 하는 일 |
+|------|---------|
+| `Is Valid` | 칸이 채워져 있으면 true. 검색하면 같은 이름이 둘 나온다 — **실행 핀이 없고 Bool 을 내보내는 것**을 고른다 |
+| `AND Boolean` | 들어온 값이 모두 true 일 때만 true. `Add pin` 으로 입력을 4개로 늘린다 |
+
+**만들기** — `ABP_Template_Humanoid` 의 **Event Graph** 에서 한다 (위 2) · 2-1) 의 함수가 아니다).
+
+1. 변수 `bHasStopAnim` 이 없으면 만든다 — 타입 Boolean, Category `State`.
+2. `Anim_WalkStop_L` · `Anim_WalkStop_R` · `Anim_RunStop_L` · `Anim_RunStop_R` 을 끌어다 놓고 각각 **Get** 을 고른다.
+3. `Is Valid` 를 네 개, `AND Boolean` 을 하나 놓는다.
+4. 변수 `bHasStopAnim` 을 끌어다 놓고 **Set** 을 고른다.
+5. `Event Blueprint Initialize Animation` 의 마지막 노드인 `Set MovementComponent` 뒤에 아래처럼 잇는다.
+
+```
+값 선   :  Get Anim_WalkStop_L ─► Is Valid ① 의 Input Object
+값 선   :  Get Anim_WalkStop_R ─► Is Valid ② 의 Input Object
+값 선   :  Get Anim_RunStop_L  ─► Is Valid ③ 의 Input Object
+값 선   :  Get Anim_RunStop_R  ─► Is Valid ④ 의 Input Object
+값 선   :  Is Valid ① ~ ④ 의 Return Value ─► AND Boolean 의 입력 핀 4개 (하나씩)
+값 선   :  AND Boolean 의 출력 ─► Set bHasStopAnim 의 입력 핀
+실행 선 :  Set MovementComponent ─► Set bHasStopAnim
+```
+
+클립 칸은 읽기만 하고, 바뀌는 것은 `bHasStopAnim` 뿐이다.
+
+6. `ABP_Vivian` 을 열어 클립 네 칸에 위 1) 표의 클립을 넣는다. 템플릿의 칸은 비워 둔다.
+
+**확인** — PIE 중 디버그 대상에서 캐릭터를 골라 `bHasStopAnim` 이 true 인지 본다. false 면 `ABP_Vivian` 의 네 칸 중 빈 곳이 있다. 애님 블푸 편집 창의 미리보기에서는 `Cast` 가 실패해 false 로 보이는 것이 정상이다.
+
 **3) 전이**
 
 | 전이 | 조건 | 블렌드 |
@@ -367,7 +406,28 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 | `AnimSet` | `Anim_RunStart` | Anim Sequence Base | `AS_Vivian_Loco_Neutral_Run_Start_Fwd_L` |
 | `AnimSet` | `WalkStartExitTime` · `RunStartExitTime` | Float | 1.00 · 0.97 |
 | `State` | `MaxSpeed` | Float | — (Property Access : `MovementComponent.MaxWalkSpeed`) |
-| `State` | `bStartIsRun` · `bStartFinished` · `bHasStartAnim` | Bool | — |
+| `State` | `bStartIsRun` · `bStartFinished` | Bool | — |
+| `State` | `bHasStartAnim` | Bool | — (두 칸이 모두 채워졌나. [채우는 단계](#2-1-출발-클립이-있는지-적어-두기--bhasstartanim)) |
+
+#### 2-1) 출발 클립이 있는지 적어 두기 — `bHasStartAnim`
+
+`bHasStartAnim` 은 출발 클립 두 칸이 모두 채워져 있는지를 담는다. N3 의 [`bHasStopAnim`](#2-2-멈춤-클립이-있는지-적어-두기--bhasstopanim) 과 같은 방법이고, 칸이 두 개다.
+채우지 않으면 false 로 남아 `Start` 상태에 들어가지 않는다.
+
+1. `ABP_Template_Humanoid` 의 Event Graph 에 `Get Anim_WalkStart` · `Get Anim_RunStart` · `Is Valid` 두 개 · `AND Boolean` 하나 · `Set bHasStartAnim` 을 놓는다.
+2. N3 에서 놓은 `Set bHasStopAnim` 뒤에 아래처럼 잇는다.
+
+```
+값 선   :  Get Anim_WalkStart ─► Is Valid ① 의 Input Object
+값 선   :  Get Anim_RunStart  ─► Is Valid ② 의 Input Object
+값 선   :  Is Valid ① · ② 의 Return Value ─► AND Boolean 의 입력 핀 2개 (하나씩)
+값 선   :  AND Boolean 의 출력 ─► Set bHasStartAnim 의 입력 핀
+실행 선 :  Set bHasStopAnim ─► Set bHasStartAnim
+```
+
+3. `ABP_Vivian` 의 두 칸에 위 2) 표의 클립을 넣는다.
+
+**확인** — PIE 중 `bHasStartAnim` 이 true 인지 본다.
 
 **3) 전이**
 
