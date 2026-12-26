@@ -439,18 +439,149 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 
 **상태 설정** — `LocomotionSM` 으로 나와 **`Stop` 상태 노드**를 고르고 Details 에서 `Always Reset on Entry` ✅. 위의 노드 설정과는 **다른 곳**에 있는 체크박스다.
 
-#### 4-2) 함수
+#### 4-2) 함수 — 클립 고르기와 시간 넘기기
 
-| 함수 | 할 일 |
-|------|------|
-| `On Become Relevant` | 뛰기인가 = `GroundSpeed` > 350, 왼발인가 = `Get Curve Value`(`FootSpeed_L`) > `Get Curve Value`(`FootSpeed_R`) → 네 칸 중 하나를 `Set Sequence`. `bInTransitionAnim` = true |
-| `On Update` — 움직이는 중 | `bUseDistanceMatching` AND `PredictedStopDistance` > 1 → **`Distance Match to Target`** (커브 `Distance`)<br>`bUseDistanceMatching` 이 꺼져 있으면 → `Advance Time` |
-| `On Update` — 캡슐이 섰다 | **`Advance Time`** — 발을 정리하는 동작이 여기서 나온다 |
+Sequence Evaluator 는 스스로 클립을 고르지도, 시간을 흘리지도 않는다. 그 두 가지를 이 노드에 붙이는 함수 두 개가 한다.
 
-- 멈추기 시작할 때 `Distance Match to Target` 이 시간을 0.7초(뛰기) · 1.23초(걷기) 근처로 **바로 옮겨 준다.** 앞의 달리는 구간은 저절로 건너뛴다. 클립을 자르지 않는다.
-- `bUseDistanceMatching` 이 꺼져 있으면 `On Become Relevant` 에서 시작 시간을 직접 넣는다 — 뛰기 0.70 · 걷기 1.25. 0 부터 틀면 캡슐이 선 뒤에도 달리는 동작이 나온다.
-- 350 은 걷기 202 와 뛰기 505 의 가운데다.
-- `bInTransitionAnim` 은 `Move` · `Idle` 의 `On Become Relevant` 에서 false 로 되돌린다.
+| 함수 | 엔진이 부르는 때 | 할 일 |
+|------|------------------|-------|
+| `On Become Relevant` | `Stop` 에 **들어올 때 한 번** | 네 클립 중 **하나를 고르고** 시작 시각을 넣는다 |
+| `On Update` | `Stop` 에 있는 동안 **매 프레임** | 클립의 **시각을 앞으로 옮긴다** |
+
+들어온 프레임에는 `On Become Relevant` → `On Update` 순서로 둘 다 불린다.
+
+**함수 만들기**
+
+1. `Stop` 상태 안의 Sequence Evaluator 를 고르고 Details 의 `Functions` 를 편다.
+2. `On Become Relevant` 오른쪽 드롭다운 → **`Create Binding`**. 새 함수가 만들어지고 그 그래프가 열린다. 아래의 노드는 **이 함수 그래프 안에** 놓는다.
+3. My Blueprint 의 `Functions` 에서 이름을 `Stop_OnBecomeRelevant` 로 바꾼다 (이름은 이 계획에서 붙였다).
+4. `On Update` 도 같은 방법으로 만들고 `Stop_OnUpdate` 로 바꾼다.
+
+`Create Binding` 으로 만든 함수는 `Thread Safe` 가 처음부터 켜져 있고, 입력 핀 두 개가 있다.
+
+| 입력 핀 | 뜻 |
+|---------|-----|
+| `Context` | 이번 업데이트의 정보. 지난 시간(Delta Time)이 들어 있다 |
+| `Node` | 이 함수를 붙인 노드, 곧 Sequence Evaluator |
+
+**함수 안에서 쓰는 노드** — 모두 엔진 노드다.
+
+| 노드 | 하는 일 |
+|------|---------|
+| `Convert to Sequence Evaluator` | `Node` 는 "아무 애님 노드" 라서, Sequence Evaluator 로 바꿔야 아래 노드에 꽂힌다. 실행 핀이 **없는** 것을 고른다 |
+| `Get Curve Value` | 지금 자세에 섞여 있는 커브의 값을 읽는다 |
+| `Select` | 조건에 따라 값 하나를 고른다. `Index` 에 Bool 을 꽂으면 칸 이름이 `False` · `True` 로 바뀐다 |
+| `Set Sequence` | Sequence Evaluator 의 클립을 바꾼다 |
+| `Set Explicit Time` | Sequence Evaluator 의 시각을 정한 값으로 바꾼다 |
+| `Distance Match to Target` | 커브에서 **남은 거리가 같은 시각**을 찾아 `Explicit Time` 에 넣는다 |
+| `Advance Time` | `Explicit Time` 에 지난 시간을 더한다. 보통 재생과 같다 |
+
+##### ① `Stop_OnBecomeRelevant` — 클립 고르기
+
+두 가지를 물어 네 칸 중 하나를 고른다.
+
+- **뛰고 있었나?** `GroundSpeed` > 350. 걷기 202 와 뛰기 505 의 가운데 값이다.
+- **왼발이 공중에 있나?** `FootSpeed_L` > `FootSpeed_R`. 공중에 있는 발이 더 빠르다. 공중에 있는 발의 클립을 쓴다([1.3](#13-_l--_r-을-고르는-규칙--하나로-통일된다)). 두 커브는 걷기 · 뛰기 클립에 이미 들어 있다.
+
+| | 왼발이 공중 (True) | 오른발이 공중 (False) |
+|---|---|---|
+| **걷기** (False) | `Anim_WalkStop_L` | `Anim_WalkStop_R` |
+| **뛰기** (True) | `Anim_RunStop_L` | `Anim_RunStop_R` |
+
+`Select` 를 세 개 쓴다. A 는 걷기의 발, B 는 뛰기의 발, C 는 걷기와 뛰기를 고른다.
+
+```
+값 선   :  Get GroundSpeed ─► Greater ① 의 위 핀          (아래 핀 : 350)      → "뛰기인가"
+값 선   :  Get Curve Value (Curve Name : FootSpeed_L) ─► Greater ② 의 위 핀
+값 선   :  Get Curve Value (Curve Name : FootSpeed_R) ─► Greater ② 의 아래 핀   → "왼발인가"
+
+값 선   :  Greater ② 의 출력 ─► Select A 의 Index
+값 선   :  Get Anim_WalkStop_R ─► Select A 의 False
+값 선   :  Get Anim_WalkStop_L ─► Select A 의 True
+
+값 선   :  Greater ② 의 출력 ─► Select B 의 Index
+값 선   :  Get Anim_RunStop_R ─► Select B 의 False
+값 선   :  Get Anim_RunStop_L ─► Select B 의 True
+
+값 선   :  Greater ① 의 출력 ─► Select C 의 Index
+값 선   :  Select A 의 Return Value ─► Select C 의 False
+값 선   :  Select B 의 Return Value ─► Select C 의 True
+```
+
+고른 클립과 시작 시각을 넣는다. 시작 시각도 `Select` 하나(D)로 고른다.
+
+```
+값 선   :  함수 입력 Node ─► Convert to Sequence Evaluator 의 Node
+값 선   :  Convert 의 Sequence Evaluator ─► Set Sequence 의 Sequence Evaluator
+값 선   :  Convert 의 Sequence Evaluator ─► Set Explicit Time 의 Sequence Evaluator
+값 선   :  Select C 의 Return Value ─► Set Sequence 의 Sequence
+값 선   :  Greater ① 의 출력 ─► Select D 의 Index          (False : 1.25 / True : 0.70)
+값 선   :  Select D 의 Return Value ─► Set Explicit Time 의 Time
+
+실행 선 :  함수 시작 ─► Set bInTransitionAnim (true)
+실행 선 :  Set bInTransitionAnim ─► Set Sequence
+실행 선 :  Set Sequence ─► Set Explicit Time
+```
+
+- `Select D` 의 칸이 숫자로 바뀌지 않으면 `Return Value` 를 `Time` 에 먼저 잇는다.
+- **시작 시각을 0 으로 두지 않는 이유** — 멈춤 클립의 앞부분은 아직 달리는 구간이다. 0 부터 틀면 캡슐이 선 뒤에도 달린다. 뛰기 0.70초 · 걷기 1.25초가 멈추기 시작하는 곳이다.
+- Distance Matching 이 켜져 있으면 바로 뒤의 `On Update` 가 남은 거리에 맞는 시각으로 다시 옮긴다. 그래서 켜짐 · 꺼짐을 나누지 않고 늘 넣는다.
+- `bInTransitionAnim` 은 "출발 · 멈춤 클립이 나오는 중" 이라는 표시다. 아래 5) 가 이 값을 보고 보폭 보정을 끈다.
+
+##### ② `Stop_OnUpdate` — 시각 옮기기
+
+캡슐이 아직 미끄러지고 있으면 **남은 거리에 맞는 포즈**를 고르고, 다 섰으면 **보통 속도로 끝까지 재생**한다.
+
+| 상황 | `Branch` | 쓰는 노드 | 화면에 보이는 것 |
+|------|----------|-----------|-------------------|
+| 스위치가 켜져 있고, 남은 거리가 1cm 보다 크다 | True | `Distance Match to Target` | 발이 땅에 붙은 채 감속한다 |
+| 캡슐이 거의 섰다 | False | `Advance Time` | 발을 정리하고 Idle 자세로 간다 |
+| 스위치(`bUseDistanceMatching`)가 꺼져 있다 | False | `Advance Time` | 처음부터 보통 재생. 발이 조금 미끄러질 수 있다 |
+
+```
+값 선   :  Get PredictedStopDistance ─► Greater 의 위 핀      (아래 핀 : 1.0)
+값 선   :  Get bUseDistanceMatching ─► AND Boolean 의 첫째 핀
+값 선   :  Greater 의 출력 ─► AND Boolean 의 둘째 핀
+값 선   :  AND Boolean 의 출력 ─► Branch 의 Condition
+
+값 선   :  함수 입력 Node ─► Convert to Sequence Evaluator 의 Node
+값 선   :  Convert 의 Sequence Evaluator ─► Distance Match to Target 의 Sequence Evaluator
+값 선   :  Get PredictedStopDistance ─► Distance Match to Target 의 Distance to Target
+값 선   :  Convert 의 Sequence Evaluator ─► Advance Time 의 Sequence Evaluator
+값 선   :  함수 입력 Context ─► Advance Time 의 Update Context
+
+실행 선 :  함수 시작 ─► Branch
+실행 선 :  Branch 의 True ─► Distance Match to Target
+실행 선 :  Branch 의 False ─► Advance Time
+```
+
+직접 적는 값:
+
+- `Distance Match to Target` 의 `Distance Curve Name` : `Distance` (N2 에서 구운 커브의 이름)
+- `Advance Time` 의 `Play Rate` : 1.0
+
+`AND Boolean` 은 들어온 값이 모두 true 일 때만 true 를 내보내는 엔진 노드다. 처음 불릴 때 `Distance Match to Target` 이 시각을 뛰기 0.7초 · 걷기 1.23초 근처로 바로 옮겨 준다. 앞의 달리는 구간은 저절로 건너뛰므로 클립을 자르지 않는다.
+
+##### ③ `bInTransitionAnim` 되돌리기
+
+`Stop` 을 나가면 false 로 돌아가야 한다. 되돌리지 않으면 한 번 멈춘 뒤로 보폭 보정이 계속 꺼져 있다.
+
+1. `Move` 상태 안의 Blend Space Player 를 고르고 `On Become Relevant` → `Create Binding`. 이름은 `Loco_OnBecomeRelevant` 로 바꾼다 (이 계획에서 붙인 이름).
+2. 함수 안에는 `Set bInTransitionAnim` (체크 끔) 하나만 둔다.
+3. `Idle` 상태 안의 재생 노드도 `On Become Relevant` 에서 **같은 함수** `Loco_OnBecomeRelevant` 를 목록에서 고른다. 새로 만들지 않는다.
+
+```
+실행 선 :  함수 시작 ─► Set bInTransitionAnim (false)
+```
+
+**확인** — PIE 에서 걷다가, 그리고 뛰다가 키를 뗀다.
+
+| 보이는 것 | 볼 곳 |
+|-----------|-------|
+| 한 자세로 굳어 있다 | 4-1) 의 `Dynamic Value`. Output Log 에 `value is not dynamic` 경고가 있는지 본다 |
+| 기본 자세(T 포즈 등)가 나온다 | `Set Sequence` 에 클립이 안 들어갔다. `ABP_Vivian` 의 네 칸과 `Select` 의 연결 |
+| 선 뒤에도 달린다 | `Set Explicit Time` 의 시작 시각 |
+| `Stop` 에 들어가지 않는다 | 2-2) 의 `bHasStopAnim` 과 3) 의 전이 |
 
 **5) 보폭 보정 끄기** — `bUseStrideWarping` 의 AND 에 **NOT `bInTransitionAnim`** 을 더한다. 속도가 변하는 동안 보폭을 줄이면 출발 · 멈춤 걸음이 종종걸음이 된다.
 
@@ -517,7 +648,7 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 - `Start` → `Move` 의 둘째 조건은 출발하다가 `Shift` 를 누르거나 뗀 경우다.
 - 별칭 **`Grounded` 에 `Start` 도 넣는다.** 이유와 방법은 N3 의 [3-2)](#3-2-별칭-grounded-에-stop-넣기) 와 같다.
 
-**4) 상태 안** — Sequence Evaluator, 설정은 N3 과 같다.
+**4) 상태 안** — Sequence Evaluator. 노드 설정은 N3 의 [4-1)](#4-1-sequence-evaluator-설정--dynamic-value), 함수를 만들어 붙이는 법은 N3 의 [4-2)](#4-2-함수--클립-고르기와-시간-넘기기) 와 같다.
 
 | 함수 | 할 일 |
 |------|------|

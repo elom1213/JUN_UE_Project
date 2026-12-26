@@ -27,6 +27,10 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-26
 
+> [!summary] **A000080 N3 의 4-2) — `Stop` 의 두 함수를 노드 단위로 풀어 쓰기** `#plan` `#locomotion` `#distance-matching`
+- 요청: 표의 "할 일" 이 `Create Binding` 으로 만든 함수 안에서 할 작업이 맞는지, 그리고 더 자세한 설명.
+- 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) 의 4-2) 를 함수 만들기 → 클립 고르기 → 시각 옮기기 → `bInTransitionAnim` 되돌리기 → 확인 순서로 다시 썼다. 시작 시각은 스위치와 상관없이 늘 넣도록 단순하게 바꿨다. 노드와 핀은 UE 5.8 소스로 확인했고 PIE 는 안 해 봤다.
+
 > [!summary] **A000080 N3 의 4) — Sequence Evaluator 설정을 절로 풀어 쓰기** `#plan` `#locomotion`
 - 요청: "`Explicit Time` 은 `Always Dynamic`" 이 핀을 `Dynamic Value` 로 바꾸라는 뜻인지.
 - 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) 에 4-1) 을 더했다. 메뉴의 실제 이름은 `Dynamic Value` 다 (UE 5.8 소스). 빠져 있던 `Sequence` 의 `Dynamic Value` 와 `Should Loop` 끄기도 넣었다. [A000070-plan](plan/A000070_stop_transition_foot_lock_plan.md) 의 같은 표현도 고쳤다.
