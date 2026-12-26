@@ -27,6 +27,10 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-26
 
+> [!summary] **A000080 N3 의 2) — `PredictedStopDistance` 풀어 쓰기** `#plan` `#distance-matching`
+- 요청: 한 줄로만 적혀 있어 무엇을 해야 할지, 이 변수가 무엇인지 알 수 없다.
+- 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N3 의 2) 를 뜻 → 노드 → 만들기 → 확인 순서로 다시 썼다. 핀은 UE 5.8 소스로 확인했다.
+
 > [!summary] **A000080 — `Stop` · `Start` 에서 나가는 전이를 `Inertialization` 으로, `Always Reset on Entry` 설명** `#plan` `#locomotion`
 - 요청: 나가는 전이를 모두 고치고 체크박스 설명도 기록.
 - 이유: 두 상태는 `On Become Relevant` 에서 클립을 고르는데, 보통 블렌드로 나가는 도중 다시 들어오면 이 함수가 불리지 않는다 (UE 5.8 소스로 확인, PIE 는 안 해 봄).

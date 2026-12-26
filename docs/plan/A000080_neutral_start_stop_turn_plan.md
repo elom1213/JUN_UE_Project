@@ -203,12 +203,71 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 | `AnimSet` | `Anim_WalkStop_L` · `Anim_WalkStop_R` | Anim Sequence Base | `AS_Vivian_Loco_Neutral_Walk_Stop_Fwd_L` · `_R` |
 | `AnimSet` | `Anim_RunStop_L` · `Anim_RunStop_R` | Anim Sequence Base | `AS_Vivian_Loco_Neutral_Run_Stop_Fwd_L` · `_R` |
 | `Features` | `bUseDistanceMatching` | Bool | — (만들고 채우는 법은 [읽어 오는 단계](#2-1-스위치-읽어-오기--busedistancematching)) |
-| `State` | `PredictedStopDistance` | Float | — |
+| `State` | `PredictedStopDistance` | Float | — (뜻과 만드는 법은 [남은 거리 계산하기](#2-남은-거리-계산하기--predictedstopdistance)) |
 | `State` | `bHasStopAnim` | Bool | — (네 칸이 모두 채워졌나) |
 | `State` | `bInTransitionAnim` | Bool | — (출발 · 멈춤 클립 재생 중) |
 
-**2) Thread Safe Update** — `Predict Ground Movement Stop Location` → `Vector Length XY` → `PredictedStopDistance`.
-입력 6개는 **Property Access** 로 `MovementComponent` 에서 읽는다 (A000070 P3 의 2).
+#### 2) 남은 거리 계산하기 — `PredictedStopDistance`
+
+**`PredictedStopDistance` 는** "지금 키를 떼면 몇 cm 더 가서 서는가" 를 담는 변수다. 엔진에 있는 값이 아니라 **이 단계에서 새로 만든다.** 이름도 이 계획에서 붙였다(예측한 정지 거리).
+
+`Stop` 클립의 어느 프레임을 보여 줄지 고르는 데 쓴다. 남은 거리가 23cm 면 클립에서도 **서기 23cm 전 자세**를 찾아 보여 준다. 찾는 일은 4) 의 `Distance Match to Target` 이 하고, N2 의 `Distance` 커브가 그 눈금이다.
+
+| 뛰다가(505, 감속 2000) 키를 뗀 뒤 | 속도 | `PredictedStopDistance` |
+|------|------|------|
+| 떼는 순간 | 505 | 약 64 |
+| 0.1초 | 305 | 약 23 |
+| 0.2초 | 105 | 약 3 |
+| 0.25초 | 0 | 0 |
+
+계속 달리는 동안에는 64 근처에 머문다. 이때는 쓰이지 않고, `Stop` 상태에 들어간 뒤부터 쓰인다.
+
+**쓰는 노드** — 둘 다 엔진 노드이고 실행 핀이 없다.
+
+| 노드 | 하는 일 |
+|------|---------|
+| `Predict Ground Movement Stop Location` | 속도와 감속 값을 받아 설 지점을 계산한다. 이름은 Location 이지만 월드 좌표가 아니라 **지금 자리에서 설 지점까지의 벡터**다. 플러그인 `Animation Locomotion Library`(N0)를 켜고 에디터를 재시작해야 나온다 |
+| `Vector Length XY` | 벡터의 가로 길이를 잰다. 위 결과를 cm 숫자 하나로 바꾼다 |
+
+**만들기** — `ABP_Template_Humanoid` 를 연다.
+
+1. My Blueprint 의 Variables 옆 `+` → 이름 `PredictedStopDistance`, 타입 Float, Category `State`.
+2. 함수 `Blueprint Thread Safe Update Animation` 을 연다.
+3. 빈 곳 우클릭 → `Predict Ground Movement Stop Location` 을 검색해 놓는다.
+4. 변수 `Velocity` 를 끌어다 놓고 **Get** 을 고른다. 이 함수의 앞쪽에서 이미 채우는 변수다.
+5. **`Property Access`** 노드를 다섯 개 놓고 경로를 아래처럼 고른다. 노드를 놓는 법은 2-1) 의 3 과 같다.
+6. `Vector Length XY` 를 놓는다.
+7. 변수 `PredictedStopDistance` 를 끌어다 놓고 **Set** 을 고른다.
+8. 아래처럼 잇는다. `Set PredictedStopDistance` 는 함수의 **맨 끝**(지금 마지막 노드인 `Set bUseStrideWarping` 뒤)에 붙인다.
+
+`Predict Ground Movement Stop Location` 의 입력 핀 6개:
+
+| 이을 노드 | 들어갈 핀 |
+|------|------|
+| `Get Velocity` | `Velocity` |
+| Property Access : `MovementComponent` → `bUseSeparateBrakingFriction` | `Use Separate Braking Friction` |
+| Property Access : `MovementComponent` → `BrakingFriction` | `Braking Friction` |
+| Property Access : `MovementComponent` → `GroundFriction` | `Ground Friction` |
+| Property Access : `MovementComponent` → `BrakingFrictionFactor` | `Braking Friction Factor` |
+| Property Access : `MovementComponent` → `BrakingDecelerationWalking` | `Braking Deceleration Walking` |
+
+```
+값 선   :  Predict Ground Movement Stop Location 의 Return Value ─► Vector Length XY 의 입력 핀
+값 선   :  Vector Length XY 의 Return Value ─► Set PredictedStopDistance 의 입력 핀
+실행 선 :  Set bUseStrideWarping ─► Set PredictedStopDistance
+```
+
+캐릭터 무브먼트의 값은 읽기만 하고, 바뀌는 것은 `PredictedStopDistance` 뿐이다. 숫자를 직접 적지 않고 읽어 오므로, `WalkBraking` · `RunBraking` 을 바꾸거나 걷기 · 뛰기를 오가도 저절로 맞는다.
+
+**확인** — 이 단계만으로는 움직임이 달라지지 않는다. PIE 중 위쪽 디버그 대상에서 캐릭터를 고르고 `PredictedStopDistance` 를 본다.
+
+| 상황 (N1 까지 끝났을 때) | 기대 값 |
+|------|------|
+| 서 있기 | 0 |
+| 걷는 중 | 약 20 |
+| 뛰는 중 | 약 64 |
+
+걷는 중에 약 10 이 나오면 `WalkBraking` 이 적용되지 않은 것이다 — N1 의 3) 을 본다. 속도가 다르면 속도² ÷ (2 × 감속) 으로 계산해 비교한다.
 
 #### 2-1) 스위치 읽어 오기 — `bUseDistanceMatching`
 
