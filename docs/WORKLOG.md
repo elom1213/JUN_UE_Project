@@ -27,6 +27,10 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-26
 
+> [!summary] **A000080 N3 의 3-2) — 별칭 `Grounded` 에 `Stop` 을 넣는 이유와 방법** `#plan` `#locomotion`
+- 요청: "빠뜨리면 멈추는 중에 점프가 안 된다" 가 이해되지 않는다.
+- 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) 에 별칭의 뜻 · 빠뜨렸을 때 보이는 것 · 체크하는 법을 절로 더했다. "점프가 안 된다" 는 부정확해서 "점프 **동작이** 나오지 않는다" 로 고쳤다.
+
 > [!summary] **A000080 N3 의 2-2) — `bHasStopAnim` 검사를 `For Each Loop` 로** `#plan` `#locomotion`
 - 요청: 멈춤 클립 네 칸을 루프로 검사하고 싶다. 템플릿도 그렇게 만드는 중이다.
 - 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N3 의 2-2) 를 `Make Array` → `For Each Loop` → `Branch` 로 다시 쓰고 자주 하는 실수를 더했다. N4 의 `bHasStartAnim` 은 루프의 `Completed` 에 잇는다.

@@ -379,7 +379,7 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 
 - `bShouldMove` 는 속도와 입력을 함께 보므로 **키를 떼는 순간** 거짓이 된다. 속도가 아직 남은 그때가 들어갈 때다.
 - `GroundSpeed` > 50 은 살짝 톡 친 이동에서 큰 정지 동작이 나오는 것을 막는다.
-- 별칭 **`Grounded` 에 `Stop` 을 넣는다.** 빠뜨리면 멈추는 중에 점프가 안 된다 ([B000120-review](../review/B000120_jump_restart_foot_ik_blend_r1.md) 와 같은 문제).
+- 별칭 **`Grounded` 에 `Stop` 을 넣는다.** 빠뜨리면 멈추는 중에 뛸 때 점프 동작이 나오지 않는다 — 뜻과 하는 법은 [3-2)](#3-2-별칭-grounded-에-stop-넣기).
 - `Stop` 의 끝 자세는 `Neutral_Idle` 의 첫 자세와 1cm 안에서 같아서, 끝까지 재생해도 티가 나지 않는다.
 
 #### 3-1) 나가는 전이는 모두 `Inertialization`
@@ -391,6 +391,33 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 - `Inertialization` 은 이전 상태를 바로 끄고 자세 차이만 시간에 걸쳐 메운다. 그래서 다시 들어올 때마다 함수가 불린다.
 - 별칭 `Grounded` 를 거쳐 점프로 나가는 전이는 그대로 둔다. 착지해야 돌아오므로 섞이는 도중에 다시 들어올 일이 없다.
 - 자세 차이를 메우는 일은 AnimGraph 의 `Inertialization` 노드가 한다. 이미 있으므로 아래 6) 에서 자리만 옮긴다.
+
+#### 3-2) 별칭 `Grounded` 에 `Stop` 넣기
+
+**별칭(State Alias)은** 상태가 아니라 **"이 상태들 중 어디에 있든" 이라는 묶음 이름표**다. 포즈를 만들지 않고, 여러 상태가 함께 쓰는 전이 선을 한 번만 긋게 해 준다.
+`Grounded` 는 `LocomotionSM` 에 이미 있는 별칭이고(이름은 [A000010-plan](A000010_template_anim_blueprint_plan.md) P3-4 에서 붙였다), 점프 · 낙하로 가는 선이 여기서 나간다.
+
+```
+전이 선 :  Grounded (= Idle · Move · Land) ─► JumpStart   (공중이고 올라가는 중)
+전이 선 :  Grounded (= Idle · Move · Land) ─► FallLoop    (공중이고 내려가는 중)
+```
+
+새로 만든 `Stop` 은 이 묶음에 **저절로 들어가지 않는다.** 그래서 `Stop` 에 있는 동안에는 점프로 가는 길이 없다.
+
+| `Stop` 중에 Space 를 누르면 | 캐릭터(캡슐) | 화면의 동작 |
+|------------------------------|--------------|-------------|
+| `Grounded` 에 `Stop` 이 **없다** | 뛰어오른다 | **멈춤 동작을 한 채로 떠오른다.** `Stop` 이 끝나 `Idle` 로 간 뒤에야 점프 · 낙하 동작이 나온다 |
+| `Grounded` 에 `Stop` 이 **있다** | 뛰어오른다 | 바로 `JumpStart` 가 나온다 |
+
+점프 자체는 캐릭터 무브먼트가 하는 일이라 언제나 된다. **안 나오는 것은 점프 애니메이션**이다. `Land` 가 빠져 있어서 착지 직후 재점프에 `JumpStart` 가 안 나왔던 일([B000120-review](../review/B000120_jump_restart_foot_ik_blend_r1.md))과 같은 원인이다.
+
+**만들기**
+
+1. `ABP_Template_Humanoid` → `LocomotionSM` 에서 별칭 노드 `Grounded` 를 고른다. `JumpStart` · `FallLoop` 로 선이 나가는 노드다.
+2. Details 의 상태 목록에서 **`Stop` 을 체크**한다. `Idle` · `Move` · `Land` 의 체크는 그대로 둔다. `Stop` 과 `Grounded` 사이에 선을 긋지 않는다.
+3. Compile · Save.
+
+**확인** — PIE 에서 달리다가 키를 떼고, 멈추는 동작 중에 Space 를 누른다. 바로 `JumpStart` 가 나오면 된다.
 
 **4) 상태 안** — **Sequence Evaluator** 하나. `Explicit Time` 은 `Always Dynamic`, 상태는 `Always Reset on Entry` ✅.
 
@@ -468,7 +495,7 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 - 나가는 전이가 모두 `Inertialization` 인 이유는 N3 의 [나가는 전이는 모두 `Inertialization`](#3-1-나가는-전이는-모두-inertialization).
 - **`GroundSpeed` < 150 은 꼭 넣는다.** 몽타주가 화면을 다 덮는 동안 상태기계는 멈춰 있다가, 끝나면 **`Idle` 부터 다시 시작한다**(엔진 기본값, 4장). 이 조건이 없으면 급회전이 끝나 505 로 달리는 중에 출발 동작이 튀어나온다.
 - `Start` → `Move` 의 둘째 조건은 출발하다가 `Shift` 를 누르거나 뗀 경우다.
-- 별칭 **`Grounded` 에 `Start` 도 넣는다.**
+- 별칭 **`Grounded` 에 `Start` 도 넣는다.** 이유와 방법은 N3 의 [3-2)](#3-2-별칭-grounded-에-stop-넣기) 와 같다.
 
 **4) 상태 안** — Sequence Evaluator, 설정은 N3 과 같다.
 
