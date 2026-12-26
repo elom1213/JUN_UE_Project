@@ -328,10 +328,10 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 5. `Event Blueprint Initialize Animation` 의 마지막 노드인 `Set MovementComponent` 뒤에 아래처럼 잇는다.
 
 ```
-값 선   :  Get Anim_WalkStop_L ─► Is Valid ① 의 Input Object
-값 선   :  Get Anim_WalkStop_R ─► Is Valid ② 의 Input Object
-값 선   :  Get Anim_RunStop_L  ─► Is Valid ③ 의 Input Object
-값 선   :  Get Anim_RunStop_R  ─► Is Valid ④ 의 Input Object
+값 선   :  Get Anim_WalkStop_L ─► Is Valid ① 의 Object
+값 선   :  Get Anim_WalkStop_R ─► Is Valid ② 의 Object
+값 선   :  Get Anim_RunStop_L  ─► Is Valid ③ 의 Object
+값 선   :  Get Anim_RunStop_R  ─► Is Valid ④ 의 Object
 값 선   :  Is Valid ① ~ ④ 의 Return Value ─► AND Boolean 의 입력 핀 4개 (하나씩)
 값 선   :  AND Boolean 의 출력 ─► Set bHasStopAnim 의 입력 핀
 실행 선 :  Set MovementComponent ─► Set bHasStopAnim
@@ -418,8 +418,8 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 2. N3 에서 놓은 `Set bHasStopAnim` 뒤에 아래처럼 잇는다.
 
 ```
-값 선   :  Get Anim_WalkStart ─► Is Valid ① 의 Input Object
-값 선   :  Get Anim_RunStart  ─► Is Valid ② 의 Input Object
+값 선   :  Get Anim_WalkStart ─► Is Valid ① 의 Object
+값 선   :  Get Anim_RunStart  ─► Is Valid ② 의 Object
 값 선   :  Is Valid ① · ② 의 Return Value ─► AND Boolean 의 입력 핀 2개 (하나씩)
 값 선   :  AND Boolean 의 출력 ─► Set bHasStartAnim 의 입력 핀
 실행 선 :  Set bHasStopAnim ─► Set bHasStartAnim
