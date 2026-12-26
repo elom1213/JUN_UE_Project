@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -24,6 +24,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 > 에셋 없는 변경은 `origin/main` 기반 임시 브랜치로 푸시한 뒤 로컬 `main` 에 병합한다.
 
 ---
+
+## 2026-12-27
+
+> [!summary] **플레이 중 Vivian 의 본 보기** — `JUN Debug Commands` 에 버튼 3개 `#debug` `#bones`
+- 요청: 플레이하면서 아바타의 본을 켜고 끄는 버튼.
+- 한 일: 툴은 `JUN_UE` 의 A00510 v02.04. 여기서는 [CONSOLE_COMMANDS](CONSOLE_COMMANDS.md) 1장에 `ShowFlag.Bones` · `a.DebugDrawSimpleBones` · `a.DebugDrawBoneAxes` 를 더했다.
+- 확인: `LVL_JUN_AnimTest` PIE 에서 `Vivian_Play` · `Vivian_Mirror` 에 서로 다른 색으로 나온다.
 
 ## 2026-12-26
 
