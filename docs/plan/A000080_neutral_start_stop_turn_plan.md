@@ -625,21 +625,63 @@ Sequence Evaluator 는 스스로 클립을 고르지도, 시간을 흘리지도 
 
 #### 2-1) 출발 클립이 있는지 적어 두기 — `bHasStartAnim`
 
-`bHasStartAnim` 은 출발 클립 두 칸이 모두 채워져 있는지를 담는다. N3 의 [`bHasStopAnim`](#2-2-멈춤-클립이-있는지-적어-두기--bhasstopanim) 과 뜻이 같다. 칸이 두 개뿐이라 루프 없이 `AND Boolean` 으로 묶는다 — 들어온 값이 **모두 true 일 때만** true 를 내보내는 엔진 노드다.
+`bHasStartAnim` 은 출발 클립 두 칸이 모두 채워져 있는지를 담는다. N3 의 [`bHasStopAnim`](#2-2-멈춤-클립이-있는지-적어-두기--bhasstopanim) 과 뜻이 같다.
 채우지 않으면 false 로 남아 `Start` 상태에 들어가지 않는다.
 
+만드는 방법은 둘이고 **결과는 같다. 하나만 만든다.** 시작할 때 한 번만 도는 일이라 성능 차이는 따질 것이 없다.
+
+| 방법 | 언제 |
+|------|------|
+| **A. 루프** (지금 `ABP_Template_Humanoid` 에 만든 것) | N3 과 같은 모양이라 읽기 쉽다. 출발 클립 칸이 늘어도 `Make Array` 에 핀만 더하면 된다 |
+| **B. `AND Boolean`** | 칸이 두 개뿐이면 노드가 더 적다 |
+
+두 방법 모두 N3 에서 비워 둔 **멈춤 루프의 `Completed`** 에 잇는다. 멈춤 루프의 `Loop Body` 쪽에 이으면 멈춤 칸 수만큼 되풀이된다.
+
+**방법 A — 루프**
+
+노드와 원리는 N3 의 [2-2)](#2-2-멈춤-클립이-있는지-적어-두기--bhasstopanim) 와 같다. **"모두 있다(true)" 로 시작해서 빈 칸을 만나면 false 로 바꾼다.**
+
+1. Event Graph 에 `Get Anim_WalkStart` · `Get Anim_RunStart` · `Make Array`(입력 2개) · `For Each Loop` · `Is Valid` · `Branch` 를 놓는다.
+2. `Set bHasStartAnim` 을 **두 개** 놓는다.
+   - `Set ①` 의 체크박스 : 켬 (true)
+   - `Set ②` 의 체크박스 : 끔 (false)
+3. 아래처럼 잇는다. `For Each Loop` 가 둘이 되므로 N3 의 것을 **멈춤 루프**, 새로 놓은 것을 **출발 루프**라고 적는다.
+
+```
+값 선   :  Get Anim_WalkStart ─► Make Array 의 [0]
+값 선   :  Get Anim_RunStart  ─► Make Array 의 [1]
+값 선   :  Make Array 의 Array ─► 출발 루프의 Array
+값 선   :  출발 루프의 Array Element ─► Is Valid 의 Object
+값 선   :  Is Valid 의 Return Value ─► Branch 의 Condition
+
+실행 선 :  멈춤 루프의 Completed ─► Set ① bHasStartAnim (true)
+실행 선 :  Set ① ─► 출발 루프의 Exec
+실행 선 :  출발 루프의 Loop Body ─► Branch
+실행 선 :  Branch 의 False ─► Set ② bHasStartAnim (false)
+```
+
+- `Branch` 의 `True` · `Set ②` 의 뒤 · 출발 루프의 `Completed` 는 비워 둔다.
+- 클립 칸은 읽기만 하고, 바뀌는 것은 `bHasStartAnim` 뿐이다.
+- N3 의 노드를 복사해서 만들면 **`Set` 두 개가 `bHasStopAnim` 그대로인지** 꼭 본다. 안 바꾸면 출발 클립이 비었을 때 멈춤까지 꺼지고, `bHasStartAnim` 은 늘 false 다.
+
+> **확인함 (2026-12-27, PIE)** — `ABP_Vivian` 의 인스턴스에서 칸을 비우며 `bHasStartAnim` 을 읽었다. 두 칸 모두 있음 → true, 걷기만 비움 · 뛰기만 비움 · 둘 다 비움 → false. 그동안 `bHasStopAnim` 은 true 그대로였다.
+
+**방법 B — `AND Boolean`**
+
+`AND Boolean` 은 들어온 값이 **모두 true 일 때만** true 를 내보내는 엔진 노드다.
+
 1. `ABP_Template_Humanoid` 의 Event Graph 에 `Get Anim_WalkStart` · `Get Anim_RunStart` · `Is Valid` 두 개 · `AND Boolean` 하나 · `Set bHasStartAnim` 을 놓는다.
-2. N3 에서 비워 둔 **`For Each Loop` 의 `Completed`** 에 아래처럼 잇는다. `Loop Body` 쪽에 이으면 칸 수만큼 되풀이된다.
+2. 아래처럼 잇는다.
 
 ```
 값 선   :  Get Anim_WalkStart ─► Is Valid ① 의 Object
 값 선   :  Get Anim_RunStart  ─► Is Valid ② 의 Object
 값 선   :  Is Valid ① · ② 의 Return Value ─► AND Boolean 의 입력 핀 2개 (하나씩)
 값 선   :  AND Boolean 의 출력 ─► Set bHasStartAnim 의 입력 핀
-실행 선 :  For Each Loop 의 Completed ─► Set bHasStartAnim
+실행 선 :  멈춤 루프의 Completed ─► Set bHasStartAnim
 ```
 
-3. `ABP_Vivian` 의 두 칸에 위 2) 표의 클립을 넣는다.
+**클립 넣기** (두 방법 공통) — `ABP_Vivian` 의 두 칸에 위 2) 표의 클립을 넣는다. 템플릿의 칸은 비워 둔다.
 
 **확인** — PIE 중 `bHasStartAnim` 이 true 인지 본다.
 

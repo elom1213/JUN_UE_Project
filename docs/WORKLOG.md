@@ -27,6 +27,11 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-27
 
+> [!summary] **A000080 N4 2-1) `bHasStartAnim` 을 루프로 만드는 방법 추가** `#locomotion` `#animation-blueprint`
+- 요청: `AND Boolean` 대신 루프로 만들었다. 정상인지 확인하고, 정상이면 그 방법도 문서에.
+- 확인: 연결이 맞고, PIE 에서 칸을 비워 보면 하나라도 비었을 때만 false 가 된다. `bHasStopAnim` 에는 영향이 없다.
+- 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N4 의 2-1) 을 방법 A(루프) · 방법 B(`AND Boolean`)로 나눴다.
+
 > [!summary] **플레이 중 Vivian 의 본 보기** — `JUN Debug Commands` 에 버튼 3개 `#debug` `#bones`
 - 요청: 플레이하면서 아바타의 본을 켜고 끄는 버튼.
 - 한 일: 툴은 `JUN_UE` 의 A00510 v02.04. 여기서는 [CONSOLE_COMMANDS](CONSOLE_COMMANDS.md) 1장에 `ShowFlag.Bones` · `a.DebugDrawSimpleBones` · `a.DebugDrawBoneAxes` 를 더했다.
