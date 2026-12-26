@@ -29,6 +29,7 @@ updated: 2026-12-27
 | `ShowFlag.Bones` | 플레이 중 본을 메시 위에 겹쳐 그린다. 화면의 **모든** 스켈레탈 메시에 나오고 색은 메시마다 다르다. 켜져 있는 동안 Temporal AA · 모션 블러 · 블룸이 꺼진다. `0` 은 "강제로 끔" 이라 끌 때는 `2` 를 쓴다 | `1` 켬 · `2` 끔 (기본 2) | Development 까지 | [WORKLOG](WORKLOG.md) 2026-12-27 (`JUN Debug Commands` 툴의 `Show Bones`) |
 | `a.DebugDrawSimpleBones` | 위 `ShowFlag.Bones` 의 본을 가는 선으로 그린다. Vivian 처럼 본이 많을 때(432개) 잘 보인다 | `1` 켬 · `0` 끔 (기본 0) | Development 까지 | [WORKLOG](WORKLOG.md) 2026-12-27 (`Bones as Lines`) |
 | `a.DebugDrawBoneAxes` | 위 `ShowFlag.Bones` 의 본마다 축을 그린다 (빨강 X · 초록 Y · 파랑 Z) | `1` 켬 · `0` 끔 (기본 0) | Development 까지 | [WORKLOG](WORKLOG.md) 2026-12-27 (`Bone Axes`) |
+| `ShowFlag.Bounds` | 메시의 바운드를 그린다 — 파랑 = 월드 축 상자, 빨강 = 로컬 상자, 노랑 = 구. PIE 에서는 **모든** 메시, 에디터 뷰포트에서는 선택한 액터에만 나온다. 충돌 모양이 아니다. 끌 때는 `2` 를 쓴다 | `1` 켬 · `2` 끔 (기본 2) | Development 까지 | [WORKLOG](WORKLOG.md) 2026-12-27 (`JUN Debug Commands` 툴의 `Show Bounds`) |
 | `a.AnimNode.StrideWarping.Debug` | Stride Warping 노드의 디버그 그림을 켠다 — 보폭 방향 화살표와 `Stride Scale` 숫자. 화살표가 캐릭터 옆을 향하면 `Stride Direction` 이 틀린 것 | `1` 켬 · `0` 끔 (기본 0) | 디버그 전용 | [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.4 디버그 표 · P3 풀이 F<br>[B000220-review](review/B000220_warping_compare_p3_r1.md)<br>[WORKLOG](WORKLOG.md) 2026-12-21 |
 | `a.AnimNode.OrientationWarping.Debug` | Orientation Warping 노드의 디버그 그림을 켠다 | `1` 켬 · `0` 끔 (기본 0) | 디버그 전용 | [A000030-plan](plan/A000030_locomotion_warping_compare_plan.md) 1.4 디버그 표 |
 | `a.AnimNode.FootPlacement.Debug` | Foot Placement 노드의 디버그 그림을 켠다 — 발이 딛은(고정된) 상태인지 볼 때 | `1` 켬 · `0` 끔 (기본 0) | 디버그 전용 | [A000070-plan](plan/A000070_stop_transition_foot_lock_plan.md) P4 확인 |
@@ -83,6 +84,7 @@ updated: 2026-12-27
 
 | 날짜 | 더한 커맨드 | 계기 |
 |------|-------------|------|
+| 2026-12-27 | `ShowFlag.Bounds` (1장) | 메시의 바운딩 박스 보기 — UE 5.8 `PrimitiveSceneProxy.cpp` 의 `RenderBounds` 로 확인 |
 | 2026-12-27 | `ShowFlag.Bones` · `a.DebugDrawSimpleBones` · `a.DebugDrawBoneAxes` (1장) | 플레이 중 Vivian 의 본 보기 — UE 5.8 `ShowFlags.cpp` · `SkeletalMeshSceneProxy.cpp` 와 PIE 화면으로 확인 |
 | 2026-12-22 | `a.AnimNode.FootPlacement.Debug` · `a.AnimNode.FootPlacement.Enable.Lock` (1장) | A000070-plan P4 "발 고정" — UE 5.8 `AnimNode_FootPlacement.cpp` 에서 이름 · 기본값 확인 |
 | 2026-12-21 | `p.VisualizeMovement` (1장) | A000030-plan 1.4 풀이 "벡터 디버그 세팅" — `Velocity` 를 화살표로 보는 엔진 기본 도구 |

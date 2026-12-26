@@ -27,6 +27,10 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-27
 
+> [!summary] **바운딩 박스 보기** — `JUN Debug Commands` 에 `Show Bounds` 버튼 `#debug` `#bounds`
+- 요청: 바운딩 박스를 보이게 하는 토글 버튼.
+- 한 일: 툴은 `JUN_UE` 의 A00510 v02.05. 여기서는 [CONSOLE_COMMANDS](CONSOLE_COMMANDS.md) 1장에 `ShowFlag.Bounds` 를 더했다.
+
 > [!summary] **A000080 N4 — `Start` → `Move` 조건 풀이** `#locomotion` `#state-machine`
 - 요청: `bStartIsRun` ≠ (`MaxSpeed` > 350) 이 왜 있는지 설명이 없으면 추가.
 - 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N4 에 3-1) 을 더했다. 출발하는 도중에 `Shift` 가 바뀌어 클립과 속도가 어긋난 경우를 잡는 조건이다.
