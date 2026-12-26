@@ -27,6 +27,11 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-26
 
+> [!summary] **A000080 — `Stop` · `Start` 에서 나가는 전이를 `Inertialization` 으로, `Always Reset on Entry` 설명** `#plan` `#locomotion`
+- 요청: 나가는 전이를 모두 고치고 체크박스 설명도 기록.
+- 이유: 두 상태는 `On Become Relevant` 에서 클립을 고르는데, 보통 블렌드로 나가는 도중 다시 들어오면 이 함수가 불리지 않는다 (UE 5.8 소스로 확인, PIE 는 안 해 봄).
+- 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N3 · N4 의 전이 5개 수정, N3 의 3-1) 추가, N1 에 짧은 정의. 원리는 `JUN_Study` 의 `Graphics/005206` 4.4.
+
 > [!summary] **`Braking Deceleration Walking` 용어 설명 기록** `#plan` `#locomotion`
 - 요청: 이 용어의 설명을 알맞은 문서에 기록.
 - 판단: 원리라서 본문은 `JUN_Study` 의 `Graphics/005267` 4.1 에 두고, [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N1 에는 짧은 정의와 위치만 적었다.

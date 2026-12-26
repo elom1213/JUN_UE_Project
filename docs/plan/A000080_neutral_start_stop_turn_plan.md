@@ -162,6 +162,9 @@ tags: [unreal, locomotion, start-transition, stop-transition, turn, distance-mat
 
 **4) `Move` 상태** — 상태 안의 Blend Space Player 는 `Start Position` : 0, 상태 Details 의 **`Always Reset on Entry` ✅**. 출발 클립이 루프의 첫 프레임에 맞춰 넘어오기 때문이다(결정 ⑥).
 
+> **`Always Reset on Entry` 란** — 상태에 들어갈 때마다 안의 애니메이션을 무조건 처음부터 시작하게 하는 체크박스다. 상태를 선택 → Details → `Animation State` 에 있고 기본값은 꺼짐이다.
+> 꺼져 있어도 상태가 완전히 사라진 뒤에 다시 들어가면 처음부터 시작한다. 차이는 **아직 섞이며 사라지는 중에** 다시 들어갈 때 난다 — 끄면 이어서, 켜면 처음부터. 자세한 설명은 `JUN_Study` 의 `Graphics/005206_unreal_inertialization_node_role_with_vs_without.md` 4.4.
+
 **완료 조건** — 걷기 · 뛰기에서 발이 바닥을 쓸지 않는다. 치마 · 머리카락이 새 자세에서 튀지 않는다. **이 느낌이 마음에 들지 않으면 여기서 멈추고 결정 ① 을 다시 본다.**
 
 ### N2. `Distance` 커브 ☐
@@ -248,13 +251,23 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 |------|------|--------|
 | `Move` → `Stop` (우선순위 1) | NOT `bShouldMove` AND `bHasStopAnim` AND `GroundSpeed` > 50 | Inertialization 0.2초 |
 | `Move` → `Idle` (우선순위 2) | NOT `bShouldMove` | 지금 그대로 |
-| `Stop` → `Idle` | 클립의 남은 시간 < 0.2초 | 0.2초 |
-| `Stop` → `Move` | `bShouldMove` | 0.2초 |
+| `Stop` → `Idle` | 클립의 남은 시간 < 0.2초 | Inertialization 0.2초 |
+| `Stop` → `Move` | `bShouldMove` | Inertialization 0.2초 |
 
 - `bShouldMove` 는 속도와 입력을 함께 보므로 **키를 떼는 순간** 거짓이 된다. 속도가 아직 남은 그때가 들어갈 때다.
 - `GroundSpeed` > 50 은 살짝 톡 친 이동에서 큰 정지 동작이 나오는 것을 막는다.
 - 별칭 **`Grounded` 에 `Stop` 을 넣는다.** 빠뜨리면 멈추는 중에 점프가 안 된다 ([B000120-review](../review/B000120_jump_restart_foot_ik_blend_r1.md) 와 같은 문제).
 - `Stop` 의 끝 자세는 `Neutral_Idle` 의 첫 자세와 1cm 안에서 같아서, 끝까지 재생해도 티가 나지 않는다.
+
+#### 3-1) 나가는 전이는 모두 `Inertialization`
+
+`Stop` 과 N4 의 `Start` 에서 **나가는** 전이는 모두 `Inertialization` 으로 둔다. 전이 선을 선택 → Details → 전이의 `Logic` 항목을 `Inertialization` 으로 바꾸고 `Duration` 에 표의 시간을 넣는다.
+
+- 두 상태는 `On Become Relevant` 에서 클립을 고르고 플래그를 되돌린다. 이 함수는 상태가 **완전히 사라졌다가** 다시 나타날 때만 불린다.
+- 보통 블렌드(`Standard Blend`)로 나가면 0.2초 동안 상태가 남아 있다. 그 사이 다시 들어오면 함수가 불리지 않아 **이전에 고른 발의 클립**이 나오고, `Start` 는 `bStartFinished` 가 true 로 남아 바로 빠져나간다. `Always Reset on Entry` 를 켜도 막지 못한다.
+- `Inertialization` 은 이전 상태를 바로 끄고 자세 차이만 시간에 걸쳐 메운다. 그래서 다시 들어올 때마다 함수가 불린다.
+- 별칭 `Grounded` 를 거쳐 점프로 나가는 전이는 그대로 둔다. 착지해야 돌아오므로 섞이는 도중에 다시 들어올 일이 없다.
+- 자세 차이를 메우는 일은 AnimGraph 의 `Inertialization` 노드가 한다. 이미 있으므로 아래 6) 에서 자리만 옮긴다.
 
 **4) 상태 안** — **Sequence Evaluator** 하나. `Explicit Time` 은 `Always Dynamic`, 상태는 `Always Reset on Entry` ✅.
 
@@ -304,10 +317,11 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 | `Idle` → `Start` (우선순위 1) | `bShouldMove` AND `bHasStartAnim` AND `GroundSpeed` < 150 | Inertialization 0.15초 |
 | `Idle` → `Move` (우선순위 2) | `bShouldMove` | 지금 그대로 |
 | `Start` → `Move` | `bStartFinished` OR (`bStartIsRun` ≠ (`MaxSpeed` > 350)) | Inertialization 0.2초 |
-| `Start` → `Stop` | NOT `bShouldMove` AND `bHasStopAnim` AND `GroundSpeed` > 50 | 0.2초 |
-| `Start` → `Idle` | NOT `bShouldMove` | 0.2초 |
-| `Stop` → `Start` (우선순위 1) | `bShouldMove` AND `bHasStartAnim` AND `GroundSpeed` < 150 | 0.15초 |
+| `Start` → `Stop` | NOT `bShouldMove` AND `bHasStopAnim` AND `GroundSpeed` > 50 | Inertialization 0.2초 |
+| `Start` → `Idle` | NOT `bShouldMove` | Inertialization 0.2초 |
+| `Stop` → `Start` (우선순위 1) | `bShouldMove` AND `bHasStartAnim` AND `GroundSpeed` < 150 | Inertialization 0.15초 |
 
+- 나가는 전이가 모두 `Inertialization` 인 이유는 N3 의 [나가는 전이는 모두 `Inertialization`](#3-1-나가는-전이는-모두-inertialization).
 - **`GroundSpeed` < 150 은 꼭 넣는다.** 몽타주가 화면을 다 덮는 동안 상태기계는 멈춰 있다가, 끝나면 **`Idle` 부터 다시 시작한다**(엔진 기본값, 4장). 이 조건이 없으면 급회전이 끝나 505 로 달리는 중에 출발 동작이 튀어나온다.
 - `Start` → `Move` 의 둘째 조건은 출발하다가 `Shift` 를 누르거나 뗀 경우다.
 - 별칭 **`Grounded` 에 `Start` 도 넣는다.**
@@ -418,7 +432,7 @@ Branch: Is Valid(TurnMontage)
 | ☐ | 걷기 · 뛰기 각각 출발 → 멈춤 (`slomo 0.2`, 옆에서) | 딛은 발이 바닥에서 크게 밀리지 않는다 | 커브 모양(N2) → 속도 값(N1) 순서로 본다. 남는 미끄러짐은 A000070 P4 |
 | ☐ | `p.VisualizeMovement 1` 로 급회전 | 속도 화살표가 0 까지 줄었다가 반대로 자란다 | 줄지 않으면 루트모션이 적용되지 않은 것 — 클립의 `Enable Root Motion` |
 | ☐ | `ShowDebug Animation` | 상태가 `Idle → Start → Move → Stop → Idle` 로 바뀐다 | 건너뛰면 그 전이의 조건 · 우선순위 |
-| ☐ | 톡톡 짧게 누르기 · 빠르게 `W S W S` | 상태가 꼬이지 않고 조작이 돌아온다 | `bIsTurning` 이 true 로 남았는지 본다 |
+| ☐ | 톡톡 짧게 누르기 · 빠르게 `W S W S` | 상태가 꼬이지 않고 조작이 돌아온다 | `bIsTurning` 이 true 로 남았는지 본다. 다른 발의 멈춤 클립이 나오거나 출발 동작이 빠지면 N3 의 [나가는 전이는 모두 `Inertialization`](#3-1-나가는-전이는-모두-inertialization) |
 | ☐ | 출발 · 멈춤 · 회전 중 각각 점프와 공격 | 바로 나온다 | `Grounded` 별칭 · N5 의 6) |
 | ☐ | 벽 앞에서 급회전 · 경사에서 급회전 | 벽에 끼지 않는다 | 루트모션도 캡슐 충돌을 받는다. 심하면 회전 전에 앞을 한 번 검사 |
 | ☐ | 거울 캐릭터와 나란히 `bDistanceMatching` 켬 / 끔 | 켠 쪽의 발이 덜 미끄러진다 | 둘이 똑같으면 N3 의 [읽어 오는 단계](#2-1-스위치-읽어-오기--busedistancematching) |
@@ -484,6 +498,7 @@ Branch: Is Valid(TurnMontage)
 ## 6. 참고
 
 - `JUN_Study` 의 `Graphics/005267_stop_transition_foot_locking_plant_and_settle.md` — `Braking Deceleration Walking` 뜻 · 정지 거리 식 · Stop 전이의 원리
+- `JUN_Study` 의 `Graphics/005206_unreal_inertialization_node_role_with_vs_without.md` — `Inertialization` 의 원리 · `Always Reset on Entry`(4.4)
 - `JUN_Study` 의 `Graphics/005250_unreal_root_motion_vs_capsule_speed.md` · `005275_unreal_enable_root_motion_when_to_use.md` — 출발 · 멈춤은 캡슐이, 급회전은 루트모션이 움직이는 이유
 - `JUN_Study` 의 `Graphics/005225_unreal_game_thread_vs_worker_thread_animation.md` — Thread Safe Update · Property Access
 - Epic — [Distance Matching in Unreal Engine](https://dev.epicgames.com/documentation/en-us/unreal-engine/distance-matching-in-unreal-engine)
