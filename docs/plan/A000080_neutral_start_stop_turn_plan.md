@@ -4,7 +4,7 @@ title: 출발 · 멈춤 · 급회전 연결 작업 계획서 — 리타깃한 Ne
 type: plan
 status: 계획
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-26
 engine: UE 5.8.4
 tags: [unreal, locomotion, start-transition, stop-transition, turn, distance-matching, montage, root-motion, vivian]
 ---
@@ -196,12 +196,48 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 |------|------|------|--------------------------|
 | `AnimSet` | `Anim_WalkStop_L` · `Anim_WalkStop_R` | Anim Sequence Base | `AS_Vivian_Loco_Neutral_Walk_Stop_Fwd_L` · `_R` |
 | `AnimSet` | `Anim_RunStop_L` · `Anim_RunStop_R` | Anim Sequence Base | `AS_Vivian_Loco_Neutral_Run_Stop_Fwd_L` · `_R` |
+| `Features` | `bUseDistanceMatching` | Bool | — (만들고 채우는 법은 [읽어 오는 단계](#2-1-스위치-읽어-오기--busedistancematching)) |
 | `State` | `PredictedStopDistance` | Float | — |
 | `State` | `bHasStopAnim` | Bool | — (네 칸이 모두 채워졌나) |
 | `State` | `bInTransitionAnim` | Bool | — (출발 · 멈춤 클립 재생 중) |
 
 **2) Thread Safe Update** — `Predict Ground Movement Stop Location` → `Vector Length XY` → `PredictedStopDistance`.
 입력 6개는 **Property Access** 로 `MovementComponent` 에서 읽는다 (A000070 P3 의 2).
+
+#### 2-1) 스위치 읽어 오기 — `bUseDistanceMatching`
+
+캐릭터의 `AnimFeatures` 안에 있는 `bDistanceMatching`(이미 있는 스위치)을 템플릿으로 읽어 온다. 이 단계가 없으면 캐릭터에서 스위치를 바꿔도 애님 블푸가 모른다.
+`bFootIK` 를 `bUseFootIK` 로 읽어 온 것과 같은 방법이다 ([A000020-plan](A000020_foot_ik_control_rig_plan.md) 의 "스위치 연결").
+
+| 이름 | 어디에 있나 | 뜻 |
+|------|-------------|-----|
+| `bDistanceMatching` | 캐릭터의 `AnimFeatures` (구조체 `F_JUN_AnimFeatures`) | 사람이 켜고 끄는 **원본** |
+| `bUseDistanceMatching` | 템플릿 `ABP_Template_Humanoid` 의 변수 (이 단계에서 새로 만든다. 이름은 `bUseFootIK` 에 맞췄다) | 매 프레임 원본을 베껴 온 **사본**. `Stop` · `Start` 상태는 이것을 본다 |
+
+**만들기** — `ABP_Template_Humanoid` 를 연다.
+
+1. My Blueprint 의 Variables 옆 `+` → 이름 `bUseDistanceMatching`, 타입 Boolean, Category `Features`.
+2. 함수 `Blueprint Thread Safe Update Animation` 을 연다.
+3. 빈 곳 우클릭 → **`Property Access`**(엔진 노드. 다른 객체의 값을 작업 스레드에서도 안전하게 읽는다) → 노드의 칸을 눌러 경로 `Character` → `AnimFeatures` → `bDistanceMatching` 을 고른다.
+4. 변수 `bUseDistanceMatching` 을 그래프로 끌어다 놓고 **Set** 을 고른다.
+5. `Set bUseFootIK` 와 `Set FootIKAlpha` 사이의 실행 선을 끊고, 그 사이에 `Set bUseDistanceMatching` 을 넣어 아래처럼 잇는다.
+
+```
+실행 선 :  Set bUseFootIK           ─► Set bUseDistanceMatching
+실행 선 :  Set bUseDistanceMatching ─► Set FootIKAlpha
+값 선   :  Property Access (Character.AnimFeatures.bDistanceMatching) 의 출력 ─► Set bUseDistanceMatching 의 입력 핀
+```
+
+원본은 읽기만 하고, 바뀌는 것은 템플릿의 `bUseDistanceMatching` 뿐이다. 기본값은 건드리지 않아도 된다 — 매 프레임 덮어써진다.
+
+**켜기** — `AnimFeatures` 의 스위치는 기본이 전부 꺼짐이다. 레벨 `LVL_JUN_AnimTest` 에 놓은 캐릭터의 Details → `Debug` → `AnimFeatures` 에서 바꾼다.
+
+| 캐릭터 | `bDistanceMatching` |
+|--------|---------------------|
+| `Vivian_Play` (조작) | ✅ |
+| `Vivian_Mirror` (거울) | ✗ |
+
+**확인** — 이 단계만으로는 움직임이 달라지지 않는다. PIE 중 `ABP_Template_Humanoid` 를 열고 위쪽 디버그 대상에서 캐릭터를 골라 `bUseDistanceMatching` 값을 본다. `Vivian_Play` 는 true, `Vivian_Mirror` 는 false 여야 한다. 움직임의 차이는 아래 4) 까지 만든 뒤에 보인다.
 
 **3) 전이**
 
@@ -222,11 +258,11 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 | 함수 | 할 일 |
 |------|------|
 | `On Become Relevant` | 뛰기인가 = `GroundSpeed` > 350, 왼발인가 = `Get Curve Value`(`FootSpeed_L`) > `Get Curve Value`(`FootSpeed_R`) → 네 칸 중 하나를 `Set Sequence`. `bInTransitionAnim` = true |
-| `On Update` — 움직이는 중 | `bDistanceMatching` AND `PredictedStopDistance` > 1 → **`Distance Match to Target`** (커브 `Distance`) |
+| `On Update` — 움직이는 중 | `bUseDistanceMatching` AND `PredictedStopDistance` > 1 → **`Distance Match to Target`** (커브 `Distance`)<br>`bUseDistanceMatching` 이 꺼져 있으면 → `Advance Time` |
 | `On Update` — 캡슐이 섰다 | **`Advance Time`** — 발을 정리하는 동작이 여기서 나온다 |
 
 - 멈추기 시작할 때 `Distance Match to Target` 이 시간을 0.7초(뛰기) · 1.23초(걷기) 근처로 **바로 옮겨 준다.** 앞의 달리는 구간은 저절로 건너뛴다. 클립을 자르지 않는다.
-- `bDistanceMatching` 이 꺼져 있으면 시작 시간을 직접 넣는다 — 뛰기 0.70 · 걷기 1.25. 0 부터 틀면 캡슐이 선 뒤에도 달리는 동작이 나온다.
+- `bUseDistanceMatching` 이 꺼져 있으면 `On Become Relevant` 에서 시작 시간을 직접 넣는다 — 뛰기 0.70 · 걷기 1.25. 0 부터 틀면 캡슐이 선 뒤에도 달리는 동작이 나온다.
 - 350 은 걷기 202 와 뛰기 505 의 가운데다.
 - `bInTransitionAnim` 은 `Move` · `Idle` 의 `On Become Relevant` 에서 false 로 되돌린다.
 
@@ -278,7 +314,7 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 | 함수 | 할 일 |
 |------|------|
 | `On Become Relevant` | `bStartIsRun` = `MaxSpeed` > 350 → `Set Sequence`. 시간 0 · `bStartFinished` = false · `bInTransitionAnim` = true |
-| `On Update` | `bDistanceMatching` 이면 **`Advance Time by Distance Matching`**, 아니면 `Advance Time`. 그 뒤 `Get Accumulated Time` ≥ 나갈 시각 → `bStartFinished` = true |
+| `On Update` | `bUseDistanceMatching`(N3 의 [읽어 오는 단계](#2-1-스위치-읽어-오기--busedistancematching)에서 만든 것)이면 **`Advance Time by Distance Matching`**, 아니면 `Advance Time`. 그 뒤 `Get Accumulated Time` ≥ 나갈 시각 → `bStartFinished` = true |
 
 | `Advance Time by Distance Matching` 의 핀 | 값 |
 |------|-----|
@@ -382,7 +418,7 @@ Branch: Is Valid(TurnMontage)
 | ☐ | 톡톡 짧게 누르기 · 빠르게 `W S W S` | 상태가 꼬이지 않고 조작이 돌아온다 | `bIsTurning` 이 true 로 남았는지 본다 |
 | ☐ | 출발 · 멈춤 · 회전 중 각각 점프와 공격 | 바로 나온다 | `Grounded` 별칭 · N5 의 6) |
 | ☐ | 벽 앞에서 급회전 · 경사에서 급회전 | 벽에 끼지 않는다 | 루트모션도 캡슐 충돌을 받는다. 심하면 회전 전에 앞을 한 번 검사 |
-| ☐ | 거울 캐릭터와 나란히 `bDistanceMatching` 켬 / 끔 | 켠 쪽의 발이 덜 미끄러진다 | — |
+| ☐ | 거울 캐릭터와 나란히 `bDistanceMatching` 켬 / 끔 | 켠 쪽의 발이 덜 미끄러진다 | 둘이 똑같으면 N3 의 [읽어 오는 단계](#2-1-스위치-읽어-오기--busedistancematching) |
 
 **급회전 뒤 발이 엇갈려 섞이면** — 상태기계가 다시 시작되어 달리기 루프는 **첫 프레임부터** 재생된다. 클립에서 그 자세와 맞는 시각에 섞이도록 `End Time` 을 늘린다. 그만큼 조작이 더 묶이므로 비교해 보고 정한다.
 

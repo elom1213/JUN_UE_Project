@@ -27,6 +27,11 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-26
 
+> [!summary] **A000080 N3 에 Distance Matching 스위치 읽는 단계 추가** `#plan` `#distance-matching`
+- 요청: `bDistanceMatching` 을 템플릿으로 읽어 오는 단계를 N3 에 추가.
+- 이유: 계획서가 이 스위치를 조건으로 쓰면서 캐릭터에서 가져오는 법을 빠뜨렸다. 그대로 만들면 스위치를 바꿔도 반응이 없다.
+- 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N3 의 2-1). 템플릿 변수 `bUseDistanceMatching` 을 만들어 Thread Safe Update 에서 채우고, N3 · N4 의 조건을 이 변수로 바꿨다. 에셋은 고치지 않았다.
+
 > [!summary] **휠 줌 Z3 의 1) 점검 B000230** `#review` `#camera`
 - 요청: `BeginPlay` 의 `Set ZoomTarget` 을 맞게 했는지.
 - 결과: 맞다. 다만 변수 `ZoomMin` 의 이름 끝에 탭 문자가 들어가 있어 다시 입력해야 한다(표에서 복사할 때 들어온 것으로 보인다).
