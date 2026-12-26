@@ -27,6 +27,10 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-26
 
+> [!summary] **A000080 N3 의 4) — Sequence Evaluator 설정을 절로 풀어 쓰기** `#plan` `#locomotion`
+- 요청: "`Explicit Time` 은 `Always Dynamic`" 이 핀을 `Dynamic Value` 로 바꾸라는 뜻인지.
+- 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) 에 4-1) 을 더했다. 메뉴의 실제 이름은 `Dynamic Value` 다 (UE 5.8 소스). 빠져 있던 `Sequence` 의 `Dynamic Value` 와 `Should Loop` 끄기도 넣었다. [A000070-plan](plan/A000070_stop_transition_foot_lock_plan.md) 의 같은 표현도 고쳤다.
+
 > [!summary] **A000080 N3 의 3-2) — 별칭 `Grounded` 에 `Stop` 을 넣는 이유와 방법** `#plan` `#locomotion`
 - 요청: "빠뜨리면 멈추는 중에 점프가 안 된다" 가 이해되지 않는다.
 - 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) 에 별칭의 뜻 · 빠뜨렸을 때 보이는 것 · 체크하는 법을 절로 더했다. "점프가 안 된다" 는 부정확해서 "점프 **동작이** 나오지 않는다" 로 고쳤다.

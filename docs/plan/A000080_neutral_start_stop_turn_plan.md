@@ -419,7 +419,27 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 
 **확인** — PIE 에서 달리다가 키를 떼고, 멈추는 동작 중에 Space 를 누른다. 바로 `JumpStart` 가 나오면 된다.
 
-**4) 상태 안** — **Sequence Evaluator** 하나. `Explicit Time` 은 `Always Dynamic`, 상태는 `Always Reset on Entry` ✅.
+**4) 상태 안** — `Stop` 상태를 더블클릭해 들어가 **Sequence Evaluator** 하나를 놓고, `Pose` 를 `Output Animation Pose` 에 잇는다. 설정을 먼저 하고(4-1), 함수를 붙인다(4-2).
+
+#### 4-1) Sequence Evaluator 설정 — `Dynamic Value`
+
+**Sequence Evaluator 는** 클립에서 **지정한 시각의 포즈 한 장**을 꺼내는 엔진 노드다. Sequence Player 와 달리 시간이 저절로 흐르지 않는다. 그 시각이 `Explicit Time` 이고, 4-2) 의 함수가 매 프레임 바꿔 준다.
+
+**`Dynamic Value` 는** "이 값은 실행 중에 함수가 바꿀 수 있다" 는 표시다. 꺼져 있으면 컴파일할 때 **고정 값**으로 굳어, 함수가 바꾸려 해도 바뀌지 않고 Output Log 에 `value is not dynamic. Set it as Always Dynamic` 경고가 난다. 경고 문구의 `Always Dynamic` 이 메뉴의 `Dynamic Value` 와 같은 것이다.
+
+**노드 설정** — Sequence Evaluator 를 고르고 Details 의 `Settings` 에서 한다. `Dynamic Value` 는 값 **오른쪽 끝의 드롭다운**(`Bind` 나 `Exposed As Pin` 이라고 적힌 버튼)을 열면 있다.
+
+| 항목 | 설정 | 이유 |
+|------|------|------|
+| `Explicit Time` | `Dynamic Value` ✅<br>`Expose As Pin` 끔 | `Distance Match to Target` · `Advance Time` 이 바꾼다 |
+| `Sequence` | `Dynamic Value` ✅<br>`Expose As Pin` 끔 | `Set Sequence` 가 네 클립 중 하나를 넣는다 |
+| `Should Loop` | 끔 (기본값은 켬) | 켜 두면 `Advance Time` 이 클립 끝에서 처음으로 되돌아간다 |
+
+핀에 변수를 잇거나 `Bind` 로 묶지 않는다. 그 값이 매 프레임 다시 들어와 함수가 넣은 값을 덮는다.
+
+**상태 설정** — `LocomotionSM` 으로 나와 **`Stop` 상태 노드**를 고르고 Details 에서 `Always Reset on Entry` ✅. 위의 노드 설정과는 **다른 곳**에 있는 체크박스다.
+
+#### 4-2) 함수
 
 | 함수 | 할 일 |
 |------|------|

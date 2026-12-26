@@ -188,7 +188,7 @@ Lyra 의 발 고정 여부는 `ABP_ItemAnimLayersBase` 의 문자열에서 본 �
 - 별칭 `Grounded` 에 **`Stop` 도 넣는다.** 빠뜨리면 멈추는 중에 점프가 안 나온다 (`Land` 에서 겪은 일 — [B000120-review](../review/B000120_jump_restart_foot_ik_blend_r1.md)).
 - `Move → Stop` 전이는 `Inertialization`, 0.2초로 시작한다.
 
-**4) `Stop` 상태 안** — **Sequence Evaluator** 하나. `Explicit Time` 은 `Always Dynamic` 으로 둔다 (아니면 시간을 못 바꾼다는 경고가 난다).
+**4) `Stop` 상태 안** — **Sequence Evaluator** 하나. `Explicit Time` · `Sequence` 는 Details 에서 `Dynamic Value` 를 켠다 (아니면 시간을 못 바꾼다는 경고가 난다).
 
 | 함수 | 할 일 |
 |------|------|
