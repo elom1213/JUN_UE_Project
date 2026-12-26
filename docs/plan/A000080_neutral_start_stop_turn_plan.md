@@ -909,7 +909,7 @@ Sequence Evaluator 는 스스로 클립을 고르지도, 시간을 흘리지도 
 
 ##### ③ `bInTransitionAnim` 되돌리기
 
-새로 만들 것이 없다. `Start` 를 나가면 `Move` · `Idle` 로 갈 때는 N3 의 [③](#-bintransitionanim-되돌리기) 에서 붙인 `Loco_OnBecomeRelevant` 가 false 로 되돌리고, `Stop` 으로 갈 때는 멈춤 클립이 나오므로 true 인 채가 맞다.
+새로 만들 것이 없다. `Start` 를 나가면 `Move` · `Idle` 로 갈 때는 N3 의 [4-2)](#4-2-함수--클립-고르기와-시간-넘기기) ③ 에서 붙인 `Loco_OnBecomeRelevant` 가 false 로 되돌리고, `Stop` 으로 갈 때는 멈춤 클립이 나오므로 true 인 채가 맞다.
 
 **확인** — PIE 에서 서 있다가 걷기로, 그리고 `Shift` 를 누른 채 뛰기로 출발한다.
 
