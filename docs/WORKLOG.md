@@ -27,6 +27,11 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-27
 
+> [!summary] **A000080 N4 — `Start` 상태 안의 함수를 노드 단위로 풀어 씀** `#locomotion` `#distance-matching`
+- 요청: N4 4) 의 "할 일" 을 `Stop` 처럼 구체적으로.
+- 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N4 에 4-1) 설정 · 4-2) 함수(`Start_OnBecomeRelevant` · `Start_OnUpdate`)를 연결 순서까지 적었다.
+- 보충: `MaxSpeed` 를 채우는 단계가 없어 2-2) 를 더했다. 겹치는 전이의 우선순위(`Start` → `Stop` 1 · `Start` → `Idle` 2 · `Stop` → `Move` 2)도 표에 넣었다.
+
 > [!summary] **바운딩 박스 보기** — `JUN Debug Commands` 에 `Show Bounds` 버튼 `#debug` `#bounds`
 - 요청: 바운딩 박스를 보이게 하는 토글 버튼.
 - 한 일: 툴은 `JUN_UE` 의 A00510 v02.05. 여기서는 [CONSOLE_COMMANDS](CONSOLE_COMMANDS.md) 1장에 `ShowFlag.Bounds` 를 더했다.

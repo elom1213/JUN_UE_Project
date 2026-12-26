@@ -619,7 +619,7 @@ Sequence Evaluator 는 스스로 클립을 고르지도, 시간을 흘리지도 
 | `AnimSet` | `Anim_WalkStart` | Anim Sequence Base | `AS_Vivian_Loco_Neutral_Walk_Start_Fwd_R` |
 | `AnimSet` | `Anim_RunStart` | Anim Sequence Base | `AS_Vivian_Loco_Neutral_Run_Start_Fwd_L` |
 | `AnimSet` | `WalkStartExitTime` · `RunStartExitTime` | Float | 1.00 · 0.97 |
-| `State` | `MaxSpeed` | Float | — (Property Access : `MovementComponent.MaxWalkSpeed`) |
+| `State` | `MaxSpeed` | Float | — ([읽어 오는 단계](#2-2-최고-속도-읽어-오기--maxspeed)) |
 | `State` | `bStartIsRun` · `bStartFinished` | Bool | — |
 | `State` | `bHasStartAnim` | Bool | — (두 칸이 모두 채워졌나. [채우는 단계](#2-1-출발-클립이-있는지-적어-두기--bhasstartanim)) |
 
@@ -685,6 +685,27 @@ Sequence Evaluator 는 스스로 클립을 고르지도, 시간을 흘리지도 
 
 **확인** — PIE 중 `bHasStartAnim` 이 true 인지 본다.
 
+#### 2-2) 최고 속도 읽어 오기 — `MaxSpeed`
+
+`MaxSpeed` 는 지금 낼 수 있는 최고 속도다. `Shift` 를 누르면 505, 떼면 202 가 된다. 아래 3) 의 전이와 4) 의 함수가 "걷기인가 뛰기인가" 를 이 값으로 가른다.
+**변수만 만들고 채우지 않으면 늘 0 이다.** 그러면 뛰기로 출발해도 걷기 출발이 나온다.
+
+만드는 법은 N3 의 [2-1)](#2-1-스위치-읽어-오기--busedistancematching) 과 같다.
+
+1. `Blueprint Thread Safe Update Animation` 함수를 연다.
+2. `Property Access` 를 놓고 경로 `MovementComponent` → `Max Walk Speed` 를 고른다.
+3. 변수 `MaxSpeed` 를 끌어다 놓고 **Set** 을 고른다.
+4. 맨 끝의 `Set PredictedStopDistance` 뒤에 잇는다.
+
+```
+값 선   :  Property Access (MovementComponent.MaxWalkSpeed) 의 출력 ─► Set MaxSpeed 의 입력 핀
+실행 선 :  Set PredictedStopDistance ─► Set MaxSpeed
+```
+
+`MaxWalkSpeed` 는 읽기만 하고, 바뀌는 것은 템플릿의 `MaxSpeed` 뿐이다.
+
+**확인** — PIE 중 디버그 대상에서 캐릭터를 골라 `MaxSpeed` 를 본다. `Shift` 를 누르고 뗄 때 값이 바뀐다.
+
 **3) 전이**
 
 | 전이 | 조건 | 블렌드 |
@@ -692,11 +713,14 @@ Sequence Evaluator 는 스스로 클립을 고르지도, 시간을 흘리지도 
 | `Idle` → `Start` (우선순위 1) | `bShouldMove` AND `bHasStartAnim` AND `GroundSpeed` < 150 | Inertialization 0.15초 |
 | `Idle` → `Move` (우선순위 2) | `bShouldMove` | 지금 그대로 |
 | `Start` → `Move` ([풀이](#3-1-start--move-조건-풀이)) | `Current State Time` > 0 AND (`bStartFinished` OR (`bStartIsRun` ≠ (`MaxSpeed` > 350))) | Inertialization 0.2초 |
-| `Start` → `Stop` | NOT `bShouldMove` AND `bHasStopAnim` AND `GroundSpeed` > 50 | Inertialization 0.2초 |
-| `Start` → `Idle` | NOT `bShouldMove` | Inertialization 0.2초 |
+| `Start` → `Stop` (우선순위 1) | NOT `bShouldMove` AND `bHasStopAnim` AND `GroundSpeed` > 50 | Inertialization 0.2초 |
+| `Start` → `Idle` (우선순위 2) | NOT `bShouldMove` | Inertialization 0.2초 |
 | `Stop` → `Start` (우선순위 1) | `bShouldMove` AND `bHasStartAnim` AND `GroundSpeed` < 150 | Inertialization 0.15초 |
+| `Stop` → `Move` (**우선순위 2 로 바꾼다**) | `bShouldMove` (N3 에서 만든 그대로) | Inertialization 0.2초 |
 
 - 나가는 전이가 모두 `Inertialization` 인 이유는 N3 의 [나가는 전이는 모두 `Inertialization`](#3-1-나가는-전이는-모두-inertialization).
+- **우선순위가 적힌 전이는 모두 직접 넣는다.** 새 전이의 기본값은 1 이라, 바꾸지 않으면 조건이 겹치는 두 전이가 함께 1 이 된다. N3 에서 `Stop` 에 들어가지 않던 것과 같은 문제다 ([B000240-review](../review/B000240_neutral_stop_n3_r1.md)).
+- `Start` → `Stop` 은 **멈춤** 클립이 필요하므로 `bHasStopAnim` 이고, 속도가 50 보다 **클 때**다. `Idle` → `Start` 를 복사해서 만들었으면 `bHasStartAnim` 과 `<` 가 남아 있지 않은지 본다.
 - **`GroundSpeed` < 150 은 꼭 넣는다.** 몽타주가 화면을 다 덮는 동안 상태기계는 멈춰 있다가, 끝나면 **`Idle` 부터 다시 시작한다**(엔진 기본값, 4장). 이 조건이 없으면 급회전이 끝나 505 로 달리는 중에 출발 동작이 튀어나온다.
 - `Start` → `Move` 의 `bStartIsRun` ≠ (`MaxSpeed` > 350) 은 **출발하는 도중에 `Shift` 를 누르거나 뗀 경우**를 잡는다. 이유와 연결은 아래 [3-1)](#3-1-start--move-조건-풀이).
 - 별칭 **`Grounded` 에 `Start` 도 넣는다.** 이유와 방법은 N3 의 [3-2)](#3-2-별칭-grounded-에-stop-넣기) 와 같다.
@@ -758,20 +782,144 @@ Sequence Evaluator 는 스스로 클립을 고르지도, 시간을 흘리지도 
 
 > 검사 순서는 UE 5.8 소스(`AnimNode_StateMachine.cpp` 의 `Update_AnyThread`)에서 읽었다. `Start` 를 만들기 전이라 PIE 로는 아직 확인하지 않았다 (2026-12-27).
 
-**4) 상태 안** — Sequence Evaluator. 노드 설정은 N3 의 [4-1)](#4-1-sequence-evaluator-설정--dynamic-value), 함수를 만들어 붙이는 법은 N3 의 [4-2)](#4-2-함수--클립-고르기와-시간-넘기기) 와 같다.
+**4) 상태 안** — `Start` 상태를 더블클릭해 들어가 **Sequence Evaluator** 하나를 놓고, `Pose` 를 `Output Animation Pose` 에 잇는다. 설정을 먼저 하고(4-1), 함수를 붙인다(4-2).
 
-| 함수 | 할 일 |
-|------|------|
-| `On Become Relevant` | `bStartIsRun` = `MaxSpeed` > 350 → `Set Sequence`. 시간 0 · `bStartFinished` = false · `bInTransitionAnim` = true |
-| `On Update` | `bUseDistanceMatching`(N3 의 [읽어 오는 단계](#2-1-스위치-읽어-오기--busedistancematching)에서 만든 것)이면 **`Advance Time by Distance Matching`**, 아니면 `Advance Time`. 그 뒤 `Get Accumulated Time` ≥ 나갈 시각 → `bStartFinished` = true |
+#### 4-1) `Start` 의 노드 · 상태 설정
 
-| `Advance Time by Distance Matching` 의 핀 | 값 |
-|------|-----|
-| `Distance Traveled` | `GroundSpeed` × `Delta Time` |
-| `Distance Curve Name` | `Distance` |
-| `Play Rate Clamp` | X : 0.75<br>Y : 1.5 |
+뜻과 자리는 N3 의 [4-1)](#4-1-sequence-evaluator-설정--dynamic-value) 과 같다. 값만 다시 적는다.
 
-기본값 1.25 로는 가속 1000 에서 클립이 캡슐보다 뒤처진다. 그래서 1.5 로 넓힌다.
+| 어디서 | 항목 | 설정 |
+|--------|------|------|
+| Sequence Evaluator | `Explicit Time` | `Dynamic Value` ✅<br>`Expose As Pin` 끔 |
+| Sequence Evaluator | `Sequence` | `Dynamic Value` ✅<br>`Expose As Pin` 끔 |
+| Sequence Evaluator | `Should Loop` | 끔 (기본값은 켬) |
+| `LocomotionSM` 의 `Start` 상태 노드 | `Always Reset on Entry` | ✅ |
+
+#### 4-2) `Start` 의 함수 — 클립 고르기와 시간 넘기기
+
+`Stop` 처럼 Sequence Evaluator 에 함수 두 개를 붙인다. 만드는 법(`Create Binding`)과 입력 핀 `Context` · `Node` 는 N3 의 [4-2)](#4-2-함수--클립-고르기와-시간-넘기기) 와 같다. 이름은 이 계획에서 붙였다.
+
+| 함수 | 엔진이 부르는 때 | 할 일 |
+|------|------------------|-------|
+| `Start_OnBecomeRelevant` (`On Become Relevant`) | `Start` 에 **들어올 때 한 번** | 걷기 · 뛰기 클립 중 **하나를 고르고** 시각을 0 으로 둔다 |
+| `Start_OnUpdate` (`On Update`) | `Start` 에 있는 동안 **매 프레임** | 시각을 앞으로 옮기고, **다 봤는지** 적는다 |
+
+**`Stop` 과 다른 점**
+
+| | `Stop` | `Start` |
+|---|---|---|
+| 클립 고르기 | 네 칸 (걷기 · 뛰기 × 왼발 · 오른발) | 두 칸 (걷기 · 뛰기). 서 있다가 출발하므로 발을 따질 필요가 없다 |
+| 걷기 · 뛰기를 가르는 값 | `GroundSpeed` (지금 속도) | `MaxSpeed` (낼 수 있는 최고 속도). 출발할 때 지금 속도는 0 에 가깝다 |
+| 시작 시각 | 0.70 · 1.25초 | 0초 |
+| 시각을 옮기는 기준 | 멈출 때까지 **남은** 거리 | 이번 프레임에 **움직인** 거리 |
+| 나가는 때 | 전이가 클립의 남은 시간을 본다 | 함수가 `bStartFinished` 를 켠다 |
+
+**새로 나오는 노드** — 모두 엔진 노드다. 나머지(`Convert to Sequence Evaluator` · `Select` · `Set Sequence` · `Set Explicit Time` · `Advance Time`)는 N3 의 4-2) 표에 있다.
+
+| 노드 | 하는 일 |
+|------|---------|
+| `Get Delta Time` | `Context` 에서 지난 프레임부터 흐른 시간(초)을 꺼낸다 |
+| `Advance Time by Distance Matching` | 캐릭터가 움직인 거리만큼 **클립도 움직인 시각까지** `Explicit Time` 을 옮긴다. 클립의 `Distance` 커브를 읽는다 |
+| `Get Accumulated Time` | Sequence Evaluator 의 지금 시각(`Explicit Time`)을 읽는다 |
+
+##### ① `Start_OnBecomeRelevant` — 클립 고르기
+
+"지금 뛰기인가" 하나만 묻는다. `MaxSpeed` > 350 이면 뛰기다. 이 답을 세 곳에 쓴다 — `bStartIsRun` 에 적어 두고([3-1)](#3-1-start--move-조건-풀이) 의 전이가 본다), 클립을 고르고, ② 에서 나갈 시각을 고른다.
+
+```
+값 선   :  Get MaxSpeed ─► Greater 의 위 핀               (아래 핀 : 350)      → "뛰기인가"
+값 선   :  Greater 의 출력 ─► Set bStartIsRun 의 입력 핀
+
+값 선   :  Greater 의 출력 ─► Select 의 Index
+값 선   :  Get Anim_WalkStart ─► Select 의 False
+값 선   :  Get Anim_RunStart  ─► Select 의 True
+
+값 선   :  함수 입력 Node ─► Convert to Sequence Evaluator 의 Node
+값 선   :  Convert 의 Sequence Evaluator ─► Set Sequence 의 Sequence Evaluator
+값 선   :  Convert 의 Sequence Evaluator ─► Set Explicit Time 의 Sequence Evaluator
+값 선   :  Select 의 Return Value ─► Set Sequence 의 Sequence
+
+실행 선 :  함수 시작 ─► Set bStartIsRun
+실행 선 :  Set bStartIsRun ─► Set bStartFinished (false)
+실행 선 :  Set bStartFinished ─► Set bInTransitionAnim (true)
+실행 선 :  Set bInTransitionAnim ─► Set Sequence
+실행 선 :  Set Sequence ─► Set Explicit Time
+```
+
+직접 적는 값:
+
+- `Set Explicit Time` 의 `Time` : 0.0
+- `Set bStartFinished` 의 체크박스 : 끔 (false)
+- `Set bInTransitionAnim` 의 체크박스 : 켬 (true)
+
+읽기만 하는 것은 `MaxSpeed` 와 클립 두 칸이고, 바뀌는 것은 변수 세 개와 Sequence Evaluator 의 클립 · 시각이다.
+
+##### ② `Start_OnUpdate` — 시각 옮기고, 다 봤는지 적기
+
+**하는 일은 둘이고, 순서대로 한다.**
+
+**첫째, 시각을 옮긴다.** 스위치에 따라 노드가 갈린다.
+
+| 스위치 `bUseDistanceMatching` | `Branch` | 쓰는 노드 | 화면에 보이는 것 |
+|------|----------|-----------|-------------------|
+| 켜짐 | True | `Advance Time by Distance Matching` | 몸이 나아간 만큼만 클립이 나아간다. 발이 땅에 붙는다 |
+| 꺼짐 | False | `Advance Time` | 보통 속도로 재생. 발이 조금 미끄러질 수 있다 |
+
+**둘째, 다 봤는지 적는다.** 클립의 지금 시각이 나갈 시각에 닿았으면 `bStartFinished` 가 true 가 된다. 나갈 시각은 2) 의 변수다 — 걷기 `WalkStartExitTime` 1.00초, 뛰기 `RunStartExitTime` 0.97초. 이때 클립의 발이 `Move` 루프의 시작과 맞는다.
+
+```
+값 선   :  Get bUseDistanceMatching ─► Branch 의 Condition
+
+값 선   :  함수 입력 Node ─► Convert to Sequence Evaluator 의 Node
+값 선   :  Convert 의 Sequence Evaluator ─► Advance Time by Distance Matching 의 Sequence Evaluator
+값 선   :  함수 입력 Context ─► Advance Time by Distance Matching 의 Update Context
+값 선   :  함수 입력 Context ─► Get Delta Time 의 Context
+값 선   :  Get GroundSpeed ─► Multiply 의 위 핀
+값 선   :  Get Delta Time 의 Return Value ─► Multiply 의 아래 핀                → "이번 프레임에 움직인 거리"
+값 선   :  Multiply 의 출력 ─► Advance Time by Distance Matching 의 Distance Traveled
+
+값 선   :  Convert 의 Sequence Evaluator ─► Advance Time 의 Sequence Evaluator
+값 선   :  함수 입력 Context ─► Advance Time 의 Update Context
+
+값 선   :  Get bStartIsRun ─► Select 의 Index
+값 선   :  Get WalkStartExitTime ─► Select 의 False
+값 선   :  Get RunStartExitTime  ─► Select 의 True                              → "나갈 시각"
+값 선   :  Convert 의 Sequence Evaluator ─► Get Accumulated Time 의 Sequence Evaluator
+값 선   :  Get Accumulated Time 의 Return Value ─► Greater Equal 의 위 핀
+값 선   :  Select 의 Return Value ─► Greater Equal 의 아래 핀                   → "다 봤나"
+값 선   :  Greater Equal 의 출력 ─► Set bStartFinished 의 입력 핀
+
+실행 선 :  함수 시작 ─► Branch
+실행 선 :  Branch 의 True ─► Advance Time by Distance Matching
+실행 선 :  Branch 의 False ─► Advance Time
+실행 선 :  Advance Time by Distance Matching ─► Set bStartFinished
+실행 선 :  Advance Time ─► Set bStartFinished
+```
+
+직접 적는 값:
+
+- `Advance Time by Distance Matching` 의 `Distance Curve Name` : `Distance`
+- `Advance Time by Distance Matching` 의 `Play Rate Clamp` X : 0.75
+- `Advance Time by Distance Matching` 의 `Play Rate Clamp` Y : 1.5
+- `Advance Time` 의 `Play Rate` : 1.0
+
+- **`Set bStartFinished` 는 하나만 두고 두 실행 선을 함께 꽂는다.** 시각을 옮긴 **뒤에** 검사해야 이번 프레임의 시각을 본다.
+- 여기서는 `Greater` 가 아니라 `Greater Equal`(`>=`)을 쓴다. 매 프레임 결과를 그대로 적으므로 `Branch` 로 나눌 필요가 없다.
+- **`Play Rate Clamp`** 는 클립이 빨라지고 느려지는 한계다. 기본값 1.25 로는 가속 1000 에서 클립이 캡슐보다 뒤처진다. 그래서 1.5 로 넓힌다.
+
+##### ③ `bInTransitionAnim` 되돌리기
+
+새로 만들 것이 없다. `Start` 를 나가면 `Move` · `Idle` 로 갈 때는 N3 의 [③](#-bintransitionanim-되돌리기) 에서 붙인 `Loco_OnBecomeRelevant` 가 false 로 되돌리고, `Stop` 으로 갈 때는 멈춤 클립이 나오므로 true 인 채가 맞다.
+
+**확인** — PIE 에서 서 있다가 걷기로, 그리고 `Shift` 를 누른 채 뛰기로 출발한다.
+
+| 보이는 것 | 볼 곳 |
+|-----------|-------|
+| 한 자세로 굳어 있다 | 4-1) 의 `Dynamic Value`. Output Log 의 `value is not dynamic` 경고 |
+| 뛰기로 출발해도 걷기 출발이 나온다 | [2-2)](#2-2-최고-속도-읽어-오기--maxspeed) 의 `MaxSpeed` 가 0 인지 본다 |
+| 출발 동작이 끝나도 `Move` 로 넘어가지 않는다 | `WalkStartExitTime` · `RunStartExitTime` 과 `Set bStartFinished` 의 실행 선 |
+| `Move` 로 너무 일찍 넘어간다 | `ABP_Vivian` 의 나갈 시각이 0 인지, [3-1)](#3-1-start--move-조건-풀이) 의 `Current State Time` > 0 이 있는지 |
+| `Start` 에 들어가지 않는다 | 2-1) 의 `bHasStartAnim` 과 3) 의 전이 · 우선순위 |
 
 **완료 조건** — 서 있다가 걷기 · 뛰기로 출발할 때 발을 내딛는 동작이 보이고, 루프로 넘어갈 때 발이 바뀌지 않는다. 톡 치듯 짧게 눌러도 이상한 자세로 멈추지 않는다.
 
