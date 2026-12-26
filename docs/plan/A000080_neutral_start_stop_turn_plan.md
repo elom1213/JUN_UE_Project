@@ -691,15 +691,72 @@ Sequence Evaluator 는 스스로 클립을 고르지도, 시간을 흘리지도 
 |------|------|--------|
 | `Idle` → `Start` (우선순위 1) | `bShouldMove` AND `bHasStartAnim` AND `GroundSpeed` < 150 | Inertialization 0.15초 |
 | `Idle` → `Move` (우선순위 2) | `bShouldMove` | 지금 그대로 |
-| `Start` → `Move` | `bStartFinished` OR (`bStartIsRun` ≠ (`MaxSpeed` > 350)) | Inertialization 0.2초 |
+| `Start` → `Move` ([풀이](#3-1-start--move-조건-풀이)) | `Current State Time` > 0 AND (`bStartFinished` OR (`bStartIsRun` ≠ (`MaxSpeed` > 350))) | Inertialization 0.2초 |
 | `Start` → `Stop` | NOT `bShouldMove` AND `bHasStopAnim` AND `GroundSpeed` > 50 | Inertialization 0.2초 |
 | `Start` → `Idle` | NOT `bShouldMove` | Inertialization 0.2초 |
 | `Stop` → `Start` (우선순위 1) | `bShouldMove` AND `bHasStartAnim` AND `GroundSpeed` < 150 | Inertialization 0.15초 |
 
 - 나가는 전이가 모두 `Inertialization` 인 이유는 N3 의 [나가는 전이는 모두 `Inertialization`](#3-1-나가는-전이는-모두-inertialization).
 - **`GroundSpeed` < 150 은 꼭 넣는다.** 몽타주가 화면을 다 덮는 동안 상태기계는 멈춰 있다가, 끝나면 **`Idle` 부터 다시 시작한다**(엔진 기본값, 4장). 이 조건이 없으면 급회전이 끝나 505 로 달리는 중에 출발 동작이 튀어나온다.
-- `Start` → `Move` 의 둘째 조건은 출발하다가 `Shift` 를 누르거나 뗀 경우다.
+- `Start` → `Move` 의 `bStartIsRun` ≠ (`MaxSpeed` > 350) 은 **출발하는 도중에 `Shift` 를 누르거나 뗀 경우**를 잡는다. 이유와 연결은 아래 [3-1)](#3-1-start--move-조건-풀이).
 - 별칭 **`Grounded` 에 `Start` 도 넣는다.** 이유와 방법은 N3 의 [3-2)](#3-2-별칭-grounded-에-stop-넣기) 와 같다.
+
+#### 3-1) `Start` → `Move` 조건 풀이
+
+`Start` 를 떠나 `Move`(걷기 · 뛰기 루프)로 가는 때는 둘이다.
+
+| 조건 | 뜻 |
+|------|-----|
+| `bStartFinished` | 출발 클립을 **다 봤다.** 보통은 이쪽으로 나간다 |
+| `bStartIsRun` ≠ (`MaxSpeed` > 350) | 출발 클립이 **지금 속도와 맞지 않게 됐다.** 끝까지 보지 않고 바로 나간다 |
+
+**둘째 조건이 필요한 이유** — 걷기 출발 클립과 뛰기 출발 클립 중 무엇을 틀지는 `Start` 에 **들어갈 때 한 번만** 정한다. 그런데 `Shift` 는 그 뒤에도 바뀔 수 있다. 식의 양쪽은 **같은 질문을 다른 때에 한 것**이다.
+
+| 식의 부분 | 언제 정해지나 | 뜻 |
+|-----------|----------------|-----|
+| `bStartIsRun` | `Start` 에 들어갈 때 한 번 (아래 4) 의 `On Become Relevant`) | **지금 틀고 있는 클립**이 뛰기 출발인가 |
+| `MaxSpeed` > 350 | 매 프레임 | **지금 `Shift` 상태**가 뛰기인가 |
+
+`≠` 는 두 값이 **다를 때** true 다. 다르다는 것은 들어간 뒤에 `Shift` 가 바뀌었다는 뜻이다.
+
+| 들어갈 때 | 지금 | `bStartIsRun` | `MaxSpeed` > 350 | `≠` | 결과 |
+|-----------|------|----------------|--------------------|-----|------|
+| 걷기 | 걷기 | false | false | false | 걷기 출발을 계속 본다 |
+| 뛰기 | 뛰기 | true | true | false | 뛰기 출발을 계속 본다 |
+| 걷기 | **뛰기** (`Shift` 누름) | false | true | **true** | `Move` 로 |
+| 뛰기 | **걷기** (`Shift` 뗌) | true | false | **true** | `Move` 로 |
+
+**이 조건이 없으면** 맞지 않는 클립을 끝까지 튼다. 재생 속도를 이동 거리에 맞춰도 `Play Rate Clamp`(0.75 ~ 1.5배, 아래 4)) 때문에 따라잡지 못한다.
+
+- 걷다가 `Shift` 를 누름 : 몸은 505 까지 빨라지는데, 걷기 클립은 1.5배로 틀어도 약 300 이다 → **발이 미끄러진다**
+- 뛰다가 `Shift` 를 뗌 : 몸은 202 로 느려지는데, 뛰기 클립은 0.75배로 틀어도 약 380 이다 → **발만 빨리 구른다**
+
+`Move` 의 블렌드 스페이스는 매 프레임 실제 속도에 맞추므로, 바로 넘기면 해결된다.
+
+- **350** 은 걷기 202 와 뛰기 505 의 가운데쯤 값이다. `On Become Relevant` 에서 쓰는 숫자와 **반드시 같아야 한다.** 다르면 들어가자마자 두 값이 어긋날 수 있다.
+- `GroundSpeed` 가 아니라 `MaxSpeed` 를 보는 이유 : 출발할 때는 실제 속도가 0 에 가까워 뛰기도 걷기로 보인다. `MaxSpeed` 는 낼 수 있는 최고 속도라 `Shift` 상태를 바로 알려 준다.
+
+**`Current State Time` > 0 을 함께 묶는 이유** — `Current State Time` 은 지금 상태에 들어온 뒤 흐른 시간(초)을 주는 엔진 노드다. **들어온 그 프레임에는 0** 이다.
+엔진은 `Start` 에 들어온 바로 그 프레임에 나가는 전이까지 검사하고, `On Become Relevant` 는 **그 뒤에** 부른다. 그 순간 `bStartFinished` 와 `bStartIsRun` 에는 **지난번 출발 때의 값**이 남아 있다.
+지난 출발을 끝까지 봤다면 `bStartFinished` 가 true 라서, **두 번째 출발부터 `Start` 를 건너뛰고** `Move` 로 가 버린다. 첫 프레임만 막으면 다음 프레임에는 새 값이 들어 있다.
+
+**연결** — `Start` → `Move` 전이의 그래프 안. 모두 엔진 노드이고, 변수는 읽기만 한다. `Current State Time` 은 전이 그래프에서 검색하면 상태기계 이름이 붙어 나온다.
+
+```
+값 선   :  Get MaxSpeed ─► Greater ① 의 위 핀                (아래 핀 : 350)   → "지금 뛰기인가"
+값 선   :  Get bStartIsRun ─► Not Equal (Boolean) 의 위 핀
+값 선   :  Greater ① 의 출력 ─► Not Equal (Boolean) 의 아래 핀                 → "Shift 가 바뀌었나"
+값 선   :  Get bStartFinished ─► OR Boolean 의 위 핀
+값 선   :  Not Equal (Boolean) 의 출력 ─► OR Boolean 의 아래 핀                → "나갈 이유가 있나"
+값 선   :  Current State Time ─► Greater ② 의 위 핀          (아래 핀 : 0)     → "첫 프레임이 아닌가"
+값 선   :  Greater ② 의 출력 ─► AND Boolean 의 위 핀
+값 선   :  OR Boolean 의 출력 ─► AND Boolean 의 아래 핀
+값 선   :  AND Boolean 의 출력 ─► Result 의 Can Enter Transition
+```
+
+**확인** — 걷기로 출발하자마자 `Shift` 를 누르면 바로 뛰기 루프로 넘어간다. 섰다가 출발하기를 **두 번 이상** 되풀이해도 매번 출발 동작이 나온다.
+
+> 검사 순서는 UE 5.8 소스(`AnimNode_StateMachine.cpp` 의 `Update_AnyThread`)에서 읽었다. `Start` 를 만들기 전이라 PIE 로는 아직 확인하지 않았다 (2026-12-27).
 
 **4) 상태 안** — Sequence Evaluator. 노드 설정은 N3 의 [4-1)](#4-1-sequence-evaluator-설정--dynamic-value), 함수를 만들어 붙이는 법은 N3 의 [4-2)](#4-2-함수--클립-고르기와-시간-넘기기) 와 같다.
 

@@ -27,6 +27,11 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-27
 
+> [!summary] **A000080 N4 — `Start` → `Move` 조건 풀이** `#locomotion` `#state-machine`
+- 요청: `bStartIsRun` ≠ (`MaxSpeed` > 350) 이 왜 있는지 설명이 없으면 추가.
+- 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N4 에 3-1) 을 더했다. 출발하는 도중에 `Shift` 가 바뀌어 클립과 속도가 어긋난 경우를 잡는 조건이다.
+- 찾은 것: 들어온 프레임에는 지난번 출발의 값이 남아 있어 두 번째 출발부터 `Start` 를 건너뛸 수 있다. `Current State Time` > 0 을 조건에 더했다 (엔진 소스로 확인, PIE 는 `Start` 를 만든 뒤).
+
 > [!summary] **A000080 N4 2-1) `bHasStartAnim` 을 루프로 만드는 방법 추가** `#locomotion` `#animation-blueprint`
 - 요청: `AND Boolean` 대신 루프로 만들었다. 정상인지 확인하고, 정상이면 그 방법도 문서에.
 - 확인: 연결이 맞고, PIE 에서 칸을 비워 보면 하나라도 비었을 때만 false 가 된다. `bHasStopAnim` 에는 영향이 없다.
