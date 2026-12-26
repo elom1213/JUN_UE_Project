@@ -27,6 +27,10 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-26
 
+> [!summary] **A000080 N3 의 4-2) — 시작 시각 0.70 · 1.25 의 뜻 보충** `#plan` `#locomotion`
+- 요청: 두 값이 재생 배율로 읽힌다. 왜 그 값인지.
+- 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) 에 배율이 아니라 클립 안의 위치(초)라는 것과, 캡슐의 정지 거리와 `Distance` 커브 값을 비교한 표를 더했다.
+
 > [!summary] **A000080 N3 의 4-2) — `Stop` 의 두 함수를 노드 단위로 풀어 쓰기** `#plan` `#locomotion` `#distance-matching`
 - 요청: 표의 "할 일" 이 `Create Binding` 으로 만든 함수 안에서 할 작업이 맞는지, 그리고 더 자세한 설명.
 - 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) 의 4-2) 를 함수 만들기 → 클립 고르기 → 시각 옮기기 → `bInTransitionAnim` 되돌리기 → 확인 순서로 다시 썼다. 시작 시각은 스위치와 상관없이 늘 넣도록 단순하게 바꿨다. 노드와 핀은 UE 5.8 소스로 확인했고 PIE 는 안 해 봤다.

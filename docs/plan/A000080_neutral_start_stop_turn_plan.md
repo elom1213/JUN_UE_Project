@@ -515,7 +515,7 @@ Sequence Evaluator 는 스스로 클립을 고르지도, 시간을 흘리지도 
 값 선   :  Convert 의 Sequence Evaluator ─► Set Sequence 의 Sequence Evaluator
 값 선   :  Convert 의 Sequence Evaluator ─► Set Explicit Time 의 Sequence Evaluator
 값 선   :  Select C 의 Return Value ─► Set Sequence 의 Sequence
-값 선   :  Greater ① 의 출력 ─► Select D 의 Index          (False : 1.25 / True : 0.70)
+값 선   :  Greater ① 의 출력 ─► Select D 의 Index          (False : 1.25초 / True : 0.70초 — 시작 시각)
 값 선   :  Select D 의 Return Value ─► Set Explicit Time 의 Time
 
 실행 선 :  함수 시작 ─► Set bInTransitionAnim (true)
@@ -525,6 +525,13 @@ Sequence Evaluator 는 스스로 클립을 고르지도, 시간을 흘리지도 
 
 - `Select D` 의 칸이 숫자로 바뀌지 않으면 `Return Value` 를 `Time` 에 먼저 잇는다.
 - **시작 시각을 0 으로 두지 않는 이유** — 멈춤 클립의 앞부분은 아직 달리는 구간이다. 0 부터 틀면 캡슐이 선 뒤에도 달린다. 뛰기 0.70초 · 걷기 1.25초가 멈추기 시작하는 곳이다.
+- **0.70 과 1.25 는 재생 속도(배율)가 아니라 클립 안의 위치(초)다.** 재생 속도는 ② 의 `Advance Time` 에 있는 `Play Rate` 이고 1.0 이다. 캡슐이 멈추기까지 갈 거리와 클립에 남은 거리(`Distance` 커브)가 비슷한 시각을 골랐다.
+
+| | 캡슐이 멈출 때까지 가는 거리 | 시작 시각 | 그 시각에 클립에 남은 거리 |
+|---|---|---|---|
+| 걷기 | 20cm | 1.25초 | `_L` : 22cm<br>`_R` : 32cm |
+| 뛰기 | 64cm | 0.70초 | `_L` · `_R` : 71cm |
+
 - Distance Matching 이 켜져 있으면 바로 뒤의 `On Update` 가 남은 거리에 맞는 시각으로 다시 옮긴다. 그래서 켜짐 · 꺼짐을 나누지 않고 늘 넣는다.
 - `bInTransitionAnim` 은 "출발 · 멈춤 클립이 나오는 중" 이라는 표시다. 아래 5) 가 이 값을 보고 보폭 보정을 끈다.
 
