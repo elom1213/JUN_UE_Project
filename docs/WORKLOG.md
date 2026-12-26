@@ -27,6 +27,11 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-26
 
+> [!summary] **A000080 N3 의 2-2) — `bHasStopAnim` 검사를 `For Each Loop` 로** `#plan` `#locomotion`
+- 요청: 멈춤 클립 네 칸을 루프로 검사하고 싶다. 템플릿도 그렇게 만드는 중이다.
+- 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N3 의 2-2) 를 `Make Array` → `For Each Loop` → `Branch` 로 다시 쓰고 자주 하는 실수를 더했다. N4 의 `bHasStartAnim` 은 루프의 `Completed` 에 잇는다.
+- 에디터에서 본 것: `ABP_Vivian` 의 `Anim_WalkStop_L` · `Anim_WalkStop_R` 에 `Walk_Start` 클립이 들어 있다. 빈 칸 검사로는 걸리지 않아 계획서에 주의를 적었다.
+
 > [!summary] **A000080 — `bHasStopAnim` · `bHasStartAnim` 채우는 단계 추가** `#plan` `#locomotion`
 - 요청: 두 변수를 채우는 단계를 추가. 계획서에 변수만 있고 값을 넣는 법이 없어, 그대로 만들면 `Stop` · `Start` 에 들어가지 않는다.
 - 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N3 의 2-2) 와 N4 의 2-1). 클립 칸은 게임 중에 바뀌지 않으므로 `Event Blueprint Initialize Animation` 에서 한 번만 계산한다.

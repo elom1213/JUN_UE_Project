@@ -312,36 +312,61 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 
 클립 칸은 게임 중에 바뀌지 않는다. 그래서 매 프레임이 아니라 **시작할 때 한 번만** 계산한다.
 
-**쓰는 노드** — 둘 다 엔진 노드다.
+**방법** — 네 칸을 배열 하나로 묶고, 루프로 하나씩 검사한다. **"모두 있다(true)" 로 시작해서, 빈 칸을 만나면 false 로 바꾼다.** 빈 칸이 하나도 없으면 true 가 그대로 남는다.
+
+**쓰는 노드** — 모두 엔진 노드다.
 
 | 노드 | 하는 일 |
 |------|---------|
+| `Make Array` | 값 여러 개를 배열 하나로 묶는다. `Add pin` 으로 입력을 4개로 늘린다 |
+| `For Each Loop` | 배열의 값을 하나씩 꺼내며 `Loop Body` 를 그 수만큼 실행한다. **다 돌면 `Completed` 를 한 번** 실행한다. 꺼낸 값은 `Array Element`, 몇 번째인지는 `Array Index`(0부터) |
 | `Is Valid` | 칸이 채워져 있으면 true. 검색하면 같은 이름이 둘 나온다 — **실행 핀이 없고 Bool 을 내보내는 것**을 고른다 |
-| `AND Boolean` | 들어온 값이 모두 true 일 때만 true. `Add pin` 으로 입력을 4개로 늘린다 |
+| `Branch` | `Condition` 이 true 면 `True`, false 면 `False` 쪽 실행 선으로 간다 |
 
 **만들기** — `ABP_Template_Humanoid` 의 **Event Graph** 에서 한다 (위 2) · 2-1) 의 함수가 아니다).
 
 1. 변수 `bHasStopAnim` 이 없으면 만든다 — 타입 Boolean, Category `State`.
 2. `Anim_WalkStop_L` · `Anim_WalkStop_R` · `Anim_RunStop_L` · `Anim_RunStop_R` 을 끌어다 놓고 각각 **Get** 을 고른다.
-3. `Is Valid` 를 네 개, `AND Boolean` 을 하나 놓는다.
-4. 변수 `bHasStopAnim` 을 끌어다 놓고 **Set** 을 고른다.
-5. `Event Blueprint Initialize Animation` 의 마지막 노드인 `Set MovementComponent` 뒤에 아래처럼 잇는다.
+3. `Make Array` · `For Each Loop` · `Is Valid` · `Branch` 를 하나씩 놓는다.
+4. 변수 `bHasStopAnim` 을 끌어다 놓고 **Set** 을 고른다. 이것을 **두 개** 만든다.
+   - `Set ①` 의 체크박스 : 켬 (true)
+   - `Set ②` 의 체크박스 : 끔 (false)
+5. `Event Blueprint Initialize Animation` 의 `Set MovementComponent` 뒤에 아래처럼 잇는다. `Set MovementComponent` 가 이미 `For Each Loop` 에 바로 이어져 있으면, 그 사이에 `Set ①` 을 끼운다.
 
 ```
-값 선   :  Get Anim_WalkStop_L ─► Is Valid ① 의 Object
-값 선   :  Get Anim_WalkStop_R ─► Is Valid ② 의 Object
-값 선   :  Get Anim_RunStop_L  ─► Is Valid ③ 의 Object
-값 선   :  Get Anim_RunStop_R  ─► Is Valid ④ 의 Object
-값 선   :  Is Valid ① ~ ④ 의 Return Value ─► AND Boolean 의 입력 핀 4개 (하나씩)
-값 선   :  AND Boolean 의 출력 ─► Set bHasStopAnim 의 입력 핀
-실행 선 :  Set MovementComponent ─► Set bHasStopAnim
+값 선   :  Get Anim_WalkStop_L ─► Make Array 의 [0]
+값 선   :  Get Anim_WalkStop_R ─► Make Array 의 [1]
+값 선   :  Get Anim_RunStop_L  ─► Make Array 의 [2]
+값 선   :  Get Anim_RunStop_R  ─► Make Array 의 [3]
+값 선   :  Make Array 의 Array ─► For Each Loop 의 Array
+값 선   :  For Each Loop 의 Array Element ─► Is Valid 의 Object
+값 선   :  Is Valid 의 Return Value ─► Branch 의 Condition
+
+실행 선 :  Set MovementComponent ─► Set ① bHasStopAnim (true)
+실행 선 :  Set ① ─► For Each Loop 의 Exec
+실행 선 :  For Each Loop 의 Loop Body ─► Branch
+실행 선 :  Branch 의 False ─► Set ② bHasStopAnim (false)
 ```
 
-클립 칸은 읽기만 하고, 바뀌는 것은 `bHasStopAnim` 뿐이다.
+- `Branch` 의 `True` 와 `Set ②` 의 뒤는 **비워 둔다.** 루프가 알아서 다음 칸으로 넘어간다.
+- `For Each Loop` 의 `Completed` 도 지금은 비워 둔다. N4 의 [`bHasStartAnim`](#2-1-출발-클립이-있는지-적어-두기--bhasstartanim) 이 여기에 이어진다.
+- 클립 칸은 읽기만 하고, 바뀌는 것은 `bHasStopAnim` 뿐이다.
+
+**자주 하는 실수**
+
+| 이렇게 하면 | 결과 |
+|-------------|------|
+| `Loop Body` 에서 `Is Valid` 의 결과를 `Set bHasStopAnim` 에 바로 넣는다 | 돌 때마다 덮어써서 **마지막 칸(`Anim_RunStop_R`)의 결과만 남는다.** 앞의 세 칸이 비어도 true 가 된다 |
+| `Set ①` 을 빼먹는다 | true 로 바꾸는 곳이 없어 늘 false 다 |
+| `Set ①` 을 `Loop Body` 안에 둔다 | 칸마다 true 로 되돌아가, 역시 마지막 칸의 결과만 남는다 |
+
+> **루프 대신 `AND Boolean`** — `Is Valid` 네 개의 결과를 입력 4개짜리 `AND Boolean` 하나에 모아 `Set bHasStopAnim` 에 넣어도 결과는 같다. 시작할 때 한 번만 도는 일이라 성능 차이는 따질 것이 없다.
+> 루프는 칸이 늘어도 `Make Array` 에 핀만 더하면 되고, 빈 칸이 몇 번째인지 `Array Index` 로 알 수 있다.
 
 6. `ABP_Vivian` 을 열어 클립 네 칸에 위 1) 표의 클립을 넣는다. 템플릿의 칸은 비워 둔다.
+   - **이름이 `Stop` 인지 확인한다.** `…_Walk_Start_Fwd_L` 처럼 `Start` 클립을 넣어도 칸은 채워진 것이라 `Is Valid` 는 true 다. 이 검사는 **빈 칸만** 찾는다.
 
-**확인** — PIE 중 디버그 대상에서 캐릭터를 골라 `bHasStopAnim` 이 true 인지 본다. false 면 `ABP_Vivian` 의 네 칸 중 빈 곳이 있다. 애님 블푸 편집 창의 미리보기에서는 `Cast` 가 실패해 false 로 보이는 것이 정상이다.
+**확인** — PIE 중 디버그 대상에서 캐릭터를 골라 `bHasStopAnim` 이 true 인지 본다. false 면 `ABP_Vivian` 의 네 칸 중 빈 곳이 있다. 어느 칸인지 보려면 `Set ②` 뒤에 `Print String` 을 잠깐 잇고 `Array Index` 를 `In String` 에 넣는다(0 = `WalkStop_L`, 1 = `WalkStop_R`, 2 = `RunStop_L`, 3 = `RunStop_R`). 확인한 뒤에는 지운다. 애님 블푸 편집 창의 미리보기에서는 `Cast` 가 실패해 false 로 보이는 것이 정상이다.
 
 **3) 전이**
 
@@ -411,18 +436,18 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 
 #### 2-1) 출발 클립이 있는지 적어 두기 — `bHasStartAnim`
 
-`bHasStartAnim` 은 출발 클립 두 칸이 모두 채워져 있는지를 담는다. N3 의 [`bHasStopAnim`](#2-2-멈춤-클립이-있는지-적어-두기--bhasstopanim) 과 같은 방법이고, 칸이 두 개다.
+`bHasStartAnim` 은 출발 클립 두 칸이 모두 채워져 있는지를 담는다. N3 의 [`bHasStopAnim`](#2-2-멈춤-클립이-있는지-적어-두기--bhasstopanim) 과 뜻이 같다. 칸이 두 개뿐이라 루프 없이 `AND Boolean` 으로 묶는다 — 들어온 값이 **모두 true 일 때만** true 를 내보내는 엔진 노드다.
 채우지 않으면 false 로 남아 `Start` 상태에 들어가지 않는다.
 
 1. `ABP_Template_Humanoid` 의 Event Graph 에 `Get Anim_WalkStart` · `Get Anim_RunStart` · `Is Valid` 두 개 · `AND Boolean` 하나 · `Set bHasStartAnim` 을 놓는다.
-2. N3 에서 놓은 `Set bHasStopAnim` 뒤에 아래처럼 잇는다.
+2. N3 에서 비워 둔 **`For Each Loop` 의 `Completed`** 에 아래처럼 잇는다. `Loop Body` 쪽에 이으면 칸 수만큼 되풀이된다.
 
 ```
 값 선   :  Get Anim_WalkStart ─► Is Valid ① 의 Object
 값 선   :  Get Anim_RunStart  ─► Is Valid ② 의 Object
 값 선   :  Is Valid ① · ② 의 Return Value ─► AND Boolean 의 입력 핀 2개 (하나씩)
 값 선   :  AND Boolean 의 출력 ─► Set bHasStartAnim 의 입력 핀
-실행 선 :  Set bHasStopAnim ─► Set bHasStartAnim
+실행 선 :  For Each Loop 의 Completed ─► Set bHasStartAnim
 ```
 
 3. `ABP_Vivian` 의 두 칸에 위 2) 표의 클립을 넣는다.
