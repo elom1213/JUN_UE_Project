@@ -52,7 +52,8 @@ docs/
     ├── B000200_warping_compare_p1-3_r5.md        A000030-plan 1.3 피드백 5회차 (B000190 반영 확인 · 레벨에 조작 · 거울 놓기)
     ├── B000210_warping_compare_p1-3_r6.md        A000030-plan 1.3 피드백 6회차 (캐릭터가 셋 = 조작 캐릭터의 Auto Possess Player 가 Disabled)
     ├── B000220_warping_compare_p3_r1.md          A000030-plan P3 피드백 1회차 (Stride Warping 구현 점검 — 계획대로 완성 · 발 IK 스위치 미연결)
-    └── B000230_camera_zoom_z3_r1.md             A000090-plan Z3 피드백 1회차 (BeginPlay 의 Set ZoomTarget 맞음 · ZoomMin 이름 끝에 탭 문자)
+    ├── B000230_camera_zoom_z3_r1.md             A000090-plan Z3 피드백 1회차 (BeginPlay 의 Set ZoomTarget 맞음 · ZoomMin 이름 끝에 탭 문자)
+    └── B000240_neutral_stop_n3_r1.md            A000080-plan N3 피드백 1회차 (Stop 에 안 들어감 = Move 에서 나가는 두 전이의 우선순위가 같음)
 ```
 
 **왜 둘로 나누나** — 규칙은 모든 계획서가 참조하는 *기준*이고, 계획서는 *일회성 작업 기록*이다.

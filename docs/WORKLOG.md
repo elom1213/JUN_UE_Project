@@ -27,6 +27,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-26
 
+> [!summary] **A000080 N3 점검 B000240 — `Stop` 에 들어가지 않는 원인** `#review` `#locomotion` `#unreal-mcp`
+- 요청: N4 전까지 만들고 움직여 보니 `Stop` 에 들어가지 않는 것 같다. 진단하고 리뷰 문서로.
+- 원인: `Move` → `Idle` 과 `Move` → `Stop` 의 `Priority Order` 가 둘 다 1. 키를 뗀 순간 두 조건이 함께 참이고 `Idle` 이 먼저 잡힌다 (PIE 에서 확인). 함수 · 클립 · 조건 · 별칭은 맞다.
+- 한 일: [B000240-review](review/B000240_neutral_stop_n3_r1.md) 작성, [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N3 의 3) 에 우선순위 넣는 법을 보충.
+- 사고: 진단 스크립트가 에디터를 크래시시켰다. 상태 이름을 읽는 함수에 상태기계가 아닌 노드 번호를 넣은 탓이다. 템플릿은 크래시 전과 같았고, 재발 방지를 메모리에 적었다.
+
 > [!summary] **A000080 N3 의 4-2) — 시작 시각 0.70 · 1.25 의 뜻 보충** `#plan` `#locomotion`
 - 요청: 두 값이 재생 배율로 읽힌다. 왜 그 값인지.
 - 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) 에 배율이 아니라 클립 안의 위치(초)라는 것과, 캡슐의 정지 거리와 `Distance` 커브 값을 비교한 표를 더했다.

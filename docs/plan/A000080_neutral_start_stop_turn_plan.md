@@ -196,6 +196,9 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 
 기본 구조는 A000070 의 P3 과 같고, **칸이 발마다 하나씩으로 늘었다.**
 
+> **피드백 기록**
+> - [B000240-review](../review/B000240_neutral_stop_n3_r1.md) — 2026-12-26, `Stop` 에 들어가지 않음 = `Move` 에서 나가는 두 전이의 우선순위가 둘 다 1. 함수 · 클립 · 조건은 맞음
+
 **1) 변수** (`ABP_Template_Humanoid`)
 
 | 범주 | 이름 | 타입 | `ABP_Vivian` 에 넣을 값 |
@@ -377,6 +380,7 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 | `Stop` → `Idle` | 클립의 남은 시간 < 0.2초 | Inertialization 0.2초 |
 | `Stop` → `Move` | `bShouldMove` | Inertialization 0.2초 |
 
+- **우선순위는 직접 넣는다.** 전이 아이콘을 고르고 Details 의 `Priority Order` 에 적는다. 작은 숫자가 먼저이고, **새 전이의 기본값은 1** 이다. 그래서 **`Move` → `Idle` 을 2 로 바꿔야 한다.** 둘 다 1 이면 키를 뗀 순간 두 조건이 함께 참이라 `Idle` 로 가 버릴 수 있다 ([B000240-review](../review/B000240_neutral_stop_n3_r1.md)).
 - `bShouldMove` 는 속도와 입력을 함께 보므로 **키를 떼는 순간** 거짓이 된다. 속도가 아직 남은 그때가 들어갈 때다.
 - `GroundSpeed` > 50 은 살짝 톡 친 이동에서 큰 정지 동작이 나오는 것을 막는다.
 - 별칭 **`Grounded` 에 `Stop` 을 넣는다.** 빠뜨리면 멈추는 중에 뛸 때 점프 동작이 나오지 않는다 — 뜻과 하는 법은 [3-2)](#3-2-별칭-grounded-에-stop-넣기).

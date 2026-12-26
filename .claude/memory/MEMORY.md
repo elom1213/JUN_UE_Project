@@ -2,6 +2,7 @@
 - [템플릿 애님 블푸 구조](project-template-abp-structure.md) — Template ABP + 아바타별 자식, /Game/JUN 번호 폴더, docs/conventions · docs/plan
 - [언리얼 에셋 푸시 금지](feedback-no-unreal-asset-push.md) — "언리얼 에셋 푸시해" 전까지 .uasset/.umap 푸시 금지, "푸시해" 는 에셋 제외
 - [Control Rig 는 MCP 로 못 읽음](reference-controlrig-mcp-unreadable.md) — 5.8 ControlRigRuntimeAsset 은 ControlRigTools 불가, 저장된 uasset 에서 연결 · 핀 값 · 변수 기본값을 읽는다
+- [PIE 진단은 변수 · 커브만 읽기](reference-pie-diagnosis-safe-reads.md) — `GetCurrentStateName` 에 번호를 훑으면 에디터 크래시. 전이 우선순위 · 별칭은 T3D 내보내기로
 - [graph DSL 은 더한 핀을 숨김](reference-graph-dsl-drops-added-pins.md) — "연결이 빠졌다" 결론은 get_node_infos 로 핀 확인 후. AnimGraph 는 DSL 이 빈 문자열
 - [워크로그 갱신](feedback-worklog-update.md) — 작업 커밋 시 docs/WORKLOG.md 를 Maya_Python 규칙대로 함께 갱신 (요청 안 기다림)
 - ["손잡이" 라고 쓰지 않는다](feedback-no-knob-literal-translation.md) — 조절하는 값은 "조정 수단 (tuning knob)" · "파라미터" 로, 커밋 전에 검색
