@@ -34,6 +34,7 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 - 한 일: [B000270-review](review/B000270_distance_matching_understanding_r1.md). 실제 그래프 · 클립 커브 · UE 5.8 소스와 대조했다. 에셋은 고치지 않았다.
 - 이어서 (질문 "시작 시각을 고정했는데 왜 `RunBraking` 에 따라 바뀌나"): 첫 프레임에 `On Update` 가 고정값을 덮어쓰고 그 뒤에 자세를 뽑는다. 2.3 에 순서와 감속 2000 · 1000 의 비교를 더했다.
 - 이어서 (질문 "양수를 꽂았는데 커브의 음수를 찾나"): `Distance Match to Target` 이 안에서 부호를 뒤집는다(`-DistanceToTarget`). 2.3 과 [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N3 의 노드 표에 적었다.
+- 이어서 (질문 "섹션을 둔다는 게 무슨 뜻이고 어떻게 하나"): A000080 N5 의 1) 에 섹션의 뜻, 두는 순서, 섹션마다 둘 시각을 더했다.
 
 > [!summary] **걷기 180도 회전 4개 리타깃, A000080 N5 를 걷기 · 뛰기 급회전으로** `#retarget` `#locomotion` `#montage`
 - 요청: 걷다가 180도 도는 모션이 있는지 확인 → 리타깃하고 N5 도 맞춰 갱신.
