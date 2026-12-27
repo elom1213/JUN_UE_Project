@@ -27,6 +27,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-27
 
+> [!summary] **A000080 N4 점검 B000250 — 뛰기 출발이 바로 `Move` 로 넘어가는 원인** `#review` `#locomotion` `#distance-matching`
+- 요청: N5 전까지 작업했으니 리뷰. `Shift` 를 누르고 출발하면 `Start` 에 잠깐만 있다가 `Move` 로 간다. 사실인지, 원인과 해결법.
+- 확인: 사실이다. PIE 에서 1 ~ 2프레임만 머문다. 최고 속도 340 이면 1.40초, 360 이면 2프레임으로 기준값 350 에서 갈린다.
+- 원인: `Start_OnBecomeRelevant` 가 `MaxSpeed` 대신 `GroundSpeed` 를 봐서 `bStartIsRun` 이 늘 false 다. 전이는 `Shift` 가 바뀐 것으로 알고 내보낸다.
+- 함께 찾은 것: `Distance Curve Name` 이 비어 걷기 출발이 0.75배로만 재생되고, 나갈 때 몸이 클립보다 81cm 앞선다.
+- 한 일: [B000250-review](review/B000250_neutral_start_n4_r1.md) 작성, [B000240-review](review/B000240_neutral_stop_n3_r1.md) 는 전부 반영 확인 후 완료, [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N4 의 확인 표에 두 증상을 더했다. 에셋은 고치지 않았다.
+
 > [!summary] **머리가 카메라를 바라보기 계획서 A000110** `#plan` `#look-at` `#camera`
 - 요청: `FollowCamera` 가 머리 앞 각도 범위 안에 있으면 카메라를 보게. 볼 때와 돌아올 때의 회전 속도를 따로 조절.
 - 한 일: [A000110-plan](plan/A000110_head_look_at_camera_plan.md) (L1 ~ L4). 각도와 속도는 템플릿의 함수가, 목 · 머리 회전은 `ABP_Vivian_Layers` 의 노드 두 개가 맡는다.

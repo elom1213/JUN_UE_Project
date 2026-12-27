@@ -602,6 +602,9 @@ Sequence Evaluator 는 스스로 클립을 고르지도, 시간을 흘리지도 
 
 ### N4. 출발 — `Start` 상태 ☐
 
+> **피드백 기록**
+> - [B000250-review](../review/B000250_neutral_start_n4_r1.md) — 2026-12-27, 뛰기 출발이 1 ~ 2프레임 만에 `Move` 로 넘어감 = `Start_OnBecomeRelevant` 가 `MaxSpeed` 대신 `GroundSpeed` 를 봄. `Distance Curve Name` 도 비어 있음
+
 **1) 가속을 낮춘다** — `BP_Vivian` 의 Character Movement `Max Acceleration`
 
 | 값 | 505 까지 | 그동안 가는 거리 | 느낌 |
@@ -917,6 +920,8 @@ Sequence Evaluator 는 스스로 클립을 고르지도, 시간을 흘리지도 
 |-----------|-------|
 | 한 자세로 굳어 있다 | 4-1) 의 `Dynamic Value`. Output Log 의 `value is not dynamic` 경고 |
 | 뛰기로 출발해도 걷기 출발이 나온다 | [2-2)](#2-2-최고-속도-읽어-오기--maxspeed) 의 `MaxSpeed` 가 0 인지 본다 |
+| **뛰기로 출발할 때만** 한두 프레임 만에 `Move` 로 간다 | ① 의 `Greater` 에 `GroundSpeed` 가 꽂혀 있지 않은지. `MaxSpeed` 여야 한다. `Stop` 의 함수를 복사해 만들면 이렇게 되기 쉽다 |
+| 출발 동작이 느리고 발이 미끄러진다 | ② 의 `Distance Curve Name` 이 `None` 인지. Output Log 의 `missing a distance curve` 경고 |
 | 출발 동작이 끝나도 `Move` 로 넘어가지 않는다 | `WalkStartExitTime` · `RunStartExitTime` 과 `Set bStartFinished` 의 실행 선 |
 | `Move` 로 너무 일찍 넘어간다 | `ABP_Vivian` 의 나갈 시각이 0 인지, [3-1)](#3-1-start--move-조건-풀이) 의 `Current State Time` > 0 이 있는지 |
 | `Start` 에 들어가지 않는다 | 2-1) 의 `bHasStartAnim` 과 3) 의 전이 · 우선순위 |

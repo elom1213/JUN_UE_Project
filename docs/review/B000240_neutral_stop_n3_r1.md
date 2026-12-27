@@ -2,9 +2,9 @@
 id: B000240-review
 title: A000080-plan N3 피드백 1회차 — Stop 상태에 들어가지 않음 (Move 에서 나가는 두 전이의 우선순위가 같음)
 type: review
-status: 진행
+status: 완료
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 target: A000080-plan
 phase: [N3]
 round: 1
@@ -13,9 +13,9 @@ tags: [unreal, animation-blueprint, state-machine, transition-priority, stop-tra
 
 # B000240 — A000080-plan N3 피드백 1회차 (`Stop` 상태에 들어가지 않는다)
 
-> **상태** 진행 (2장 반영 대기)
+> **상태** 완료 (2026-12-27 전부 반영 확인)
 > **대상** [A000080-plan](../plan/A000080_neutral_start_stop_turn_plan.md) N3 · **작업** 사용자, 에디터 · **피드백** 2026-12-26
-> **이전 회차** 없음
+> **이전 회차** 없음 · **다음** [B000250-review](B000250_neutral_start_n4_r1.md) (N4)
 
 ---
 
@@ -118,8 +118,8 @@ tags: [unreal, animation-blueprint, state-machine, transition-priority, stop-tra
 
 | 항목 | 상태 | 확인 |
 |------|------|------|
-| ① `Move` → `Idle` 의 `Priority Order` : 2 | ☐ | — |
-| ② `Move` · `Idle` 에 `Loco_OnBecomeRelevant` 붙이기 | ☐ | — |
-| ③ `bUseStrideWarping` 에 NOT `bInTransitionAnim` | ☐ | — |
-| ④ 새 전이 셋을 `Inertialization` 으로 | ☐ | — |
-| ⑤ `Inertialization` 노드를 `LL_SkeletalControls` 앞으로 | ☐ | — |
+| ① `Move` → `Idle` 의 `Priority Order` : 2 | ✅ | [B000250](B000250_neutral_start_n4_r1.md) 때 확인 (2026-12-27). PIE 에서 `Stop` 에 들어간다 |
+| ② `Move` · `Idle` 에 `Loco_OnBecomeRelevant` 붙이기 | ✅ | [B000250](B000250_neutral_start_n4_r1.md) 때 확인 (2026-12-27) |
+| ③ `bUseStrideWarping` 에 NOT `bInTransitionAnim` | ✅ | [B000250](B000250_neutral_start_n4_r1.md) 때 확인 (2026-12-27) |
+| ④ 새 전이 셋을 `Inertialization` 으로 | ✅ | [B000250](B000250_neutral_start_n4_r1.md) 때 확인 (2026-12-27) |
+| ⑤ `Inertialization` 노드를 `LL_SkeletalControls` 앞으로 | ✅ | [B000250](B000250_neutral_start_n4_r1.md) 때 확인 (2026-12-27). 2.4 의 비율 노드도 초(`Time Remaining`)로 바뀌었다 |
