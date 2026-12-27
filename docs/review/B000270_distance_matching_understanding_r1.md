@@ -72,7 +72,7 @@ tags: [unreal, distance-matching, stop-transition, start-transition, sequence-ev
 | 0.25초 | 0 | 0cm | 찾기를 끝내고 보통 재생으로 바꾼다 |
 
 끝 시각은 어디에도 적혀 있지 않다. 남은 거리가 줄어드는 만큼 클립이 따라갈 뿐이다.
-**그래서 값을 바꿔도 저절로 맞는다.** `RunBraking` 을 1000 으로 낮추면 정지 거리가 128cm 가 되고, 클립은 더 앞에서 시작해 더 천천히 진행한다. 구간을 정해 둔 방식이라면 시각을 다시 재야 한다.
+**그래서 값을 바꿔도 저절로 맞는다.** `RunBraking` 을 1000 으로 낮추면 정지 거리가 128cm 가 되고, 클립은 더 앞에서 시작해 더 천천히 진행한다. 0.70 을 고정값으로 적어 두었는데도 그렇게 되는 이유는 [2.3](#고정값을-넣었는데-왜-시작-위치가-바뀌나)에 있다.
 
 ### 2.3 `PredictedStopDistance` 를 쓰는 곳은 `On Update` 다
 
@@ -96,6 +96,35 @@ tags: [unreal, distance-matching, stop-transition, start-transition, sequence-ev
 | `Run_Stop_Fwd_L` · `_R` | 0.70초 | 0.71초 (남은 거리 64cm) |
 
 이 값이 꼭 필요한 때는 `bDistanceMatching` 을 **껐을 때**다. 그때는 이 시각부터 보통 재생을 한다.
+
+#### 고정값을 넣었는데 왜 시작 위치가 바뀌나
+
+> 질문 (2026-12-27) — `Stop_OnBecomeRelevant` 에서 `Select` 로 1.25 · 0.7 을 고정시켰는데, `RunBraking` 을 바꾸면 시작 위치가 바뀔 수 있는 이유는?
+
+**고정값은 화면에 나오기 전에 덮어써지기 때문이다.** 두 함수는 같은 변수 하나(Sequence Evaluator 의 `Explicit Time`)에 차례로 쓴다. `Stop` 에 들어온 첫 프레임에 엔진은 둘을 이어서 부르고, 자세는 그 **뒤에** 뽑는다.
+
+| 첫 프레임의 순서 | `Explicit Time` | 화면 |
+|------------------|------------------|------|
+| 1. `Stop_OnBecomeRelevant` 가 고정값을 넣는다 | 0.70 | 아직 안 나온다 |
+| 2. `Stop_OnUpdate` 가 남은 거리로 찾아 **덮어쓴다** | 0.71 | 아직 안 나온다 |
+| 3. 그 시각의 자세를 뽑는다 | 0.71 | **0.71초의 자세** |
+
+`RunBraking` 은 2 번에만 영향을 준다. 값은 이렇게 전해진다.
+
+```
+RunBraking ─► Braking Deceleration Walking ─► Predict Ground Movement Stop Location ─► PredictedStopDistance ─► Distance Match to Target ─► Explicit Time
+```
+
+뛰기(505)에서 `RunBraking` 만 바꾸면 이렇게 된다(정지 거리는 계산값, 클립 시각은 커브에서 잰 값).
+
+| `RunBraking` | 정지 거리 · 시간 | 1 번이 넣는 값 | 2 번이 덮어쓴 값 = 실제 시작 위치 | 서는 동안의 재생 빠르기 |
+|--------------|-------------------|-----------------|-------------------------------------|--------------------------|
+| 2000 | 64cm · 0.25초 | 0.70 | **0.71초** | 약 1.0배 |
+| 1000 | 128cm · 0.50초 | 0.70 (그대로) | **0.59초** | 약 0.75배 |
+
+2000 일 때 두 값이 거의 같은 것은 우연이 아니다. 감속 2000 에 맞춰 0.70 을 골랐기 때문이다. 그래서 0.70 이 시작 위치를 정하는 것처럼 보인다.
+
+**`bDistanceMatching` 을 끄면 말한 대로 고정된다.** 2 번이 `Distance Match to Target` 대신 `Advance Time` 을 부르고, 이 노드는 지금 시각에 지난 시간을 더할 뿐이다. 그때는 `RunBraking` 을 바꿔도 늘 0.70 에서 시작하므로 `Select` 의 값을 직접 다시 골라야 한다.
 
 **캡슐이 선 뒤** 에는 거리가 더 줄지 않아 찾을 것이 없다. 남은 거리가 1cm 이하면 `Advance Time` 으로 바꿔, 발을 정리하고 Idle 자세로 가는 뒷부분을 보통 속도로 재생한다.
 
@@ -154,6 +183,7 @@ tags: [unreal, distance-matching, stop-transition, start-transition, sequence-ev
 - `Stop_*` · `Start_*` 함수의 연결 — 에디터 Python 으로 읽은 `ABP_Template_Humanoid` 의 그래프
 - 커브의 거리와 시각 — 멈춤 · 출발 클립의 `Distance` 커브 키
 - 노드의 동작 — UE 5.8 소스 `AnimDistanceMatchingLibrary.cpp` · `AnimCharacterMovementLibrary.cpp`
+- 두 함수를 이어 부르는 순서 — `AnimNodeBase.cpp` 의 `FPoseLinkBase::Update` (`BecomeRelevant` 바로 다음 줄이 `Update`)
 - `Start` 에 머문 시간 — [B000260](B000260_neutral_start_n4_r2.md) 의 PIE 기록
 
 **확인 못 한 것**
