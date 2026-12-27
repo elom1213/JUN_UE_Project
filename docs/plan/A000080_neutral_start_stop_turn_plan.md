@@ -188,10 +188,58 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 | Start | 0 에서 시작해 계속 커진다 | 기준점이 첫 프레임이 아니다 |
 | Stop | 음수(뛰기는 약 −425)에서 시작해 서는 시각에 0, 그 뒤로 계속 0 | 음수가 아니면 `Stop at End` · 루트모션 설정을 본다 |
 
-- **커브 압축을 `Uniform Indexable` 로 바꾼다.** 기본값으로 두면 에디터에서는 멀쩡하지만 패키징한 게임에서 `Distance` 커브를 못 읽는다. 압축 설정 에셋을 `000000_Common/Animation/` 에 하나 만들어 위 6개 클립의 `Curve Compression Settings` 에 넣는다. 하는 순서는 [B000260-review](../review/B000260_neutral_start_n4_r2.md) 2.2.
-  - 빠졌는지 보는 법 : PIE 의 Output Log 에 `not compressed with UniformIndexable` 경고가 나오면 빠진 것이다.
+- **커브 압축을 `Uniform Indexable` 로 바꾼다.** 빼먹어도 에디터에서는 멀쩡해 보인다. 까닭과 하는 순서는 [아래](#커브-압축-설정--curve-compression-settings).
 - Turn 클립에는 필요 없다. 루트모션이 캡슐을 직접 움직인다.
 - **클립을 다시 리타깃하면 커브가 사라진다.** 리타깃 뒤에는 이 단계를 다시 한다.
+
+#### 커브 압축 설정 — `Curve Compression Settings`
+
+**무엇인가**
+
+애님 클립에는 뼈 움직임 말고 **커브**(시간에 따라 변하는 숫자)도 들어간다. 위에서 만든 `Distance` 가 그런 커브다. 엔진은 클립을 게임에 담을 때 커브를 압축한다.
+**`Curve Compression Settings`** 는 "커브를 어떤 방식으로 압축할까" 를 적어 두는 엔진의 에셋이다. 안에 든 값은 `Codec`(압축 방식) 하나뿐이다. 클립마다 이 에셋을 하나씩 가리키고, 여러 클립이 같은 에셋을 함께 써도 된다.
+
+**왜 바꾸나**
+
+보통의 커브는 "지금 시각의 값은?" 만 물으므로 어떤 방식으로 압축해도 된다. Distance Matching 은 거꾸로 **"값이 이만큼인 시각은?"** 을 묻는다. 그러려면 커브를 앞뒤로 뒤져야 한다. 엔진의 거리 찾기 함수가 그렇게 뒤질 수 있는 방식은 `Uniform Indexable` 하나다.
+
+| `Codec` | 담는 방법 | Distance Matching |
+|---------|-----------|-------------------|
+| `ACL Curves` (지금 6개 클립이 쓰는 것) | 작게 줄여 담는다 | 못 읽는다 |
+| `Compressed Rich Curves` (에셋을 새로 만들면 들어 있는 값) | 키를 줄여 담는다 | 못 읽는다 |
+| **`Uniform Indexable`** | 모든 프레임의 값을 줄이지 않고 차례로 늘어놓는다 | **읽는다** |
+
+- **안 바꾸면** : 에디터에서는 압축 전의 원본 커브를 대신 읽어 멀쩡해 보인다. 엔진 경고문은 패키징한 게임에서는 동작하지 않는다고 말한다. PIE 로는 알아챌 수 없고 Output Log 의 경고로만 보인다.
+- **바꾸면 드는 것** : 메모리가 조금 는다. 프레임 하나에 커브마다 4바이트라, 커브 1개 · 100프레임이면 약 400바이트다. 그래도 모든 클립에 넣을 까닭은 없으니 **Distance Matching 을 쓰는 클립에만** 넣는다.
+
+**1) 설정 에셋 만들기** (한 번만)
+
+1. Content Browser 에서 `000000_Common/Animation/` 을 연다. 아바타가 바뀌어도 함께 쓰므로 공용 폴더에 둔다.
+2. 빈 곳 우클릭 → `Animation` → `Advanced` → **`Curve Compression Settings`**.
+3. 이름을 `ACS_UniformIndexable` 로 한다. 이 이름은 내가 붙인 것이라 바꿔도 된다.
+4. 더블클릭해서 열고 값을 바꾼 뒤 저장한다.
+   - `Codec` : `Uniform Indexable`
+
+**2) 클립 6개에 넣기**
+
+1. 위의 6개 클립을 연다. 하나씩 열어도 되고, 함께 고른 뒤 우클릭 → `Asset Actions` 에서 Property Matrix(여러 에셋의 값을 표로 한꺼번에 고치는 창)를 열어도 된다.
+2. `Compression` 분류에서 바꾼다.
+   - `Curve Compression Settings` : `ACS_UniformIndexable`
+3. 6개 클립을 모두 저장한다.
+
+> 바로 옆의 `Bone Compression Settings` 는 **뼈 움직임**의 압축이다. 이름이 비슷하지만 이 문제와 상관없으니 그대로 둔다.
+
+**3) 확인**
+
+1. Output Log 를 비운다(우클릭 → `Clear Log`).
+2. PIE 에서 걷기 · 뛰기로 출발하고 멈춘다. 멈출 때의 발에 따라 클립이 갈리므로 몇 번 되풀이한다.
+3. Output Log 에서 `UniformIndexable` 을 찾는다. **경고가 없으면 된다.** 남아 있으면 경고 끝의 `Animation:` 뒤에 적힌 클립이 빠진 것이다.
+
+| 이럴 때 | 할 일 |
+|---------|-------|
+| 새 출발 · 멈춤 클립을 더했다 | 그 클립에도 2) 를 한다 |
+| 클립을 다시 리타깃했다 | `Distance` 커브를 다시 만들 때 이 설정도 남아 있는지 본다 |
+| 나중에 설정 에셋의 `Codec` 을 바꿨다 | 그 에셋을 우클릭 → `Compress`. 이 에셋을 쓰는 클립을 모두 다시 압축한다 |
 
 ### N3. 멈춤 — `Stop` 상태 ☐
 

@@ -78,9 +78,11 @@ LogAnimation: Warning: Trying to use FAnimCurveBufferAccess on an animation that
 
 **① 출발 · 멈춤 클립 6개의 커브 압축을 `Uniform Indexable` 로** (계획 N2 · N5 전에)
 
+이 설정이 무엇이고 왜 필요한지는 [A000080-plan N2 의 설명](../plan/A000080_neutral_start_stop_turn_plan.md#커브-압축-설정--curve-compression-settings)에 있다. 여기는 순서만 적는다.
+
 먼저 설정 에셋을 하나 만든다.
 
-1. `000000_Common/Animation/` 에서 우클릭 → Animation 분류의 `Curve Compression Settings` 를 만든다. 메뉴에서 안 보이면 검색 칸에 `Curve Compression` 을 친다.
+1. `000000_Common/Animation/` 에서 우클릭 → `Animation` → `Advanced` → `Curve Compression Settings` 를 만든다.
 2. 이름은 `ACS_UniformIndexable` 로 한다 (내가 붙인 이름이다. 바꿔도 된다).
 3. 열어서 `Codec` : `Uniform Indexable` 로 바꾸고 저장한다.
 

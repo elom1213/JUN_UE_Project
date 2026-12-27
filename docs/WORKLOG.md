@@ -27,6 +27,10 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-27
 
+> [!summary] **A000080 N2 — `Curve Compression Settings` 설명 추가** `#distance-matching` `#curve-compression`
+- 요청: `Curve Compression Settings` 세팅에 대한 설명을 문서에 추가.
+- 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N2 에 무엇인지 · 왜 바꾸는지 · 만드는 순서 · 확인법을 넣고, [B000260-review](review/B000260_neutral_start_n4_r2.md) 2.2 에서 연결했다. 메뉴 위치와 압축 방식은 UE 5.8 소스로 확인했다.
+
 > [!summary] **A000080 N4 2회차 B000260 — B000250 전부 반영, 커브 압축이 빠져 있음** `#review` `#locomotion` `#distance-matching`
 - 요청: B000250 대로 작업했으니 확인하고 빠진 것이 있는지.
 - 확인: ① ~ ⑥ 전부 반영. PIE 에서 뛰기 출발이 약 0.70초 나오고 나갈 때 몸과 클립의 차이가 7cm 다. 출발 도중 점프 · `Shift` 전환 · 짧게 누르기도 의도대로다.
