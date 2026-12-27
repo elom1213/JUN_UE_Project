@@ -27,6 +27,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-27
 
+> [!summary] **머리가 카메라를 바라보기 계획서 A000110** `#plan` `#look-at` `#camera`
+- 요청: `FollowCamera` 가 머리 앞 각도 범위 안에 있으면 카메라를 보게. 볼 때와 돌아올 때의 회전 속도를 따로 조절.
+- 한 일: [A000110-plan](plan/A000110_head_look_at_camera_plan.md) (L1 ~ L4). 각도와 속도는 템플릿의 함수가, 목 · 머리 회전은 `ABP_Vivian_Layers` 의 노드 두 개가 맡는다.
+- 잰 것: `Head` 본의 축이 비스듬해 `Look At` 의 기본 축을 못 쓴다. 기준 포즈로 얼굴 앞 축을 구했다. Idle 은 가슴이 오른쪽으로 약 23도 틀어져 있어 왼쪽을 볼 때 목이 더 꼬인다.
+- 에셋은 고치지 않았다.
+
 > [!summary] **A000080 N4 — `Start` 상태 안의 함수를 노드 단위로 풀어 씀** `#locomotion` `#distance-matching`
 - 요청: N4 4) 의 "할 일" 을 `Stop` 처럼 구체적으로.
 - 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N4 에 4-1) 설정 · 4-2) 함수(`Start_OnBecomeRelevant` · `Start_OnUpdate`)를 연결 순서까지 적었다.

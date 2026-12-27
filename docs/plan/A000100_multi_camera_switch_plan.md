@@ -15,6 +15,7 @@ tags: [unreal, camera, spring-arm, camera-switch, enhanced-input, blueprint-inhe
 > **규칙** [이름 A000010-convention](../conventions/A000010_unreal_naming_convention.md) · [경로 A000020-convention](../conventions/A000020_unreal_folder_structure.md)
 > **선행** [A000010-plan](A000010_template_anim_blueprint_plan.md) P5 (입력 · 캐릭터 베이스 · 카메라)
 > **함께 맞출 것** [A000090-plan](A000090_camera_wheel_zoom_plan.md) (휠 줌) — 어느 쪽을 먼저 해도 된다. 둘을 잇는 법은 V5
+> **시선** [A000110-plan](A000110_head_look_at_camera_plan.md) (머리가 카메라를 바라보기) — 카메라를 바꾸면 보는 대상도 바꿔야 한다. 그 계획의 5장
 > **키가 겹치는 것** [A000030-plan](A000030_locomotion_warping_compare_plan.md) 1.2 의 디버그 키 `1` ~ `6` — 2장 ④
 
 ---
