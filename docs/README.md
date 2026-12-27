@@ -58,7 +58,8 @@ docs/
     ├── B000250_neutral_start_n4_r1.md           A000080-plan N4 피드백 1회차 (뛰기 출발이 바로 Move 로 = MaxSpeed 대신 GroundSpeed 로 판단 · Distance 커브 이름 빠짐)
     ├── B000260_neutral_start_n4_r2.md           A000080-plan N4 피드백 2회차 (B000250 전부 반영 · 남은 것은 클립 6개의 커브 압축 Uniform Indexable)
     ├── B000270_distance_matching_understanding_r1.md  Distance Matching 이해 점검 (사용자 설명의 맞는 곳 · 고칠 곳 — 속도가 아니라 거리, 구간이 아니라 매 프레임)
-    └── B000280_neutral_turn_n5_r1.md            A000080-plan N5 피드백 1회차 (카메라 방향에 따라 급회전이 안 나옴 = 벡터 × 벡터 · 섹션 연결이 안 끊겨 회전이 이어짐)
+    ├── B000280_neutral_turn_n5_r1.md            A000080-plan N5 피드백 1회차 (카메라 방향에 따라 급회전이 안 나옴 = 벡터 × 벡터 · 섹션 연결이 안 끊겨 회전이 이어짐)
+    └── B000290_neutral_turn_n5_r2.md            A000080-plan N5 피드백 2회차 (+X 를 볼 때 A → D 급회전이 안 나옴 = 같은 Multiply 가 아직 벡터 × 벡터)
 ```
 
 **왜 둘로 나누나** — 규칙은 모든 계획서가 참조하는 *기준*이고, 계획서는 *일회성 작업 기록*이다.
