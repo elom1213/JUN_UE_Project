@@ -1076,7 +1076,7 @@ IA_Move ─► 급회전할 때인가? (CanTurn) ─► 어느 섹션? (GetTurnS
 
 #### 3) 어느 섹션인가 — 함수 `GetTurnSection`
 
-`+ Function` 으로 만들고 Details 에서 `Pure` ✅.
+`+ Function` 으로 만들고 Details 에서 `Pure` ✅ ([왜 켜나](#3-1-pure-체크박스--무엇이고-왜-켜나)).
 
 - 입력 : `WorldDirection` (Vector) — 누른 방향
 - 출력 : `SectionName` (Name)
@@ -1121,9 +1121,33 @@ IA_Move ─► 급회전할 때인가? (CanTurn) ─► 어느 섹션? (GetTurnS
 
 이 함수는 읽기만 한다. 바꾸는 값이 없다.
 
+#### 3-1) `Pure` 체크박스 — 무엇이고 왜 켜나
+
+`Pure` 는 "이 함수는 **값을 계산해서 돌려주기만 한다**" 는 표시다. 켜면 함수 노드에서 **실행 핀(흰 화살표)이 없어진다.**
+
+| | `Pure` 끔 | `Pure` 켬 |
+|---|-----------|-----------|
+| 노드 모양 | 실행 핀이 있다 | 실행 핀이 없고 값 핀만 있다 |
+| 언제 계산하나 | 실행 선이 지나갈 때 한 번 | 결과를 쓰는 노드가 실행되기 직전에 |
+| 결과를 여러 노드가 쓰면 | 한 번 계산한 결과를 같이 쓴다 | **쓰는 노드마다 다시 계산한다** |
+| 비슷한 엔진 노드 | `Play Montage` · `Set …` | `Get Velocity` · `Greater` · `Select String` |
+
+**`GetTurnSection` 에 켠 이유**
+
+- **하는 일이 "어느 섹션인가" 를 답하는 것뿐이다.** 변수를 바꾸거나 무엇을 재생하지 않으므로 실행 순서에 끼울 필요가 없다.
+- **연결이 짧아진다.** 6) 에서 `Set TurnSection` 에 값 선 하나로 꽂으면 끝난다.
+- **필요할 때만 계산된다.** `Set TurnSection` 은 `Branch` 가 True 일 때만 실행되므로, 급회전하지 않는 프레임에는 이 함수도 돌지 않는다.
+
+4) 의 `CanTurn` 도 "돌아도 되는가" 를 답하기만 하므로 같은 이유로 켠다. 5) 의 `Act_Turn` 은 `bIsTurning` 을 바꾸고 몽타주를 재생하는 **행동**이라 Pure 가 될 수 없다.
+
+**조심할 것** — 쓰는 노드마다 다시 계산하므로, 그 사이에 속도나 발이 바뀌면 답이 달라질 수 있다. 그래서 6) 에서는 결과를 `TurnSection` 변수에 한 번 담고, 그 뒤로는 변수를 읽는다.
+
+> **꼭 켜야 돌아가는 것은 아니다.** 끄면 실행 핀이 생기므로 6) 의 실행 선이 `Branch 의 True ─► GetTurnSection ─► Set TurnSection` 으로 하나 늘 뿐, 결과는 같다.
+> 값을 바꾸는 함수, 계산이 무거운데 여러 노드가 결과를 쓰는 함수, 부를 때마다 답이 달라지는 함수(무작위)는 끄는 것이 낫다.
+
 #### 4) 급회전할 때인가 — 함수 `CanTurn`
 
-`Pure` ✅. 입력은 `WorldDirection` (Vector), 출력은 `bCanTurn` (Bool). 아래 여섯 개를 `AND` 하나에 모아(`Add pin`) `Return Node` 의 `bCanTurn` 에 잇는다.
+`Pure` ✅ ([3-1)](#3-1-pure-체크박스--무엇이고-왜-켜나)). 입력은 `WorldDirection` (Vector), 출력은 `bCanTurn` (Bool). 아래 여섯 개를 `AND` 하나에 모아(`Add pin`) `Return Node` 의 `bCanTurn` 에 잇는다.
 
 | `AND` 에 넣을 것 | 왜 |
 |------------------|-----|
