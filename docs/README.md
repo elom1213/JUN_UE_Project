@@ -56,7 +56,8 @@ docs/
     ├── B000230_camera_zoom_z3_r1.md             A000090-plan Z3 피드백 1회차 (BeginPlay 의 Set ZoomTarget 맞음 · ZoomMin 이름 끝에 탭 문자)
     ├── B000240_neutral_stop_n3_r1.md            A000080-plan N3 피드백 1회차 (Stop 에 안 들어감 = Move 에서 나가는 두 전이의 우선순위가 같음)
     ├── B000250_neutral_start_n4_r1.md           A000080-plan N4 피드백 1회차 (뛰기 출발이 바로 Move 로 = MaxSpeed 대신 GroundSpeed 로 판단 · Distance 커브 이름 빠짐)
-    └── B000260_neutral_start_n4_r2.md           A000080-plan N4 피드백 2회차 (B000250 전부 반영 · 남은 것은 클립 6개의 커브 압축 Uniform Indexable)
+    ├── B000260_neutral_start_n4_r2.md           A000080-plan N4 피드백 2회차 (B000250 전부 반영 · 남은 것은 클립 6개의 커브 압축 Uniform Indexable)
+    └── B000270_distance_matching_understanding_r1.md  Distance Matching 이해 점검 (사용자 설명의 맞는 곳 · 고칠 곳 — 속도가 아니라 거리, 구간이 아니라 매 프레임)
 ```
 
 **왜 둘로 나누나** — 규칙은 모든 계획서가 참조하는 *기준*이고, 계획서는 *일회성 작업 기록*이다.

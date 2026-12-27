@@ -27,6 +27,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-27
 
+> [!summary] **Distance Matching 이해 점검 B000270** `#review` `#distance-matching` `#concept`
+- 요청: N5 전까지 작업하며 이해한 Distance Matching 을 설명할 테니 맞는 곳 · 틀린 곳을 짚어 문서로.
+- 맞은 것: 정지 거리 예측, 클립 고르기, `Start` 를 처음부터 재생.
+- 고친 것: 속도가 아니라 거리를 맞춘다. 구간을 정하는 것이 아니라 `On Update` 가 매 프레임 시각을 고른다. 1.25 · 0.70 은 미리 적은 고정값, 1.00 · 0.97 은 재생 시간이 아니라 클립 안의 위치다.
+- 한 일: [B000270-review](review/B000270_distance_matching_understanding_r1.md). 실제 그래프 · 클립 커브 · UE 5.8 소스와 대조했다. 에셋은 고치지 않았다.
+
 > [!summary] **걷기 180도 회전 4개 리타깃, A000080 N5 를 걷기 · 뛰기 급회전으로** `#retarget` `#locomotion` `#montage`
 - 요청: 걷다가 180도 도는 모션이 있는지 확인 → 리타깃하고 N5 도 맞춰 갱신.
 - 한 일: `M_Neutral_Walk_Turn_{L,R}_180_{L,R}foot` 을 `AS_Vivian_Loco_Neutral_Walk_Turn_{Left,Right}_180_{L,R}` 로 출력. 루트 회전 180도 · 이동 경로가 원본과 같고 발목 · 발가락 오차 0. `Enable Root Motion` · `Force Root Lock` 켜짐. 에셋(`.uasset`)은 `Content/` 가 git 제외라 커밋되지 않는다.

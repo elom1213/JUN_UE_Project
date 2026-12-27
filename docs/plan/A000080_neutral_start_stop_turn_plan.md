@@ -253,6 +253,7 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 
 > **피드백 기록**
 > - [B000240-review](../review/B000240_neutral_stop_n3_r1.md) — 2026-12-26, `Stop` 에 들어가지 않음 = `Move` 에서 나가는 두 전이의 우선순위가 둘 다 1. 함수 · 클립 · 조건은 맞음
+> - [B000270-review](../review/B000270_distance_matching_understanding_r1.md) — 2026-12-27, Distance Matching 개념 정리(N2 ~ N4). `Stop` 과 `Start` 의 방법 차이, 1.25 · 0.70 과 1.00 · 0.97 의 뜻
 
 **1) 변수** (`ABP_Template_Humanoid`)
 
