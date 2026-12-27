@@ -38,6 +38,7 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 - 이어서 (N5 변수의 카테고리 정리): 다섯 개 모두 `Movement|Turn`. 기존 변수의 카테고리를 읽어 같은 기준(기능별)으로 정했다. A000080 N5 의 2).
 - 이어서 (질문 "`GetTurnSection` 을 왜 Pure 로 했나"): 체크박스의 역할 · 켠 이유 · 조심할 것을 A000080 N5 의 3-1) 로 더했다.
 - 이어서 (질문 "`WorldDirection` 의 정체가 뭐고 상수인가"): 누른 방향을 월드 기준으로 나타낸 입력이고 매번 다시 계산된다. 좌우를 고를 때 필요한 이유와 정확히 180도일 때의 동작을 A000080 N5 의 3-2) 로 더했다.
+- 이어서 (함수 3개의 카테고리): `CanTurn` · `GetTurnSection` 은 `Movement|Turn`, `UpdateFeatureLabel` 은 `Debug`. 변수까지 묶은 기준을 [A000010-convention](conventions/A000010_unreal_naming_convention.md) 2.7 로 더했다.
 
 > [!summary] **걷기 180도 회전 4개 리타깃, A000080 N5 를 걷기 · 뛰기 급회전으로** `#retarget` `#locomotion` `#montage`
 - 요청: 걷다가 180도 도는 모션이 있는지 확인 → 리타깃하고 N5 도 맞춰 갱신.

@@ -9,7 +9,7 @@ tags: [unreal, naming, convention]
 
 # A000010 — 언리얼 에셋 이름 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-27 (2.2 걷기 180도 회전) · 이전 2026-12-25 (2.1 스타일 토큰 `Neutral` · 발 접미사 `_L` / `_R` · 이전: 2.6 피직스 에셋 · 변수 이름 — `KPS_` · `KLD_`, `DA_` 접두사 · `ABP_<Avatar>_PostProcess` · `PHY_<Avatar>_RigidBody` · 이전: `BPFL_` · `BPC_` 접두사, 2.5 시험용 애니메이션 이름, 문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사, 폴더 번호 6자리 · 공격 IA)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-27 (2.7 `BP_JUN_CharacterBase` 의 카테고리 · 2.2 걷기 180도 회전) · 이전 2026-12-25 (2.1 스타일 토큰 `Neutral` · 발 접미사 `_L` / `_R` · 이전: 2.6 피직스 에셋 · 변수 이름 — `KPS_` · `KLD_`, `DA_` 접두사 · `ABP_<Avatar>_PostProcess` · `PHY_<Avatar>_RigidBody` · 이전: `BPFL_` · `BPC_` 접두사, 2.5 시험용 애니메이션 이름, 문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사, 폴더 번호 6자리 · 공격 IA)
 > 경로 규칙은 [A000020-convention](A000020_unreal_folder_structure.md). 이 문서는 **파일 이름**만 다룬다.
 
 ---
@@ -177,6 +177,28 @@ DA_<Owner>_Kawaii<Kind>[_<Group>]
 - `KLD_<Group>` 의 `Group` 은 기본값으로 넣는 에셋의 끝 이름과 같게 한다 — `KLD_Skirt` ← `DA_Vivian_KawaiiLimits_Skirt`.
 - 변수에는 아바타 이름을 넣지 않는다. 다음 아바타의 포스트 프로세스 애님 블푸에서도 같은 이름을 쓴다.
 - **KWI creator 의 노드를 붙여 넣으면 다음 그룹을 붙이기 전에 이름부터 바꾼다.** 툴은 그룹이 달라도 늘 `PS_base_0` · `LD_base_1` 로 만들어서, 그대로 두면 다음 그룹의 노드가 **앞 그룹의 세팅에 연결된다.**
+
+### 2.7 `BP_JUN_CharacterBase` 의 카테고리 (2026-12-27)
+
+변수와 함수에 **같은 카테고리 이름**을 쓴다. 타입이나 Pure 여부가 아니라 **어느 기능의 것인가**로 나눈다.
+
+| 카테고리 | 담는 기능 | 변수 | 함수 |
+|----------|-----------|------|------|
+| `Movement` | 걷기 · 뛰기 속도와 감속 | `WalkSpeed` · `RunSpeed` · `WalkBraking` · `RunBraking` | — |
+| `Movement\|Turn` | 급회전 | `TurnMontage` · `TurnMinSpeed` · `RunTurnMinSpeed` · `bIsTurning` · `TurnSection` | `CanTurn` · `GetTurnSection` |
+| `Combat` | 공격 | `AttackMontage` | — |
+| `Animation` | 애님 레이어 연결 | `AnimLayerClass` | — |
+| `Camera` | 줌 · 카메라 전환 | `ZoomMin` · `ZoomMax` · `ZoomStep` · `ZoomTarget` · `ZoomFrom` | — |
+| `Debug` | 비교 · 시험용. 게임에는 필요 없는 것 | `AnimFeatures` · `MirrorPawns` | `UpdateFeatureLabel` |
+
+(표의 `\|` 는 에디터에 `|` 로 적는다. 하위 카테고리를 만드는 기호다.)
+
+**새 함수를 만들 때**
+
+1. 그 함수가 다루는 변수의 카테고리를 그대로 쓴다.
+2. 맞는 기능이 없으면 새 카테고리를 만든다. `Default` 에 남겨 두지 않는다.
+3. 큰 기능 안에서 한 묶음이 따로 생기면 하위로 나눈다 (`Movement|Turn` 처럼). 두 단계까지만 쓴다.
+4. `Functions` · `Pure` · `Utility` 처럼 무슨 기능인지 알 수 없는 이름은 쓰지 않는다.
 
 ---
 

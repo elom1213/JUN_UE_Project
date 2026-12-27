@@ -1076,7 +1076,7 @@ IA_Move ─► 급회전할 때인가? (CanTurn) ─► 어느 섹션? (GetTurnS
 
 #### 3) 어느 섹션인가 — 함수 `GetTurnSection`
 
-`+ Function` 으로 만들고 Details 에서 `Pure` ✅ ([왜 켜나](#3-1-pure-체크박스--무엇이고-왜-켜나)).
+`+ Function` 으로 만들고 Details 에서 `Pure` ✅ ([왜 켜나](#3-1-pure-체크박스--무엇이고-왜-켜나)), `Category` : `Movement|Turn` ([카테고리 기준](../conventions/A000010_unreal_naming_convention.md#27-bp_jun_characterbase-의-카테고리-2026-12-27)).
 
 - 입력 : `WorldDirection` (Vector) — 누른 방향. 상수가 아니라 부를 때마다 새로 받는 값이다 ([정체](#3-2-worlddirection-의-정체))
 - 출력 : `SectionName` (Name)
@@ -1177,7 +1177,7 @@ WorldDirection = 카메라의 앞 방향 × Action Value Y (W : +1, S : −1)
 
 #### 4) 급회전할 때인가 — 함수 `CanTurn`
 
-`Pure` ✅ ([3-1)](#3-1-pure-체크박스--무엇이고-왜-켜나)). 입력은 `WorldDirection` (Vector), 출력은 `bCanTurn` (Bool). 아래 여섯 개를 `AND` 하나에 모아(`Add pin`) `Return Node` 의 `bCanTurn` 에 잇는다.
+`Pure` ✅ ([3-1)](#3-1-pure-체크박스--무엇이고-왜-켜나)), `Category` : `Movement|Turn`. 입력은 `WorldDirection` (Vector), 출력은 `bCanTurn` (Bool). 아래 여섯 개를 `AND` 하나에 모아(`Add pin`) `Return Node` 의 `bCanTurn` 에 잇는다.
 
 | `AND` 에 넣을 것 | 왜 |
 |------------------|-----|
