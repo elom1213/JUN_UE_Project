@@ -997,6 +997,9 @@ IA_Move ─► 급회전할 때인가? (CanTurn) ─► 어느 섹션? (GetTurnS
 
 `CanTurn` · `GetTurnSection` · `Act_Turn` 은 이 단계에서 새로 만든다. 이름은 내가 붙인 것이다.
 
+> **피드백 기록**
+> - [B000280-review](../review/B000280_neutral_turn_n5_r1.md) — 2026-12-27, 1) ~ 6). 카메라 방향에 따라 급회전이 안 나옴 = 누른 방향의 `Multiply` 가 벡터 × 벡터. 섹션 연결이 안 끊겨 회전이 이어짐
+
 #### 1) 몽타주 — 섹션 8개
 
 `Animation/Locomotion/Neutral/AM_Vivian_Loco_Neutral_Turn_180` 을 새로 만든다. 슬롯은 `DefaultGroup.DefaultSlot`.
@@ -1221,13 +1224,16 @@ WorldDirection = 카메라의 앞 방향 × Action Value Y (W : +1, S : −1)
 **누른 방향 만들기** — 이미 있는 `Get Forward Vector` · `Get Right Vector` 에서 선을 하나씩 더 뽑는다.
 
 ```
-값 선   :  Get Forward Vector ─► Multiply (첫째)                        (다른 핀 : IA_Move 의 Action Value Y)
-값 선   :  Get Right Vector ─► Multiply (둘째)                          (다른 핀 : IA_Move 의 Action Value X)
+값 선   :  Get Forward Vector ─► Multiply (첫째) 의 위 핀               (아래 핀, Float : IA_Move 의 Action Value Y)
+값 선   :  Get Right Vector ─► Multiply (둘째) 의 위 핀                 (아래 핀, Float : IA_Move 의 Action Value X)
 값 선   :  Multiply 두 개 ─► Add                                       = 누른 방향
 값 선   :  Add ─► CanTurn 의 WorldDirection
 값 선   :  Add ─► GetTurnSection 의 WorldDirection
 값 선   :  CanTurn 의 bCanTurn ─► Branch 의 Condition
 ```
+
+> **`Multiply` 의 아래 핀은 초록색 `Float` 하나여야 한다.** 벡터에서 선을 끌어 만들면 아래 핀도 노란색 Vector 로 나온다. 그 핀을 우클릭 → `Pin Conversions` 의 `To Float …` 로 바꾼다.
+> `X` · `Y` · `Z` 로 나눠 한 칸에만 넣으면 안 된다. 나머지 칸이 0 으로 곱해져, 카메라 방향에 따라 급회전이 나오지 않는다.
 
 `Act_Move` 는 앞뒤와 좌우를 따로 두 번 부르므로 그 안에서는 전체 방향을 모른다. 그래서 여기서 합친다.
 
@@ -1286,6 +1292,7 @@ WorldDirection = 카메라의 앞 방향 × Action Value Y (W : +1, S : −1)
 | 보이는 것 | 볼 곳 |
 |-----------|-------|
 | 전혀 돌지 않는다 | `BP_Vivian` 의 `TurnMontage`, `CanTurn` 의 여섯 조건 |
+| 카메라 방향에 따라 돌 때도 있고 안 돌 때도 있다 | 6) 의 `Multiply` 두 개의 아래 핀이 `Float` 인지 |
 | 뛸 때만 되고 걸을 때는 안 된다 | `TurnMinSpeed` 가 200 보다 큰지, `Event BeginPlay` 의 감속(N1 의 3)) |
 | 걷는데 달리는 회전이 나온다 | `RunTurnMinSpeed`, 조각 ① 의 `A` · `B` 가 바뀌지 않았는지 |
 | 언제나 같은 방향 · 같은 발로 돈다 | 섹션 이름의 글자. `Run_` 처럼 밑줄까지 맞는지. 방향만 같으면 `S` + `D` 로도 확인한다 ([3-2)](#3-2-worlddirection-의-정체)) |

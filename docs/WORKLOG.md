@@ -27,6 +27,11 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-27
 
+> [!summary] **A000080 N5 급회전 1) ~ 6) 피드백 B000280** `#review` `#montage` `#blueprint`
+- 요청: N5 의 7) 전까지 작업했으니 리뷰 문서로.
+- 진단: 뼈대(몽타주 · 변수 · 함수 2개 · `Act_Turn`)는 맞다. 급한 것 둘 — 누른 방향의 `Multiply` 가 벡터 × 벡터라 카메라가 +X 를 보면 급회전이 안 나온다. 섹션 연결을 안 끊어 한 번 돌면 남은 회전까지 이어진다(뛰기에서 약 7.5초). PIE 로 확인.
+- 한 일: [B000280-review](review/B000280_neutral_turn_n5_r1.md). 핀 타입은 계획의 빈틈이라 [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N5 의 6) 도 고쳤다. [B000260-review](review/B000260_neutral_start_n4_r2.md) 는 커브 압축 반영을 확인해 완료로 바꿨다. 에셋은 고치지 않았다.
+
 > [!summary] **Distance Matching 이해 점검 B000270** `#review` `#distance-matching` `#concept`
 - 요청: N5 전까지 작업하며 이해한 Distance Matching 을 설명할 테니 맞는 곳 · 틀린 곳을 짚어 문서로.
 - 맞은 것: 정지 거리 예측, 클립 고르기, `Start` 를 처음부터 재생.

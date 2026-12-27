@@ -2,7 +2,7 @@
 id: B000260-review
 title: A000080-plan N4 피드백 2회차 — B000250 전부 반영 확인, 남은 것은 커브 압축 (N2)
 type: review
-status: 진행
+status: 완료
 created: 2026-12-27
 updated: 2026-12-27
 target: A000080-plan
@@ -13,7 +13,7 @@ tags: [unreal, animation-blueprint, start-transition, distance-matching, curve-c
 
 # B000260 — A000080-plan N4 피드백 2회차 (B000250 반영 확인)
 
-> **상태** 진행 (2.2 의 ① 반영 대기)
+> **상태** 완료 (① 반영 확인 — 2026-12-27)
 > **대상** [A000080-plan](../plan/A000080_neutral_start_stop_turn_plan.md) N4 · N2 · **작업** 사용자, 에디터 · **피드백** 2026-12-27
 > **이전 회차** [B000250-review](B000250_neutral_start_n4_r1.md) — 전부 반영, 완료
 
@@ -125,4 +125,4 @@ B000250 때 700 이던 `Max Acceleration` 이 지금 **2000** 이다. `Play Rate
 
 | 항목 | 상태 | 확인 |
 |------|------|------|
-| ① 출발 · 멈춤 클립 6개의 커브 압축을 `Uniform Indexable` 로 | ☐ | — |
+| ① 출발 · 멈춤 클립 6개의 커브 압축을 `Uniform Indexable` 로 | ✅ | [B000280-review](B000280_neutral_turn_n5_r1.md) 때 확인. 6개 모두 `ACS_UniformIndexable` (`000010_Vivian/Animation/`) |
