@@ -27,6 +27,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-27
 
+> [!summary] **A000080 N4 2회차 B000260 — B000250 전부 반영, 커브 압축이 빠져 있음** `#review` `#locomotion` `#distance-matching`
+- 요청: B000250 대로 작업했으니 확인하고 빠진 것이 있는지.
+- 확인: ① ~ ⑥ 전부 반영. PIE 에서 뛰기 출발이 약 0.70초 나오고 나갈 때 몸과 클립의 차이가 7cm 다. 출발 도중 점프 · `Shift` 전환 · 짧게 누르기도 의도대로다.
+- 찾은 것: 출발 · 멈춤 클립 6개의 커브 압축이 `Uniform Indexable` 이 아니다. 엔진 경고문에 따르면 패키징한 게임에서 `Distance` 커브를 못 읽는다. B000250 때도 경고가 있었는데 짚지 못했다.
+- 한 일: [B000260-review](review/B000260_neutral_start_n4_r2.md) 작성, [B000250-review](review/B000250_neutral_start_n4_r1.md) 완료, [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N2 의 압축 항목을 풀어 썼다. 에셋은 고치지 않았다.
+
 > [!summary] **A000080 N4 점검 B000250 — 뛰기 출발이 바로 `Move` 로 넘어가는 원인** `#review` `#locomotion` `#distance-matching`
 - 요청: N5 전까지 작업했으니 리뷰. `Shift` 를 누르고 출발하면 `Start` 에 잠깐만 있다가 `Move` 로 간다. 사실인지, 원인과 해결법.
 - 확인: 사실이다. PIE 에서 1 ~ 2프레임만 머문다. 최고 속도 340 이면 1.40초, 360 이면 2프레임으로 기준값 350 에서 갈린다.

@@ -188,7 +188,8 @@ Animation Modifier **Distance Curve Modifier** 를 아래 6개에 적용한다 (
 | Start | 0 에서 시작해 계속 커진다 | 기준점이 첫 프레임이 아니다 |
 | Stop | 음수(뛰기는 약 −425)에서 시작해 서는 시각에 0, 그 뒤로 계속 0 | 음수가 아니면 `Stop at End` · 루트모션 설정을 본다 |
 
-- 커브 압축은 **Uniform Indexable** 로 (A000070 P2 와 같다. 압축 설정 에셋은 `000000_Common/Animation/` 에 하나).
+- **커브 압축을 `Uniform Indexable` 로 바꾼다.** 기본값으로 두면 에디터에서는 멀쩡하지만 패키징한 게임에서 `Distance` 커브를 못 읽는다. 압축 설정 에셋을 `000000_Common/Animation/` 에 하나 만들어 위 6개 클립의 `Curve Compression Settings` 에 넣는다. 하는 순서는 [B000260-review](../review/B000260_neutral_start_n4_r2.md) 2.2.
+  - 빠졌는지 보는 법 : PIE 의 Output Log 에 `not compressed with UniformIndexable` 경고가 나오면 빠진 것이다.
 - Turn 클립에는 필요 없다. 루트모션이 캡슐을 직접 움직인다.
 - **클립을 다시 리타깃하면 커브가 사라진다.** 리타깃 뒤에는 이 단계를 다시 한다.
 
@@ -604,6 +605,7 @@ Sequence Evaluator 는 스스로 클립을 고르지도, 시간을 흘리지도 
 
 > **피드백 기록**
 > - [B000250-review](../review/B000250_neutral_start_n4_r1.md) — 2026-12-27, 뛰기 출발이 1 ~ 2프레임 만에 `Move` 로 넘어감 = `Start_OnBecomeRelevant` 가 `MaxSpeed` 대신 `GroundSpeed` 를 봄. `Distance Curve Name` 도 비어 있음
+> - [B000260-review](../review/B000260_neutral_start_n4_r2.md) — 2026-12-27, B000250 전부 반영 확인. 남은 것은 N2 의 커브 압축
 
 **1) 가속을 낮춘다** — `BP_Vivian` 의 Character Movement `Max Acceleration`
 

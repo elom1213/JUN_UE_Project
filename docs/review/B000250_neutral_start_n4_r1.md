@@ -2,7 +2,7 @@
 id: B000250-review
 title: A000080-plan N4 피드백 1회차 — 뛰기 출발이 바로 Move 로 넘어감 (GroundSpeed 로 뛰기를 판단)
 type: review
-status: 진행
+status: 완료
 created: 2026-12-27
 updated: 2026-12-27
 target: A000080-plan
@@ -13,9 +13,9 @@ tags: [unreal, animation-blueprint, state-machine, start-transition, distance-ma
 
 # B000250 — A000080-plan N4 피드백 1회차 (뛰기 출발 클립이 끝까지 나오지 않는다)
 
-> **상태** 진행 (2장 반영 대기)
+> **상태** 완료 (2026-12-27 전부 반영 확인)
 > **대상** [A000080-plan](../plan/A000080_neutral_start_stop_turn_plan.md) N4 · **작업** 사용자, 에디터 · **피드백** 2026-12-27
-> **이전 회차** 없음 (N3 는 [B000240-review](B000240_neutral_stop_n3_r1.md) — 이번에 모두 반영 확인)
+> **이전 회차** 없음 (N3 는 [B000240-review](B000240_neutral_stop_n3_r1.md) — 이번에 모두 반영 확인) · **다음** [B000260-review](B000260_neutral_start_n4_r2.md)
 
 ---
 
@@ -164,9 +164,9 @@ LogAnimDistanceMatchingLibrary: Warning: Anim sequence (AS_Vivian_Loco_Neutral_W
 
 | 항목 | 상태 | 확인 |
 |------|------|------|
-| ① `Start_OnBecomeRelevant` 의 `GroundSpeed` → `MaxSpeed` | ☐ | — |
-| ② `Distance Curve Name` : `Distance`, `Play Rate Clamp` Y : 1.5 | ☐ | — |
-| ③ 별칭 `Grounded` 에 `Start` | ☐ | — |
-| ④ `Start` → `Stop` 의 조건을 `bHasStopAnim` 으로 | ☐ | — |
-| ⑤ `Start` → `Idle` 을 `Inertialization` 으로 | ☐ | — |
-| ⑥ `Start` 의 `Always Reset on Entry` | ☐ | — |
+| ① `Start_OnBecomeRelevant` 의 `GroundSpeed` → `MaxSpeed` | ✅ | [B000260](B000260_neutral_start_n4_r2.md) 때 확인 (2026-12-27). 뛰기 출발이 약 0.70초 나온다 |
+| ② `Distance Curve Name` : `Distance`, `Play Rate Clamp` Y : 1.5 | ✅ | [B000260](B000260_neutral_start_n4_r2.md) 때 확인 (2026-12-27). Y 는 2.0 으로 넣었다. 가속 2000 에 맞는 값이다 |
+| ③ 별칭 `Grounded` 에 `Start` | ✅ | [B000260](B000260_neutral_start_n4_r2.md) 때 확인 (2026-12-27). 출발 도중 점프가 된다 |
+| ④ `Start` → `Stop` 의 조건을 `bHasStopAnim` 으로 | ✅ | [B000260](B000260_neutral_start_n4_r2.md) 때 확인 (2026-12-27) |
+| ⑤ `Start` → `Idle` 을 `Inertialization` 으로 | ✅ | [B000260](B000260_neutral_start_n4_r2.md) 때 확인 (2026-12-27) |
+| ⑥ `Start` 의 `Always Reset on Entry` | ✅ | [B000260](B000260_neutral_start_n4_r2.md) 때 확인 (2026-12-27) |
