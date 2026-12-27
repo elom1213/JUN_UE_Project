@@ -533,7 +533,7 @@ Sequence Evaluator 는 스스로 클립을 고르지도, 시간을 흘리지도 
 | `Select` | 조건에 따라 값 하나를 고른다. `Index` 에 Bool 을 꽂으면 칸 이름이 `False` · `True` 로 바뀐다 |
 | `Set Sequence` | Sequence Evaluator 의 클립을 바꾼다 |
 | `Set Explicit Time` | Sequence Evaluator 의 시각을 정한 값으로 바꾼다 |
-| `Distance Match to Target` | 커브에서 **남은 거리가 같은 시각**을 찾아 `Explicit Time` 에 넣는다 |
+| `Distance Match to Target` | 커브에서 **남은 거리가 같은 시각**을 찾아 `Explicit Time` 에 넣는다. 멈춤 커브는 음수지만 노드가 안에서 부호를 뒤집으므로 **양수를 그대로 꽂는다** |
 | `Advance Time` | `Explicit Time` 에 지난 시간을 더한다. 보통 재생과 같다 |
 
 ##### ① `Stop_OnBecomeRelevant` — 클립 고르기
