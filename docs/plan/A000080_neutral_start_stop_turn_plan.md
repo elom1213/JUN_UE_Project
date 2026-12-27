@@ -1061,6 +1061,16 @@ IA_Move ─► 급회전할 때인가? (CanTurn) ─► 어느 섹션? (GetTurnS
 | `bIsTurning` | Bool | false | 지금 돌고 있는가. 도는 중에 또 시작하지 않게 막는다 |
 | `TurnSection` | Name | None | 고른 섹션 이름을 잠깐 담아 둔다. 6) 에서 쓴다 |
 
+**카테고리는 다섯 개 모두 `Movement|Turn`** 이다. 변수를 골라 Details 의 `Category` 에 그대로 적는다. `|` 는 하위 카테고리를 만드는 기호라서, `WalkSpeed` · `RunSpeed` 가 있는 `Movement` 안에 `Turn` 칸이 생긴다.
+
+| 변수 | `Instance Editable` (눈 아이콘) | 왜 |
+|------|-------------------------------|-----|
+| `TurnMontage` · `TurnMinSpeed` · `RunTurnMinSpeed` | 켬 | 사람이 정하는 값. `WalkSpeed` · `AttackMontage` 와 같게 둔다 |
+| `bIsTurning` · `TurnSection` | 끔 | 게임 중에 그래프가 쓰는 값. 손으로 바꿀 일이 없다 |
+
+- **한 기능의 변수를 한곳에 모은다.** 줌이 정하는 값(`ZoomMin`)과 게임 중에 바뀌는 값(`ZoomTarget`)을 모두 `Camera` 에 둔 것과 같은 방식이다.
+- `TurnMontage` 를 `AttackMontage` 처럼 `Combat` 에 두지 않는다. 카테고리는 타입이 아니라 **쓰는 기능**으로 나눈다. 급회전은 이동이다.
+
 > **걷기 · 뛰기를 `Shift` 가 아니라 지금 속도로 가른다.** 급회전 클립은 정해진 속도(걷기 200 · 뛰기 500)로 시작한다. `Shift` 를 누르고 있어도 아직 200 으로 움직이고 있으면 걷기 클립이 맞다.
 > 출발(N4)이 `MaxSpeed` 를 보는 것과 반대다. 출발은 "얼마나 빨라질 것인가" 를, 급회전은 "지금 얼마나 빠른가" 를 묻는다.
 
