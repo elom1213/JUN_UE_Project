@@ -3,13 +3,13 @@ id: A000010-convention
 title: 언리얼 에셋 이름 규칙 — Project_JUN
 type: convention
 created: 2026-12-10
-updated: 2026-12-25
+updated: 2026-12-27
 tags: [unreal, naming, convention]
 ---
 
 # A000010 — 언리얼 에셋 이름 규칙 — Project_JUN
 
-> **생성** 2026-12-10 · **최종 갱신** 2026-12-25 (2.1 스타일 토큰 `Neutral` · 발 접미사 `_L` / `_R` · 이전: 2.6 피직스 에셋 · 변수 이름 — `KPS_` · `KLD_`, `DA_` 접두사 · `ABP_<Avatar>_PostProcess` · `PHY_<Avatar>_RigidBody` · 이전: `BPFL_` · `BPC_` 접두사, 2.5 시험용 애니메이션 이름, 문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사, 폴더 번호 6자리 · 공격 IA)
+> **생성** 2026-12-10 · **최종 갱신** 2026-12-27 (2.2 걷기 180도 회전) · 이전 2026-12-25 (2.1 스타일 토큰 `Neutral` · 발 접미사 `_L` / `_R` · 이전: 2.6 피직스 에셋 · 변수 이름 — `KPS_` · `KLD_`, `DA_` 접두사 · `ABP_<Avatar>_PostProcess` · `PHY_<Avatar>_RigidBody` · 이전: `BPFL_` · `BPC_` 접두사, 2.5 시험용 애니메이션 이름, 문서 ID · frontmatter, `AS_` · `TX_` · `LVL_` 접두사, 폴더 번호 6자리 · 공격 IA)
 > 경로 규칙은 [A000020-convention](A000020_unreal_folder_structure.md). 이 문서는 **파일 이름**만 다룬다.
 
 ---
@@ -104,7 +104,7 @@ AS_<Avatar>_<Group>[_<Style>]_<Action>[_<Phase>][_<Dir>][_<Foot>][_<Index>]
 | `AS_Vivian_Loco_Run_Fwd` | 뛰기 앞 |
 | `AS_Vivian_Loco_Neutral_Idle` · `AS_Vivian_Loco_Neutral_{Walk,Run}_Fwd` | 리타깃한 `Neutral` 세트의 대기 · 걷기 앞 · 뛰기 앞 |
 | `AS_Vivian_Loco_Neutral_{Walk,Run}_{Start,Stop}_Fwd_{L,R}` | `Neutral` 세트의 걷기 · 뛰기 출발과 정지, 발마다 하나 |
-| `AS_Vivian_Loco_Neutral_Run_Turn_{Left,Right}_180_{L,R}` | 달리다 180도 돌아 반대로 달리기. `Left` / `Right` = 도는 방향, `L` / `R` = 원본의 발 |
+| `AS_Vivian_Loco_Neutral_{Walk,Run}_Turn_{Left,Right}_180_{L,R}` | 걷다가 · 달리다 180도 돌아 반대로 가기. `Left` / `Right` = 도는 방향, `L` / `R` = 원본의 발 |
 | `BS_Vivian_Loco_WalkRun` | 속도 1D 블렌드스페이스 (Idle–Walk–Run) |
 | `AS_Vivian_Jump_Start` · `AS_Vivian_Jump_FallLoop` · `AS_Vivian_Jump_Land` | 점프 3단 |
 | `AS_Vivian_Atk_Combo_01` ~ `_03` | 콤보 각 타 (시퀀스) |

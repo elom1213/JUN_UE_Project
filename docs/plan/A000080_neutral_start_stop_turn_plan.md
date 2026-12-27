@@ -4,7 +4,7 @@ title: 출발 · 멈춤 · 급회전 연결 작업 계획서 — 리타깃한 Ne
 type: plan
 status: 계획
 created: 2026-12-25
-updated: 2026-12-26
+updated: 2026-12-27
 engine: UE 5.8.4
 tags: [unreal, locomotion, start-transition, stop-transition, turn, distance-matching, montage, root-motion, vivian]
 ---
@@ -41,12 +41,12 @@ tags: [unreal, locomotion, start-transition, stop-transition, turn, distance-mat
 ```
 서 있음 ──WASD──▶ [Start] ──속도가 붙음──▶ [Move] ──키를 뗌──▶ [Stop] ──발 정리──▶ [Idle]
                                             │ ▲
-                              뛰는 중 반대 방향 │ │ 끝나면 달리기로
+                         걷기 · 뛰기 중 반대 방향 │ │ 끝나면 이동으로
                                             ▼ │
-                                  (몽타주) Run_Turn_180
+                                  (몽타주) Turn_180
 ```
 
-**끝난 모습** — 서 있다가 발을 내디디며 출발하고, 키를 떼면 발을 딛고 정리하며 서고, 뛰다가 `W → S` 를 누르면 버티고 돌아서 반대로 달린다.
+**끝난 모습** — 서 있다가 발을 내디디며 출발하고, 키를 떼면 발을 딛고 정리하며 서고, 걷거나 뛰다가 `W → S` 를 누르면 버티고 돌아서 반대로 간다.
 
 ---
 
@@ -97,10 +97,16 @@ tags: [unreal, locomotion, start-transition, stop-transition, turn, distance-mat
 | `Run_Turn_Left_180_R` | 0.70초 | 0.73 ~ 1.30초 | 1.50초 |
 | `Run_Turn_Right_180_L` | 0.67초 | 1.00 ~ 1.53초 | 1.47초 |
 | `Run_Turn_Right_180_R` | 0.67초 | 1.07 ~ 1.63초 | 1.47초 |
+| `Walk_Turn_Left_180_L` | 0.83초 | 0.83 ~ 1.33초 | 1.20초 |
+| `Walk_Turn_Left_180_R` | 1.20초 | 1.37 ~ 1.90초 | 1.57초 |
+| `Walk_Turn_Right_180_L` | 1.23초 | 1.40 ~ 1.93초 | 1.60초 |
+| `Walk_Turn_Right_180_R` | 1.03초 | 1.00 ~ 1.63초 | 1.40초 |
+
+걷기 4개는 2026-12-27 에 같은 방법으로 리타깃하고 쟀다. 속도는 200 → 거의 0 → 200 이다.
 
 ### 1.3 `_L` · `_R` 을 고르는 규칙 — 하나로 통일된다
 
-클립의 발 위치를 재 보니 **감속이 시작되는 순간 공중에 있는 발이 접미사와 같다.** 뛰기 Stop 2개와 Turn 4개가 모두 그렇고, 걷기 Stop 도 멈추기 약 40cm 전 자세에서 같다.
+클립의 발 위치를 재 보니 **감속이 시작되는 순간 공중에 있는 발이 접미사와 같다.** 뛰기 Stop 2개와 Turn 8개(걷기 · 뛰기)가 모두 그렇고, 걷기 Stop 도 멈추기 약 40cm 전 자세에서 같다.
 
 > **공중에 있는 발(= 더 빠른 발)의 클립을 쓴다.** `FootSpeed_L` > `FootSpeed_R` 이면 `_L`, 아니면 `_R`.
 
@@ -115,8 +121,8 @@ tags: [unreal, locomotion, start-transition, stop-transition, turn, distance-mat
 |---|------|----------------|
 | ① | Idle · 걷기 · 뛰기까지 **Neutral 한 세트로 바꾼다** | Start · Stop · Turn 은 Neutral 의 Idle · 걷기 · 뛰기와 자세와 속도가 이어지게 만들어졌다. 기존 Vivian 걷기(294) · 뛰기(578)와 섞으면 이음매마다 속도와 팔 자세가 튄다.<br>**잃는 것** : Vivian 고유의 걸음 느낌. 값만 바꾸므로 언제든 되돌릴 수 있고, 나중에 같은 구성의 고유 클립을 만들면 칸만 바꿔 끼운다 |
 | ② | 출발 · 멈춤은 **Distance Matching** | 캡슐과 클립이 같은 거리를 가므로 발이 덜 미끄러진다. `AnimFeatures.bDistanceMatching` 이 꺼지면 시간으로 재생해 비교한다 (A000030 의 1.1) |
-| ③ | 급회전은 **몽타주 하나에 섹션 4개** | 콤보 공격(`AM_Vivian_Atk_Combo`)과 같은 모양. 캐릭터 변수도 하나면 된다.<br>**다른 길** : `Pivot` 상태 + 루트 회전 보정(Lyra 방식). 조작이 더 자유롭지만 손이 훨씬 많이 간다 |
-| ④ | 급회전은 **뛸 때만** | 걷기는 0.36초 만에 도는 지금 방식도 크게 어색하지 않다. 필요하면 `M_Neutral_Walk_Turn_*_180_*` 을 같은 방법으로 더한다 |
+| ③ | 급회전은 **몽타주 하나에 섹션 8개**(걷기 4 · 뛰기 4) | 콤보 공격(`AM_Vivian_Atk_Combo`)과 같은 모양. 캐릭터 변수도 하나면 된다.<br>**다른 길** : `Pivot` 상태 + 루트 회전 보정(Lyra 방식). 조작이 더 자유롭지만 손이 훨씬 많이 간다 |
+| ④ | 급회전은 **걷기 · 뛰기 둘 다**, 지금 속도로 가른다 (2026-12-27 바꿈) | 처음에는 뛸 때만 하기로 했다. 걷기용 클립 4개를 리타깃해서 더했다.<br>**잃는 것** : 걷다가 방향을 뒤집으면 약 1초 조작이 묶인다. 걷기에서 답답하면 `TurnMinSpeed` 를 300 으로 올린다. 뛰기에서만 나온다 |
 | ⑤ | 급회전 감지는 `Event Tick` 이 아니라 **`IA_Move` 의 `Triggered`** | 방향은 이동 입력이 있을 때만 바뀐다. 이미 그때마다 불리는 이벤트라 새 비용이 거의 없다 |
 | ⑥ | 출발 클립은 발마다 고르지 않고 **하나씩** 쓴다 — `Walk_Start_Fwd_R` · `Run_Start_Fwd_L` | 두 판의 첫 자세가 같다. 이 둘이 약 1초 지점에서 걷기 · 뛰기 루프의 **첫 프레임 자세와 가장 잘 맞는다**(걷기 1.00초에 오차 2cm, 뛰기 0.97초에 오차 8cm) |
 
@@ -982,83 +988,217 @@ Sequence Evaluator 는 스스로 클립을 고르지도, 시간을 흘리지도 
 
 ### N5. 급회전 — 몽타주 ☐
 
-**1) 몽타주** — `Animation/Locomotion/Neutral/AM_Vivian_Loco_Neutral_Run_Turn_180`
+걷다가, 또는 뛰다가 반대 방향을 누르면 버티고 돌아서 반대로 간다. 걷기와 뛰기는 **몽타주 하나를 함께 쓰고 섹션만 다르다.** 상태기계는 건드리지 않는다.
 
-슬롯은 `DefaultGroup.DefaultSlot`. 클립 4개를 차례로 놓고, 세그먼트마다 **`Start Time` · `End Time`** 으로 앞뒤를 잘라 섹션을 하나씩 준다.
+```
+IA_Move ─► 급회전할 때인가? (CanTurn) ─► 어느 섹션? (GetTurnSection) ─► 재생 (Act_Turn)
+```
+
+`CanTurn` · `GetTurnSection` · `Act_Turn` 은 이 단계에서 새로 만든다. 이름은 내가 붙인 것이다.
+
+#### 1) 몽타주 — 섹션 8개
+
+`Animation/Locomotion/Neutral/AM_Vivian_Loco_Neutral_Turn_180` 을 새로 만든다. 슬롯은 `DefaultGroup.DefaultSlot`.
+클립 8개를 차례로 놓고, 세그먼트마다 **`Start Time` · `End Time`** 으로 앞뒤의 그냥 걷는(뛰는) 구간을 잘라낸다. 세그먼트가 시작하는 자리마다 섹션을 하나씩 둔다.
+
+클립 이름은 모두 `AS_Vivian_Loco_Neutral_` 로 시작한다.
 
 | 섹션 | 클립 | `Start Time` | `End Time` | 조작이 묶이는 시간 |
 |------|------|--------------|------------|---------------------|
-| `Left_L` | `AS_Vivian_Loco_Neutral_Run_Turn_Left_180_L` | 0.67 | 2.00 | 약 1.1초 |
-| `Left_R` | `AS_Vivian_Loco_Neutral_Run_Turn_Left_180_R` | 0.63 | 1.70 | 약 0.9초 |
-| `Right_L` | `AS_Vivian_Loco_Neutral_Run_Turn_Right_180_L` | 0.60 | 1.73 | 약 0.9초 |
-| `Right_R` | `AS_Vivian_Loco_Neutral_Run_Turn_Right_180_R` | 0.60 | 1.83 | 약 1.0초 |
+| `Run_Left_L` | `…Run_Turn_Left_180_L` | 0.67 | 2.00 | 약 1.1초 |
+| `Run_Left_R` | `…Run_Turn_Left_180_R` | 0.63 | 1.70 | 약 0.9초 |
+| `Run_Right_L` | `…Run_Turn_Right_180_L` | 0.60 | 1.73 | 약 0.9초 |
+| `Run_Right_R` | `…Run_Turn_Right_180_R` | 0.60 | 1.83 | 약 1.0초 |
+| `Walk_Left_L` | `…Walk_Turn_Left_180_L` | 0.73 | 1.63 | 약 0.7초 |
+| `Walk_Left_R` | `…Walk_Turn_Left_180_R` | 1.10 | 2.17 | 약 0.9초 |
+| `Walk_Right_L` | `…Walk_Turn_Right_180_L` | 1.13 | 2.20 | 약 0.9초 |
+| `Walk_Right_R` | `…Walk_Turn_Right_180_R` | 0.80 | 2.10 | 약 1.1초 |
 
-- **섹션끼리 연결을 끊는다**(Montage Sections 패널의 `Clear`). 안 끊으면 네 번 연달아 돈다.
-- `Blend In` : 0.1 / `Blend Out` : 0.2. 끝 0.2초 전부터 섞이기 시작하므로, 그 시점이 **회전도 끝나고 속도도 돌아온 뒤**가 되도록 `End Time` 을 잡았다.
+- **섹션 이름은 표와 글자까지 같아야 한다.** 3) 의 함수가 이 이름을 글자로 조립한다. 그 이름의 섹션이 없으면 맨 앞 섹션이 재생된다.
+- **섹션끼리 연결을 끊는다**(Montage Sections 패널의 `Clear`). 안 끊으면 여덟 번 연달아 돈다.
+- `Blend In` : 0.1
+- `Blend Out` : 0.2
 
-**2) `BP_JUN_CharacterBase` 변수**
+끝나기 0.2초 전부터 섞이기 시작하므로, 그 시점이 **회전도 끝나고 속도도 돌아온 뒤**가 되도록 `End Time` 을 잡았다.
 
-| 이름 | 타입 | 값 |
-|------|------|-----|
-| `TurnMontage` | Anim Montage | 비움. `BP_Vivian` 에서 위 몽타주 지정 |
-| `TurnMinSpeed` | Float | 300 |
-| `bIsTurning` | Bool | false |
+#### 2) 변수 — `BP_JUN_CharacterBase`
 
-**3) 함수 `GetTurnSection`** (Pure, 입력 `WorldDirection`, 출력 `SectionName`)
+| 이름 | 타입 | 값 | 하는 일 |
+|------|------|-----|---------|
+| `TurnMontage` | Anim Montage (Object Reference) | 비움. `BP_Vivian` 에서 1) 의 몽타주 지정 | 비어 있으면 급회전을 하지 않는다 |
+| `TurnMinSpeed` | Float | 100 | 이보다 느리면 급회전하지 않는다. 서 있다가 출발하는 것과 가른다 |
+| `RunTurnMinSpeed` | Float | 300 | 이보다 빠르면 뛰기 섹션, 아니면 걷기 섹션 |
+| `bIsTurning` | Bool | false | 지금 돌고 있는가. 도는 중에 또 시작하지 않게 막는다 |
+| `TurnSection` | Name | None | 고른 섹션 이름을 잠깐 담아 둔다. 6) 에서 쓴다 |
+
+> **걷기 · 뛰기를 `Shift` 가 아니라 지금 속도로 가른다.** 급회전 클립은 정해진 속도(걷기 200 · 뛰기 500)로 시작한다. `Shift` 를 누르고 있어도 아직 200 으로 움직이고 있으면 걷기 클립이 맞다.
+> 출발(N4)이 `MaxSpeed` 를 보는 것과 반대다. 출발은 "얼마나 빨라질 것인가" 를, 급회전은 "지금 얼마나 빠른가" 를 묻는다.
+
+#### 3) 어느 섹션인가 — 함수 `GetTurnSection`
+
+`+ Function` 으로 만들고 Details 에서 `Pure` ✅.
+
+- 입력 : `WorldDirection` (Vector) — 누른 방향
+- 출력 : `SectionName` (Name)
+
+섹션 이름 `Run_Left_L` 은 세 조각이다. 조각마다 `Select String` 으로 하나씩 고르고 `Append` 로 붙인다.
+
+> **`Select String`** 은 엔진 노드다. `Pick A` 가 true 면 `A` 의 글자를, false 면 `B` 의 글자를 내보낸다.
+
+**조각 ① 걷기인가 뛰기인가**
 
 ```
-옆 = Cross Product( Normal(Velocity 의 XY), Normal(WorldDirection) ).Z
-방향 = 옆 > 0 이면 "Right_", 아니면 "Left_"
-발   = Get Anim Instance → Get Curve Value: FootSpeed_L > FootSpeed_R 이면 "L", 아니면 "R"
-SectionName = 방향 + 발
+값 선   :  Get Velocity ─► Vector Length XY ─► Greater 의 위 핀       (아래 핀 : Get RunTurnMinSpeed)
+값 선   :  Greater ─► Select String 의 Pick A                          (A : Run_   B : Walk_)
 ```
 
-**4) 이벤트 `Act_Turn`** (입력 `SectionName`)
+**조각 ② 어느 쪽으로 도는가** — 가던 방향과 누른 방향을 `Cross Product`(외적)하면, 누른 방향이 오른쪽일 때 결과의 Z 가 양수다.
 
 ```
-Act_Turn ─► Set bIsTurning = true ─► Play Montage (In Skeletal Mesh Component = Mesh, Montage = TurnMontage, Starting Section = SectionName)
-                                        ├ On Blend Out    ─► Set bIsTurning = false
-                                        └ On Interrupted  ─► Set bIsTurning = false
+값 선   :  Get Velocity ─► Normalize 2D (첫째) ─► Cross Product 의 A
+값 선   :  WorldDirection ─► Normalize 2D (둘째) ─► Cross Product 의 B
+값 선   :  Cross Product ─► Break Vector 의 Z ─► Greater 의 위 핀       (아래 핀 : 0)
+값 선   :  Greater ─► Select String 의 Pick A                          (A : Right_   B : Left_)
 ```
 
-**5) `IA_Move` 의 `Triggered`** — `Act_Move` 를 부르기 **앞에** 끼운다.
+**조각 ③ 어느 발인가** — 공중에 있는(더 빠른) 발을 고른다([1.3](#13-_l--_r-을-고르는-규칙--하나로-통일된다)).
 
 ```
-전체 방향 = Forward(YawRot) × 입력 Y + Right(YawRot) × 입력 X
-Branch: Is Valid(TurnMontage)
-        AND NOT bIsTurning
-        AND Is Moving on Ground
-        AND NOT Is Any Montage Playing
-        AND Vector Length XY(Velocity) > TurnMinSpeed
-        AND Dot Product( Normal(Velocity XY), Normal(전체 방향) ) < −0.7
-  True  → 섹션 = GetTurnSection(전체 방향) → Act_Turn(self, 섹션) → For Each(MirrorPawns) → Act_Turn(섹션)
-  (둘 다) → 지금 있던 Act_Move 호출로 이어 간다
+값 선   :  Get Mesh ─► Get Anim Instance ─► Get Curve Value 두 개의 Target
+값 선   :  Get Curve Value (Curve Name : FootSpeed_L) ─► Greater 의 위 핀
+값 선   :  Get Curve Value (Curve Name : FootSpeed_R) ─► Greater 의 아래 핀
+값 선   :  Greater ─► Select String 의 Pick A                          (A : L   B : R)
 ```
 
-- **방향은 앞뒤와 좌우를 합친 벡터로 잰다.** `Act_Move` 는 앞뒤 · 좌우를 따로 두 번 부르므로 그 안에서는 전체 방향을 모른다.
-- −0.7 은 약 135도보다 크게 꺾을 때다. `W → S` 는 −1 이다. 90도로 꺾는 `W → D` 는 걸리지 않는다.
-- 회전 중에도 `Act_Move` 를 계속 부른다. 이동에는 영향이 없고, 끝난 순간 입력이 살아 있어야 `Move` 로 바로 이어진다.
-- 섹션은 조작 캐릭터에서 **한 번만** 고르고 거울에는 결과를 넘긴다. 거울이 따로 고르면 다른 발이 나올 수 있다.
+**붙이기**
 
-**6) 끊고 나오기**
+```
+값 선   :  Select String ① ─► Append 의 A
+값 선   :  Select String ② ─► Append 의 B
+값 선   :  Select String ③ ─► Append 의 C                              (C 는 Add pin 으로 늘린다)
+값 선   :  Append ─► String To Name ─► Return Node 의 SectionName
+```
+
+이 함수는 읽기만 한다. 바꾸는 값이 없다.
+
+#### 4) 급회전할 때인가 — 함수 `CanTurn`
+
+`Pure` ✅. 입력은 `WorldDirection` (Vector), 출력은 `bCanTurn` (Bool). 아래 여섯 개를 `AND` 하나에 모아(`Add pin`) `Return Node` 의 `bCanTurn` 에 잇는다.
+
+| `AND` 에 넣을 것 | 왜 |
+|------------------|-----|
+| `Get TurnMontage` ─► `Is Valid` (Pure, 값을 내는 것) | 몽타주가 없는 아바타 |
+| `Get bIsTurning` ─► `NOT` | 이미 도는 중 |
+| `Get Character Movement` ─► `Is Moving on Ground` | 공중에서는 돌지 않는다 |
+| `Get Mesh` ─► `Get Anim Instance` ─► `Is Any Montage Playing` ─► `NOT` | 공격 중 |
+| `Get Velocity` ─► `Vector Length XY` ─► `Greater` (아래 핀 : `Get TurnMinSpeed`) | 거의 서 있을 때 |
+| 아래의 `Dot Product` ─► `Less` (아래 핀 : −0.7) | 반대 방향일 때만 |
+
+```
+값 선   :  Get Velocity ─► Normalize 2D (첫째) ─► Dot Product 의 A
+값 선   :  WorldDirection ─► Normalize 2D (둘째) ─► Dot Product 의 B
+값 선   :  Dot Product ─► Less 의 위 핀                                 (아래 핀 : -0.7)
+```
+
+`Dot Product`(내적)는 두 방향이 같으면 1, 직각이면 0, 반대면 −1 이다. −0.7 은 약 135도보다 크게 꺾을 때다. `W → S` 는 −1 이라 걸리고, 90도로 꺾는 `W → D` 는 걸리지 않는다.
+
+#### 5) 재생 — 이벤트 `Act_Turn`
+
+`Act_Attack` 처럼 Custom Event 로 만든다. 입력은 `SectionName` (Name).
+
+```
+실행 선 :  Act_Turn ─► Set bIsTurning (true) ─► Play Montage
+실행 선 :  Play Montage 의 On Blend Out   ─► Set bIsTurning (false)
+실행 선 :  Play Montage 의 On Interrupted ─► Set bIsTurning (false)
+```
+
+```
+값 선   :  Get Mesh ─► Play Montage 의 In Skeletal Mesh Component
+값 선   :  Get TurnMontage ─► Play Montage 의 Montage to Play
+값 선   :  Act_Turn 의 SectionName ─► Play Montage 의 Starting Section
+```
+
+마지막 `Set bIsTurning (false)` 는 노드 하나를 두 실행 선이 함께 써도 된다.
+
+#### 6) `IA_Move` 에 끼우기
+
+지금은 `IA_Move` 의 `Triggered` 가 첫 `Act_Move`(앞뒤)로 바로 간다. 그 **사이**에 넣는다. `Act_Move` 네 개와 `MirrorPawns` 의 `For Each Loop` 는 그대로 둔다.
+
+**누른 방향 만들기** — 이미 있는 `Get Forward Vector` · `Get Right Vector` 에서 선을 하나씩 더 뽑는다.
+
+```
+값 선   :  Get Forward Vector ─► Multiply (첫째)                        (다른 핀 : IA_Move 의 Action Value Y)
+값 선   :  Get Right Vector ─► Multiply (둘째)                          (다른 핀 : IA_Move 의 Action Value X)
+값 선   :  Multiply 두 개 ─► Add                                       = 누른 방향
+값 선   :  Add ─► CanTurn 의 WorldDirection
+값 선   :  Add ─► GetTurnSection 의 WorldDirection
+값 선   :  CanTurn 의 bCanTurn ─► Branch 의 Condition
+```
+
+`Act_Move` 는 앞뒤와 좌우를 따로 두 번 부르므로 그 안에서는 전체 방향을 모른다. 그래서 여기서 합친다.
+
+**섹션을 고르고 재생하기** — 고른 섹션을 2) 의 `TurnSection` 에 한 번 담아 두고 쓴다.
+
+```
+실행 선 :  IA_Move 의 Triggered ─► Branch
+실행 선 :  Branch 의 True ─► Set TurnSection ─► Act_Turn (자기) ─► For Each Loop (새로 하나)
+실행 선 :  For Each Loop 의 Loop Body ─► Act_Turn (거울)
+실행 선 :  For Each Loop 의 Completed ─► 첫 Act_Move
+실행 선 :  Branch 의 False ─► 첫 Act_Move
+```
+
+```
+값 선   :  GetTurnSection 의 SectionName ─► Set TurnSection
+값 선   :  Get TurnSection ─► Act_Turn 두 개의 SectionName
+값 선   :  Get MirrorPawns ─► For Each Loop 의 Array
+값 선   :  For Each Loop 의 Array Element ─► Act_Turn (거울) 의 Target
+```
+
+- **변수에 담는 이유** : `GetTurnSection` 은 Pure 함수라 선을 쓰는 노드마다 다시 계산한다. 거울 차례에 다시 계산하면 다른 발이 나와 둘이 어긋날 수 있다. `Get TurnSection` 은 담아 둔 값을 읽기만 한다.
+- 도는 중에도 `Act_Move` 는 계속 부른다. 몽타주의 루트모션이 캡슐을 움직이므로 이동에는 영향이 없고, 끝난 순간 입력이 살아 있어야 `Move` 로 바로 이어진다.
+
+#### 7) 끊고 나오기
 
 | 상황 | 할 일 |
 |------|------|
-| 회전 중 점프 | `Act_Jump` 맨 앞에 `bIsTurning` 이면 `Montage Stop` (`TurnMontage`, 0.1초) → `Jump` |
-| 회전 중 공격 | 같은 슬롯 그룹이라 공격 몽타주가 회전을 끊는다. `On Interrupted` 가 플래그를 되돌린다 |
-| 회전 중 키를 뗌 | 그냥 끝까지 돈다(1초 안팎). 끝나면 `Move` 를 거쳐 `Stop` 으로 선다 |
+| 도는 중 점프 | `Act_Jump` 와 `Jump` 사이에 `Branch` 를 넣는다 (아래) |
+| 도는 중 공격 | 할 일 없음. 같은 슬롯 그룹이라 공격 몽타주가 회전을 끊고, `On Interrupted` 가 `bIsTurning` 을 되돌린다 |
+| 도는 중 키를 뗌 | 할 일 없음. 끝까지 돈다(1초 안팎). 끝나면 `Move` 를 거쳐 `Stop` 으로 선다 |
 
-**7) `W` 를 떼고 `S` 를 누르는 사이의 틈** — 키 사이에 틈이 있으면 그동안 감속해서 `TurnMinSpeed` 아래로 떨어질 수 있다.
+```
+실행 선 :  Act_Jump ─► Branch
+실행 선 :  Branch 의 True ─► Montage Stop ─► Jump
+실행 선 :  Branch 의 False ─► Jump
+값 선   :  Get bIsTurning ─► Branch 의 Condition
+값 선   :  Get Mesh ─► Get Anim Instance ─► Montage Stop 의 Target
+값 선   :  Get TurnMontage ─► Montage Stop 의 Montage                   (In Blend Out Time : 0.1)
+```
 
-| `TurnMinSpeed` | 허용되는 틈 (`RunBraking` 2000) |
-|------|------|
-| **300 (시작값)** | 0.10초 |
-| 250 | 0.13초 |
-| 220 | 0.14초 |
+#### 8) `W` 를 떼고 `S` 를 누르는 사이의 틈
 
-급회전이 자주 빠지면 먼저 이 값을 낮춘다. 걷기 속도 202 보다는 커야 걷다가 발동하지 않는다. 그래도 빠지면 `RunBraking` 을 1500 으로 낮춘다 — 허용되는 틈이 0.17초(`TurnMinSpeed` 250 일 때)로 늘고 정지 거리는 85cm 가 된다.
+키 사이에 틈이 있으면 그동안 감속한다. `TurnMinSpeed` 아래로 떨어지면 급회전이 나오지 않는다.
 
-**완료 조건** — 뛰다가 `W → S` · `A → D` 에서 버티고 돌아 반대로 달린다. 회전이 두 번 겹쳐 보이지 않는다. 끝난 뒤 출발 동작이 튀어나오지 않는다. 걷기에서는 발동하지 않는다.
+| `TurnMinSpeed` | 걷기에서 허용되는 틈 (감속 1000) | 뛰기에서 허용되는 틈 (감속 2000) |
+|----------------|----------------------------------|----------------------------------|
+| 150 | 0.05초 | 0.18초 |
+| **100 (시작값)** | 0.10초 | 0.20초 |
+| 60 | 0.14초 | 0.22초 |
+
+- 걷다가 급회전이 자주 빠지면 낮춘다. 출발하자마자 반대로 눌렀을 때 급회전이 끼어드는 것이 거슬리면 높인다.
+- 뛰다가 틈이 0.10초를 넘으면 속도가 300 아래라 **걷기 섹션**이 나온다. 그 속도에 맞는 클립이므로 정상이다. 돈 뒤 다시 뛰는 속도로 붙는다.
+
+**확인** — PIE 에서 걷다가, 그리고 `Shift` 를 누른 채 뛰다가 `W → S` · `A → D` 를 누른다.
+
+| 보이는 것 | 볼 곳 |
+|-----------|-------|
+| 전혀 돌지 않는다 | `BP_Vivian` 의 `TurnMontage`, `CanTurn` 의 여섯 조건 |
+| 뛸 때만 되고 걸을 때는 안 된다 | `TurnMinSpeed` 가 200 보다 큰지, `Event BeginPlay` 의 감속(N1 의 3)) |
+| 걷는데 달리는 회전이 나온다 | `RunTurnMinSpeed`, 조각 ① 의 `A` · `B` 가 바뀌지 않았는지 |
+| 언제나 같은 방향 · 같은 발로 돈다 | 섹션 이름의 글자. `Run_` 처럼 밑줄까지 맞는지 |
+| 여러 번 연달아 돈다 | Montage Sections 의 `Clear` |
+| 한 번 돌고 다시는 안 돈다 | `On Blend Out` · `On Interrupted` ─► `Set bIsTurning (false)` |
+
+**완료 조건** — 걷기 · 뛰기 둘 다 `W → S` · `A → D` 에서 버티고 돌아 반대로 간다. 회전이 두 번 겹쳐 보이지 않는다. 끝난 뒤 출발 동작이 튀어나오지 않는다. 서 있다가 출발할 때는 발동하지 않는다.
 
 ### N6. 확인 · 다듬기 ☐
 
@@ -1068,18 +1208,21 @@ Branch: Is Valid(TurnMontage)
 | ☐ | `p.VisualizeMovement 1` 로 급회전 | 속도 화살표가 0 까지 줄었다가 반대로 자란다 | 줄지 않으면 루트모션이 적용되지 않은 것 — 클립의 `Enable Root Motion` |
 | ☐ | `ShowDebug Animation` | 상태가 `Idle → Start → Move → Stop → Idle` 로 바뀐다 | 건너뛰면 그 전이의 조건 · 우선순위 |
 | ☐ | 톡톡 짧게 누르기 · 빠르게 `W S W S` | 상태가 꼬이지 않고 조작이 돌아온다 | `bIsTurning` 이 true 로 남았는지 본다. 다른 발의 멈춤 클립이 나오거나 출발 동작이 빠지면 N3 의 [나가는 전이는 모두 `Inertialization`](#3-1-나가는-전이는-모두-inertialization) |
-| ☐ | 출발 · 멈춤 · 회전 중 각각 점프와 공격 | 바로 나온다 | `Grounded` 별칭 · N5 의 6) |
+| ☐ | 출발 · 멈춤 · 회전 중 각각 점프와 공격 | 바로 나온다 | `Grounded` 별칭 · N5 의 7) |
 | ☐ | 벽 앞에서 급회전 · 경사에서 급회전 | 벽에 끼지 않는다 | 루트모션도 캡슐 충돌을 받는다. 심하면 회전 전에 앞을 한 번 검사 |
 | ☐ | 거울 캐릭터와 나란히 `bDistanceMatching` 켬 / 끔 | 켠 쪽의 발이 덜 미끄러진다 | 둘이 똑같으면 N3 의 [읽어 오는 단계](#2-1-스위치-읽어-오기--busedistancematching) |
 
-**급회전 뒤 발이 엇갈려 섞이면** — 상태기계가 다시 시작되어 달리기 루프는 **첫 프레임부터** 재생된다. 클립에서 그 자세와 맞는 시각에 섞이도록 `End Time` 을 늘린다. 그만큼 조작이 더 묶이므로 비교해 보고 정한다.
+**급회전 뒤 발이 엇갈려 섞이면** — 상태기계가 다시 시작되어 걷기 · 뛰기 루프는 **첫 프레임부터** 재생된다. 클립에서 그 자세와 맞는 시각에 섞이도록 `End Time` 을 늘린다. 그만큼 조작이 더 묶이므로 비교해 보고 정한다.
 
 | 섹션 | 자세가 맞는 시각 (오차) | `End Time` 을 바꿀 값 |
 |------|--------------------------|------------------------|
-| `Left_L` | 1.90초 (14cm) | 2.10 |
-| `Left_R` | 1.70초 (14cm) | 1.90 |
-| `Right_L` | 2.00초 (5cm) | 2.20 |
-| `Right_R` | 2.10초 (10cm) | 2.30 |
+| `Run_Left_L` | 1.90초 (14cm) | 2.10 |
+| `Run_Left_R` | 1.70초 (14cm) | 1.90 |
+| `Run_Right_L` | 2.00초 (5cm) | 2.20 |
+| `Run_Right_R` | 2.10초 (10cm) | 2.30 |
+| `Walk_Left_R` | 2.47초 (8cm) | 2.67 |
+
+걷기의 나머지 셋(`Walk_Left_L` 14cm · `Walk_Right_L` 3cm · `Walk_Right_R` 4cm)은 N5 의 `End Time` 이 이미 맞는 시각이다.
 
 더 빠른 회전을 원하면 `Play Montage` 의 `Play Rate` 를 1.2 로 올린다. 루트모션도 같이 빨라지므로 회전 중 속도가 `RunSpeed` 보다 커지는 구간이 생긴다.
 
@@ -1119,7 +1262,8 @@ Branch: Is Valid(TurnMontage)
 | 에셋 | 새로 / 고침 | 단계 |
 |------|-------------|------|
 | `000010_Vivian/Animation/Locomotion/Neutral/BS_Vivian_Loco_Neutral_WalkRun` | 새로 | N1 |
-| `000010_Vivian/Animation/Locomotion/Neutral/AM_Vivian_Loco_Neutral_Run_Turn_180` | 새로 | N5 |
+| `000010_Vivian/Animation/Locomotion/Neutral/AM_Vivian_Loco_Neutral_Turn_180` | 새로 | N5 |
+| `AS_Vivian_Loco_Neutral_Walk_Turn_{Left,Right}_180_{L,R}` 4개 | 새로 (리타깃 끝남) | N5 |
 | `AS_Vivian_Loco_Neutral_*_Start_*` 2개 · `*_Stop_*` 4개 | 고침 (커브 추가) | N2 |
 | `000000_Common/Animation/ABP_Template_Humanoid` | 고침 (변수 · 상태 2개) | N1 · N3 · N4 |
 | `000000_Common/Blueprint/BP_JUN_CharacterBase` | 고침 (`BeginPlay` · 급회전) | N1 · N5 |

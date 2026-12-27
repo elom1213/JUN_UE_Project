@@ -27,6 +27,12 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 
 ## 2026-12-27
 
+> [!summary] **걷기 180도 회전 4개 리타깃, A000080 N5 를 걷기 · 뛰기 급회전으로** `#retarget` `#locomotion` `#montage`
+- 요청: 걷다가 180도 도는 모션이 있는지 확인 → 리타깃하고 N5 도 맞춰 갱신.
+- 한 일: `M_Neutral_Walk_Turn_{L,R}_180_{L,R}foot` 을 `AS_Vivian_Loco_Neutral_Walk_Turn_{Left,Right}_180_{L,R}` 로 출력. 루트 회전 180도 · 이동 경로가 원본과 같고 발목 · 발가락 오차 0. `Enable Root Motion` · `Force Root Lock` 켜짐. 에셋(`.uasset`)은 `Content/` 가 git 제외라 커밋되지 않는다.
+- N5: 몽타주 하나에 섹션 8개. 걷기 · 뛰기는 지금 속도(300)로 가른다. 실제 `IA_Move` 그래프에 맞춰 노드 · 핀 단위로 다시 썼다. 자르는 시각은 새 클립에서 쟀다. [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md)
+- 확인하지 못한 것: 화면으로 보지 않았다. N5 의 블루프린트는 아직 만들지 않았으므로 PIE 로도 돌려 보지 않았다.
+
 > [!summary] **A000080 N2 — `Curve Compression Settings` 설명 추가** `#distance-matching` `#curve-compression`
 - 요청: `Curve Compression Settings` 세팅에 대한 설명을 문서에 추가.
 - 한 일: [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N2 에 무엇인지 · 왜 바꾸는지 · 만드는 순서 · 확인법을 넣고, [B000260-review](review/B000260_neutral_start_n4_r2.md) 2.2 에서 연결했다. 메뉴 위치와 압축 방식은 UE 5.8 소스로 확인했다.
