@@ -2,9 +2,9 @@
 id: B000280-review
 title: A000080-plan N5 피드백 1회차 — 급회전이 카메라 방향에 따라 안 나오고, 한 번 돌면 다음 회전까지 이어진다
 type: review
-status: 진행
+status: 완료
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 target: A000080-plan
 phase: [N5]
 round: 1
@@ -13,7 +13,7 @@ tags: [unreal, blueprint, montage, montage-section, root-motion, turn-180, revie
 
 # B000280 — A000080-plan N5 피드백 1회차 (급회전 1) ~ 6))
 
-> **상태** 진행 (② 반영. ① · ③ · ④ 는 [B000290-review](B000290_neutral_turn_n5_r2.md) 로 이어진다)
+> **상태** 완료 (② 는 2회차, ① · ③ · ④ 는 2026-12-28 에 반영 확인 — [B000290-review](B000290_neutral_turn_n5_r2.md))
 > **대상** [A000080-plan](../plan/A000080_neutral_start_stop_turn_plan.md) N5 의 1) ~ 6) · **작업** 사용자, 에디터 · **피드백** 2026-12-27
 > **이전 회차** 없음 (N5 의 첫 피드백). 앞 단계의 [B000260-review](B000260_neutral_start_n4_r2.md) 는 이번에 반영을 확인해서 완료로 바꿨다
 
@@ -153,7 +153,7 @@ tags: [unreal, blueprint, montage, montage-section, root-motion, turn-180, revie
 
 | 항목 | 상태 | 확인 |
 |------|------|------|
-| ① `Multiply` 두 개의 아래 핀을 `Float` 으로 | ☐ | 2회차에도 벡터 × 벡터. [B000290-review](B000290_neutral_turn_n5_r2.md) 의 ① |
+| ① `Multiply` 두 개의 아래 핀을 `Float` 으로 | ✅ | 2회차에는 벡터 × 벡터였고 그 뒤에 반영. [B000290-review](B000290_neutral_turn_n5_r2.md) 의 ① |
 | ② 섹션 연결 끊기 (`Clear`) | ✅ | 8개 모두 다음 섹션이 없음 (몽타주 내보내기로 확인) |
-| ③ `Act_Turn` 두 개가 `Get TurnSection` 을 읽기 | ☐ | 그대로. [B000290-review](B000290_neutral_turn_n5_r2.md) 의 ② |
-| ④ `Blend Out` 0.2 | ☐ | 0.25 그대로. [B000290-review](B000290_neutral_turn_n5_r2.md) 의 ③ |
+| ③ `Act_Turn` 두 개가 `Get TurnSection` 을 읽기 | ✅ | 2회차 뒤에 반영. [B000290-review](B000290_neutral_turn_n5_r2.md) 의 ② |
+| ④ `Blend Out` 0.2 | ✅ | 2회차 뒤에 반영. [B000290-review](B000290_neutral_turn_n5_r2.md) 의 ③ |

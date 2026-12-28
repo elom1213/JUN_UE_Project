@@ -2,7 +2,7 @@
 title: 작업 일지 (WORKLOG) — Project_JUN
 aliases: [WORKLOG, 작업일지, devlog, Project_JUN 작업일지]
 tags: [worklog, unreal, project-jun]
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # 작업 일지 (WORKLOG) — Project_JUN
@@ -24,6 +24,13 @@ git 커밋 기록을 근거로 하루 작업을 요약한다. 최신 날짜가 �
 > 에셋 없는 변경은 `origin/main` 기반 임시 브랜치로 푸시한 뒤 로컬 `main` 에 병합한다.
 
 ---
+
+## 2026-12-28
+
+> [!summary] **B000290 반영 확인, 몽타주 `Blend In` · `Blend Out` 설명 추가** `#review` `#montage`
+- 요청: B000290 의 반영 결과 표를 갱신하고, `Blend In` · `Blend Out` 수치에 대한 답변을 문서로 정리.
+- 확인: ① ~ ④ 와 노드 정리가 모두 반영됐다. 에디터의 그래프 · 몽타주 값을 읽어 확인했고 PIE 는 돌리지 않았다.
+- 한 일: [B000290-review](review/B000290_neutral_turn_n5_r2.md) · [B000280-review](review/B000280_neutral_turn_n5_r1.md) 완료. [A000080-plan](plan/A000080_neutral_start_stop_turn_plan.md) N5 에 1-3) 을 더했다. 값을 키우면 몽타주만 보이는 구간이 줄어드는 이유와 `End Time` 과의 관계를 적고, UE 5.8 소스로 확인했다. 에셋은 고치지 않았다.
 
 ## 2026-12-27
 

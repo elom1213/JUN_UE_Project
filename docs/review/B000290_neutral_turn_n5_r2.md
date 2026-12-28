@@ -2,9 +2,9 @@
 id: B000290-review
 title: A000080-plan N5 피드백 2회차 — +X 를 볼 때 급회전이 안 나오는 것은 사실, 원인은 누른 방향의 Multiply
 type: review
-status: 진행
+status: 완료
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 target: A000080-plan
 phase: [N5]
 round: 2
@@ -13,7 +13,7 @@ tags: [unreal, blueprint, montage, root-motion, turn-180, vector, review, vivian
 
 # B000290 — A000080-plan N5 피드백 2회차 (급회전 1) ~ 8))
 
-> **상태** 진행 (2.2 의 ① ~ ④ 반영 대기)
+> **상태** 완료 (2.2 의 ① ~ ④ 반영 확인 2026-12-28. PIE 확인은 남음 — 4장)
 > **대상** [A000080-plan](../plan/A000080_neutral_start_stop_turn_plan.md) N5 전체 (N6 앞까지) · **작업** 사용자, 에디터 · **피드백** 2026-12-27
 > **이전 회차** [B000280-review](B000280_neutral_turn_n5_r1.md)
 
@@ -146,7 +146,12 @@ tags: [unreal, blueprint, montage, root-motion, turn-180, vector, review, vivian
 
 | 항목 | 상태 | 확인 |
 |------|------|------|
-| ① `Multiply` 두 개의 아래 핀을 `Float` 으로 | ☐ | — |
-| ② `Act_Turn` 두 개가 `Get TurnSection` 을 읽기 | ☐ | — |
-| ③ 몽타주 `Blend Out` 0.2 | ☐ | — |
-| ④ `Act_Jump` 의 `Montage Stop` `In Blend Out Time` 0.1 | ☐ | — |
+| ① `Multiply` 두 개의 아래 핀을 `Float` 으로 | ✅ | 두 개 모두 `Float`. 앞 방향에 `Action Value Y`, 오른쪽 방향에 `Action Value X` |
+| ② `Act_Turn` 두 개가 `Get TurnSection` 을 읽기 | ✅ | 자기 · 거울 모두. `GetTurnSection` 은 `Set TurnSection` 에만 이어짐 |
+| ③ 몽타주 `Blend Out` 0.2 | ✅ | 0.2. 이 값의 뜻은 [A000080-plan](../plan/A000080_neutral_start_stop_turn_plan.md) N5 의 1-3) |
+| ④ `Act_Jump` 의 `Montage Stop` `In Blend Out Time` 0.1 | ✅ | 0.1 |
+| 2.3 안 쓰는 노드 정리 | ✅ | 표에 적은 노드가 모두 없어짐 |
+
+2026-12-28 에 에디터에 열려 있는 그래프와 몽타주의 값을 읽어 확인했다.
+
+**아직 확인하지 못한 것** — PIE 는 돌리지 않았다. +X 를 볼 때 실제로 도는지를 포함해 [3장](#3-다음-작업-순서) 의 3번이 남아 있고, 모두 되면 N6 으로 간다.
