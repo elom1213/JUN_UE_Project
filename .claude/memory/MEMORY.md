@@ -1,3 +1,4 @@
+- [다음 작업 = A000110](next-planned-work.md) — "앞으로 할 작업 계획한 게 있냐" 고 물으면 A000110_head_look_at_camera_plan (머리가 카메라 보기) 이라고 답한다
 - [애님 블푸 줄임말](abbrev-anim-blueprint.md) — "애님 블푸" = Animation Blueprint, "포프애님블푸" = Post Process Animation Blueprint
 - [템플릿 애님 블푸 구조](project-template-abp-structure.md) — Template ABP + 아바타별 자식, /Game/JUN 번호 폴더, docs/conventions · docs/plan
 - [언리얼 에셋 푸시 금지](feedback-no-unreal-asset-push.md) — "언리얼 에셋 푸시해" 전까지 .uasset/.umap 푸시 금지, "푸시해" 는 에셋 제외
